@@ -1,9 +1,10 @@
-# 当前进度 · APK 0.6.54 牌谱与回放手机测试包（Claude，2026-12-12 21:20 东京时间）
+# 当前进度 · 0.6.54 源码与 APK 已发布（Claude，2026-12-12 东京时间）
 
 - 用户要求（2026-12-12）：「出 APK 吧，我上手机测一下，然后发布到github上」。已出包；GitHub 提交、推送与 Release 按用户顺序等手机测试结果后执行，本节写入时尚未提交、推送或发布。
 - 构建：`scripts/build-paipu-0654.ps1`＋`tests/Release0654Build.cs`（0.6.53 检查＋牌谱 19 张／回放 32 张原图原尺寸无 mipmap、回放三套字体），`ProjectSetup.cs` 改为 0.6.54/102；同步目录新增 `Paipu`、`Replay`、`Lobby/Fonts`。构建前暂存工程与主工程逐文件比对，仅 `engine.js`（每局盐）过期。第 1 次构建因用户电脑关机中断于 Player 编译（日志 `build/release-0.6.54/android-0.6.54-shutdown1.log`），原样重跑通过。
 - 产物 `dist/yunjian-riichi-unity-0.6.54.apk`（371697218 字节），SHA256 `16262e205a805ba04c35be6cd4a771885f3863589a7b120da30f2c2071b1b600`；v1/v2、独立 v1、原证书、16 KB 对齐通过；13 组 APK 校验全部通过，新增 `scripts/verify-paipu-apk.py` 18 项（运行时标记、审核夹具未入包、engine.js 与两份源一致且含牌谱归档与盐、原图尺寸、字体入包）。构建前 Node 273、Python 14 通过。**Android 真机未测。**
-- 下一步：用户手机覆盖安装 0.6.54，验证两台手机终局后牌谱自动出现、勝負入场与加载停留、工具栏不闪、局／巡／牌山弹框、离线回放与前后台；通过后按用户授权提交源码（显式清单，不含大体积历史预览和旧 APK 删除）、推送 main、创建 Release `unity-0.6.54`（附 APK）。
+- 发布（用户手机测试后指示「测过了，发布吧」）：源码提交 `2b7f3935`（445 个显式清单文件，含 0.6.46–0.6.54 全部源码、资源与 meta、测试、脚本、交接、0.6.46–0.6.54 SHA 文本及 6 个小体积最终预览目录）已推送 main；[Release unity-0.6.54](https://github.com/Rtyu3221cc/YunJianRiiChi/releases/tag/unity-0.6.54) 测试版、不设 latest，附件仅 APK，GitHub 返回 371697218 字节、uploaded、digest 与本地 SHA-256 一致；远端 main 与标签均为 `2b7f3935`。未纳入：最近对战／观战／动态皮肤各轮大体积预览、历史 SHA、旧 0.4.0／0.5.0 APK 本机删除。详见 [发布交接](docs/handoff-release-0.6.54-2026-12-12.md)。
+- 下一步：按用户后续反馈继续；双机牌谱同步、前后台等细项以用户真机反馈为准。
 
 ---
 <!-- disk-cleanup-1211 -->
