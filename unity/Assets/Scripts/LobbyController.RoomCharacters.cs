@@ -30,7 +30,7 @@ namespace YunJian.Riichi {
             foreach(string key in roles)if(roomVisualPins.Add(key))CharacterPackService.Pin(key);
             if(startupVisualPins.Count>0&&(room?.phase=="lobby"||client.LobbyPlaying||Time.realtimeSinceStartup>=startupVisualPinUntil))ReleaseStartupVisualPins();
             if(room?.phase!="lobby")return;
-            var ready=room.players.Select(p=>CharacterRoster.Skin(p.character,p.skin).id).Distinct().Where(id=>CharacterRoster.DisplayTexture(CharacterFraming.CardPath(id),true)!=null).Take(4).ToArray();
+            var ready=room.players.Select(p=>CharacterRoster.Skin(p.character,p.skin).id).Distinct().Where(id=>CharacterFraming.CardTexture(id)!=null).Take(4).ToArray();
             if(ready.Length==0)return;string signature=string.Join(",",ready);if(signature==roomWarmSignature)return;roomWarmSignature=signature;
             if(CharacterRoster.PreviewOnly&&CharacterPackService.RootOverride==null)return;
             try{Directory.CreateDirectory(CharacterPackService.Root);File.WriteAllText(RoomWarmPath,JsonUtility.ToJson(new RoomWarmPlan{skins=ready}));}catch(IOException){}catch(UnauthorizedAccessException){}
@@ -38,7 +38,7 @@ namespace YunJian.Riichi {
         void DrawRoomCharacter(Rect area,PlayerView player,int seat){
             int id=CharacterRoster.Skin(player.character,player.skin).id;
             if(!roomCharacterSkins.TryGetValue(seat,out int previous)||previous!=id){roomCharacterSkins[seat]=id;roomCharacterReady.Remove(seat);}
-            var image=CharacterRoster.DisplayTexture(CharacterFraming.CardPath(id),true);
+            var image=CharacterFraming.CardTexture(id);
 #if UNITY_EDITOR
             ReviewRoomCardReady[seat]=image!=null;
 #endif
@@ -52,7 +52,7 @@ namespace YunJian.Riichi {
             }
             if(!roomCharacterReady.TryGetValue(seat,out float began))roomCharacterReady[seat]=began=Time.unscaledTime;
             var color=GUI.color;GUI.color=new Color(color.r,color.g,color.b,color.a*Mathf.Clamp01((Time.unscaledTime-began)/.18f));
-            CharacterFraming.DrawSkinCard(area,id,true);GUI.color=color;
+            CharacterFraming.DrawSkinCard(area,id,image);GUI.color=color;
         }
     }
 }

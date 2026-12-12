@@ -1,3 +1,184 @@
+# 当前进度 · APK 0.6.54 牌谱与回放手机测试包（Claude，2026-12-12 21:20 东京时间）
+
+- 用户要求（2026-12-12）：「出 APK 吧，我上手机测一下，然后发布到github上」。已出包；GitHub 提交、推送与 Release 按用户顺序等手机测试结果后执行，本节写入时尚未提交、推送或发布。
+- 构建：`scripts/build-paipu-0654.ps1`＋`tests/Release0654Build.cs`（0.6.53 检查＋牌谱 19 张／回放 32 张原图原尺寸无 mipmap、回放三套字体），`ProjectSetup.cs` 改为 0.6.54/102；同步目录新增 `Paipu`、`Replay`、`Lobby/Fonts`。构建前暂存工程与主工程逐文件比对，仅 `engine.js`（每局盐）过期。第 1 次构建因用户电脑关机中断于 Player 编译（日志 `build/release-0.6.54/android-0.6.54-shutdown1.log`），原样重跑通过。
+- 产物 `dist/yunjian-riichi-unity-0.6.54.apk`（371697218 字节），SHA256 `16262e205a805ba04c35be6cd4a771885f3863589a7b120da30f2c2071b1b600`；v1/v2、独立 v1、原证书、16 KB 对齐通过；13 组 APK 校验全部通过，新增 `scripts/verify-paipu-apk.py` 18 项（运行时标记、审核夹具未入包、engine.js 与两份源一致且含牌谱归档与盐、原图尺寸、字体入包）。构建前 Node 273、Python 14 通过。**Android 真机未测。**
+- 下一步：用户手机覆盖安装 0.6.54，验证两台手机终局后牌谱自动出现、勝負入场与加载停留、工具栏不闪、局／巡／牌山弹框、离线回放与前后台；通过后按用户授权提交源码（显式清单，不含大体积历史预览和旧 APK 删除）、推送 main、创建 Release `unity-0.6.54`（附 APK）。
+
+---
+<!-- disk-cleanup-1211 -->
+# 磁盘清理 · E 盘工程 A 组（Claude，2026-12-11 23:50 东京时间）
+
+- 用户批准删除「A 组」，共释放约 21.4 GB（工程原约 101 GB）：暂存工程 `build/phone-test-r24/stage/unity/Builds` 的 0.6.19–0.6.52 共 34 个 APK（保留 0.6.53）；`dist/` 中 0.5.43–0.6.21 的 11 个 `yunjian-riichi-unity-release-*.zip` 与 `yunjian-riichi-source-0.6.18-local.zip`；用 `git worktree remove` 移除已发布的 `.publish/release-worktree-0.6.45`；删除 `.publish/release-unity-0.6.45`，以及停在 0.6.32（`e9b35830`）的旧完整副本 `.publish/YunJianRiiChi`（其 17,021 个未提交／未跟踪文件逐个按 blob 摘要核对，均已在主仓库对象库中；无 stash、无未推送提交）。
+- 未动：`Library/Bee`（B 组，约 11 GB）、`dist/previews` 与其余 `build/` 评审目录（C 组）、`dist/Majsoul_4.0.16_MC.apk`、`build/character-resources-all`。未运行 `clear-project-generated-cache.ps1`。
+
+<!-- paipu-replay-current -->
+# 当前进度 · 牌谱页与对局回放（Codex 实现，Claude 审核并接手，2026-12-09 东京时间）
+
+- 用户要求：按《牌谱页面与对局回放功能.mp4》《牌谱页面进入退出.mp4》实现大厅「牌譜」与回放；最多记录 100 场，文件要小，保留当时各家角色与装扮，本机缺素材用默认代替；按标注隐藏「其他牌譜」「賽事」页签、分享与 MAKA 按钮；素材从雀魂 APK 提取。详细格式、协议、坐标与复现见 [docs/handoff-paipu-2026-12-09.md](docs/handoff-paipu-2026-12-09.md)。
+- 数据（Codex 阶段一）：宿主 `engine.js`（两份逐字节一致）记录每局整副牌山＋短动作元组＋精简结算，终局封存为最近 2 场归档（随宿主快照持久化），参与对局的真人用新请求 `paipu` 领取；客户端 `PaipuStore` 每场一个 gzip（实测 4–15 KB，东风约 8 KB），上限 100 场含收藏、收藏上限 55，淘汰最旧非收藏。各座开局冻结角色、皮肤、装扮、称号、段位；只有本人显示 PT。观战与回放不领取、不写入。
+- 列表页（Codex 阶段二，Claude 返工）：底栏第 4 钮进入，复用友人页转场与樱花「載入中」；總覽／段位／友人／活動（`competition`，因賽事隐藏）／收藏；收起与展开卡、本人尖头底条、大牌红字、收藏星、原版筛选项（日期快捷、本人名次、出現大和、人數）。
+- 回放（Codex 阶段三，Claude 接手）：C# `PaipuReplayer` 与 Node 投影器逐帧一致；独立只读会话，控制条（牌山／局／巡／上一步／播放／下一步、局与巡列表）、牌山三段着色、切视角、听牌提示、工具列开关、收藏／设置／退出；按用户预览反馈（2026-12-09 10:21）去掉观战用扳手竖条，加载画面不显示进度条；跳转静默、正向才出动效。Codex 写完逻辑后额度耗尽；其控制条图标与加载图为自绘／AI 生成，Claude 全部换成 APK 原版素材（UI_Replay、UI_Loading 的小人围桌图——参考里的联动插画是服务器下发，不在 APK 内），并修了两处缺素材导致的崩溃／卡加载（`TableRenderer.CreateEffectStick`、`WardrobePackService` 删除 `.ok`）。
+- 验证（Claude 实际运行）：Node 272、Python 14、C#/Node 回放对照 12,226 帧一致；Unity 暂存工程 `PaipuListReview` 16:9／20:9 各 467 项、`PaipuReplayReview` 16:9／20:9 各 65 项通过（回放网络请求 0、本机写入 0），固定文案逐字 `Font.HasCharacter`。完整流程预览 `dist/previews/2026-12-09-paipu-replay/牌谱与回放-完整流程预览.mp4`（43 s，1,287 帧全部解码）及对照图。**未出 APK，Android 真机未测**；真实对局终局后客户端领取牌谱只跑过 Node 协议测试。源码未暂存、提交或推送。
+- 已知差异：加载画面用原版通用小人围桌图而非联动插画；筛选弹框为项目共用样式（参考无该画面）；牌桌左上「段位场 · 四人东」沿用现有简体 HUD；Codex 宿主改动未重编 JAR（宿主桥未变）。
+- 第二轮反馈（2026-12-10，Claude 主导、Codex 调研与数据层）：①回放入场改用进牌桌／预览共用的 `MatchIntroduction`（立绘拼接＋「勝負」），加载未完时停在「勝負」、加载完再进牌桌，退场改为观战同款黑场淡出，删去小人围桌加载图。②修自动播放时工具栏、名牌、宝牌指示器下房间类型一闪一闪（`pendingReplayView` 未应用的那一帧把 `GUI.enabled` 置 false）。③工具栏与局／巡／牌山弹框按《回放工具栏交互细节.mp4》重做：Codex 用预制体 `CImage.asset_path` 证实原版绑定（底框 `4200/replaybox`、局卡 `chang_bg`、番种 `3950/tile1–11`、代码框 `3951/inputbox` 等，字体 2891/2893），并实现每局结算摘要、牌山代码、宿主每局盐、弹框淡入淡出与一击切换；其界面绘制改成自绘色块、拒用 APK 原图，Claude 重写全部绘制层为原版素材＋实测坐标。底框走样的根因是 `NativePanel.Slice` 用同一 border 决定屏幕角尺寸和 UV 切点，新增 `ReplaySlice` 分开处理。新增 19 张 APK 原图（SHA-256 逐一核对）。顺带修 `CharacterPackService.ValidateInstalled` 删 `.ok` 时目录不在导致整条校验中断。详见 `docs/handoff-paipu-2026-12-09.md`「第二轮用户反馈」。
+- 第二轮验证（Claude 实际运行）：Node 273、Python 14、C#/Node 12,370 帧与 38 局摘要一致、两份 engine.js 一致；Roslyn Runtime 151／Editor 86 退出 0；Unity `PaipuReplayReview` 16:9／20:9 各 99 项通过（网络 0、写入 0），并排对照图 `build/paipu-reference/stage6/cmp-*.png`。编辑器多次原生崩溃于 UIElements／截图渲染（栈无项目代码），重跑通过。**未出 APK，Android 真机未测。**
+- 下一步：用户看新预览视频确认；之后由用户决定是否出 APK，真机验证两台手机终局后牌谱自动出现、离线回放、缺素材回退与前后台。
+
+<!-- release-0653-saber-v2-current -->
+# 当前进度 · APK 0.6.53 与 Saber v2 角色包（Claude，2026-12-08 东京时间）
+
+- 用户授权（2026-12-08）：出 APK 0.6.53，并重新打 Saber 包（Android、Windows 各一份）并发布。提交、推送未授权。
+- Saber v2：原 v1 公开包第 2 段（人物本体）只有一页 4096 图集、导入时压到 2048，实际半分辨率；改用 `unity/Assets/CharacterPacks/Source/saber/Spine/40011003/2/` 完整三页图集（2048＋2048＋1257）。`build-plan.json` 只构建 saber（版本 2，标签 `character-resources-2026-12-saber-v2`，旧计划备份 `build/build-plan-before-saber-v2.json`）。产物 180 资产（v1 178），Windows 渲染与 Source 逐像素一致；`verify-character-packs.py --keys saber`、`sync-character-registry --check`（127 角色、500 皮肤）通过。
+- 已发布：GitHub Release `character-resources-2026-12-saber-v2`（预发布、不设 latest），附件 2 个 bundle＋三份 catalog；脚本逐条核对远端大小与摘要。`packs-android.json` saber 行：28034547 字节，SHA256 `6bd5b5d10da7b69ad7eed5f12e6eddef4b940c87846937d8f96513b418dcd0fe`；`packs-windows.json`：28034545 字节，SHA256 `947ead1a39d1fd5d8bb3dd7825d331f224b6a815cbd11d197d634a3442228f46`；URL 为 `.../releases/download/character-resources-2026-12-saber-v2/saber-v2-<platform>.bundle`。已装 v1 的玩家升级 0.6.53 后需重新下载 Saber（约 28 MB）。
+- 测试调整：`tests/november-content.test.cjs` 允许包版本升高，但要求新版本的 file、url、sha256 都与旧版不同（已发布文件不可覆盖），其余包仍逐字节不变。
+- Saber 覆盖退役：暂存工程的 `LocalSaberPart` 覆盖行与内置 `Resources/Majsoul/Characters/Spine/40011003` 移到 `build/phone-test-r24/retired-saber-overlay-0.6.53/`（14 个文件），暂存 `Scripts` 全部换回主文件。
+- 构建：`scripts/build-skin-entrance-0653.ps1`＋`tests/Release0653Build.cs`（断言不再内置 Saber 第 2 段），`ProjectSetup.cs` 改为 0.6.53/101。第 1 次在 BuildPlayer 中 D3D11 显存不足崩溃（`build/release-0.6.53/android-0.6.53-crash1.log`）；第 2 次 Gradle 守护进程 13:20 起卡死约 9 小时无输出（`android-0.6.53-gradle-hang2.log`），结束进程后第 3 次通过（Gradle 535 s，与 0.6.52 的 529 s 相当）。今后出包若 Gradle 超过约 15 分钟无进展，应用 `jstack` 查守护进程后重跑。
+- 产物 `dist/yunjian-riichi-unity-0.6.53.apk`（370389594 字节，比 0.6.52 小约 8.7 MB，因去掉内置 Saber 第 2 段），SHA256 `2cbbdb04322a21c8321b7852037e168bae0a5063674b3c89b31b74be739c0b0a`；v1/v2 签名与证书一致、16 KB 对齐。12 项 APK 校验全部通过；`verify-room-feedback-apk.py` 的标记 `urgentDisplayQueue` 已随 R6 改写删除，换为 `RestoreLoadingPriority`；`verify-skin-entrance-apk.py` 新增 R6 标记、无 `LocalSaberPart`、Saber 目录行为 v2，46 项通过。Node 259、Python 14 通过（发布前运行）。
+- **Android 真机未测**。源码未提交、未推送。
+- 下一步：用户覆盖安装 0.6.53 后真机验证：Saber 重新下载后「命运之夜」人物清晰度（对比 `dist/previews/2026-12-08-saber-part2/`）、R6 各项（宿舍切换格子不退紫底、换装页卡面即显、预览双指缩放与拖动、内存）。源码提交与推送需用户另行批准。
+
+<!-- skin-loading-r6-current -->
+# 当前进度 · 皮肤加载卡顿、立绘被反复重载与预览双指缩放 R6（Codex 修改，Claude 审核，2026-12-08 东京时间）
+
+- 用户反馈（APK 0.6.52 真机）：录像 `E:\MyWorkSpace_E\video\1202\切换角色之后会触发其他角色的立绘重新加载.mp4`，宿舍切换角色后右侧格子的皮肤头像先退回紫底默认头像再变回；`点击进入选皮肤页面时加载缓慢.mp4`，进换装页后默认服饰卡约 0.6–1.2 s 为空；动态预览有时人物很小，要求双指缩放；并要求排查其他涉及皮肤显示的位置。
+- 诊断（Claude，Codex 核实）：旧 `TrimCache` 在 `LateUpdate` 按整包 LRU 淘汰，可见资源在 `OnGUI`（晚于 `LateUpdate`）才 Touch，永远被视为上一帧，格子里的角色包可被整包 `Unload(true)`，头像随 Spine 大图一起销毁；预算 192 MB 按 RGBA 估算，一套动态皮肤 64–128 MB，切一两次角色就超；`DisplayAsset` 单条串行低优先级队列，换装卡面排在大图与重载头像之后。
+- 修复（Codex，详见 [docs/handoff-skin-entrance-2026-12-04.md](docs/handoff-skin-entrance-2026-12-04.md)「R6」）：新增 `CharacterPackService.Display.cs`，改为单资产缓存与淘汰（`Resources.UnloadAsset`），当前帧与上一帧使用的资产及 Pin 免淘汰；预算分大资产 128 MiB／头像卡面表情 64 MiB 两个软上限；F0 共用 `full` 时生成长边 ≤1024 的卡面副本，原图可单独回收；加载分小图 2、卡面 1、大图 1 个并发名额，可见项提高 `AsyncOperation.priority`；宿舍选中角色即预热全套服饰卡；宿舍和大厅左侧立绘保留上一张直到新图可画。逐处排查大厅、宿舍、换装、房间选角、桌面头像、最近对手、观战、表情、终局首位、预览层、资源页。预览：1×–3× 双指缩放（中点锚定）、放大后拖动（限位）、双击复位、Windows 滚轮与左键；取景改为待机主体及紧邻背景，「命运之夜」1× 填满约 94% 高度。
+- Claude 审核修正：`tests/SkinPreviewReview.cs` 的取景入口对第 2 套起的皮肤把「进入大厅 1.2 s」截在 0 s（时钟未前进），已改为每套重置时钟并断言截图时刻为 1.2 s。
+- 暂存工程同步：Saber 覆盖的 `DisplayAsset` 调用现位于 `CharacterPackService.Display.cs`（暂存版与主文件差一行）；同步脚本在 scratchpad `sync-r6.py`。（0.6.53 起 Saber 覆盖已退役，见上节。）
+- 验证（Claude 实际运行）：Node 259、Python 14 通过。暂存工程 1600×900／1600×720：`SkinLoadingReview.RunBaseline`（R6 前代码）→ 同步 R6 → `SkinLoadingReview.Run`、`SkinPreviewReview.RunLoadingFraming`（修正后重跑）全部通过；R5 回归 `SkinEntranceReview.Run`、`SkinPreviewReview.Run`、`RunMissing`、`SkinCelebrateReview.Run` 两尺寸全部通过。四角色（福姬→青鸾→远坂凛→花语青）切换：常规轮淘汰 14、可见淘汰 0；大资产预算压到 1 字节的压力轮淘汰 41、可见淘汰 0、紫底回退 0。换装页卡面全部就绪（编辑器，1600×900）：394 ms／6 帧 → 203 ms／4 帧（R6 选中角色时已预热，卡面在页面淡入前就绪）。逐张看过取景、2×、拖动、宿舍格子与换装截图。预览 `dist/previews/2026-12-08-skin-loading/`（`framing-contact-sheet.png`、`r6-review-slides.mp4`）。**Android 真机未测**；编辑器读盘远快于手机，真机耗时与内存峰值待复验。
+- 已随 APK 0.6.53 出包（见上节）；源码未提交、未推送。
+- 下一步：见上节 0.6.53 真机验证。
+
+<!-- skin-preview-r5-current -->
+# 当前进度 · 真机缺进场特效修复与换装页动态皮肤预览 R5（Codex 修改，Claude 审核，2026-12-06 东京时间）
+
+- 用户反馈（APK 0.6.51 覆盖安装）：录像 `E:\MyWorkSpace_E\video\1202\实机测试缺少特效.mp4` 中尤贝尔 40013103 进大厅只有 Spine 人物，缺原版约 2.0–2.4 s 的刃边星光和碎冰白闪。另要求换装页「选择服饰」右侧加放大镜预览，循环播放动态皮肤各形态，并查原版还有哪些动态皮肤效果。
+- 诊断（Claude）：原版录像与尤贝尔 `greeting.mp3` 的音频互相关 0.867，真机录像 0.028，音效和 EffectRoot 同属一个附件，判定真机上附件根本没加载，而不是没画出来。编辑器审核一直从 AssetDatabase 取附件，没覆盖真机的下载→校验→Bundle 链路。最可疑根因：附件下载的剩余空间检查对 Android 根目录 `/`（系统分区）调用 `DriveInfo`，只捕获两类异常，可能报 0 或抛 `UnauthorizedAccessException` 而使后台补齐失败，失败只写日志、界面不可见。手机未接 ADB，未能用日志证实。另发现未提交的 `CharacterPackService.cs` 有 4 处中文状态字被写成 `????`，已随 0.6.51 出包。
+- 修复（Codex）：新增 `ResourceStorage.FreeBytes`（Android 用 `StatFs`，0 或异常视为未知、不拦截），角色包、进场附件、装扮三处共用；附件下载中也算 pending，大厅与终局最多等 3 s；资源管理行显示「进场附件下载中／校验中／待下载／失败：原因」并可「重试附件」；失败写入 `persistentDataPath/skin-entrance-failures.jsonl`（只含角色 key、版本、阶段、错误、时间）；恢复 4 处中文。
+- 预览（Codex）：`LobbyController.SkinPreview.cs`。放大镜复用原版宿舍 `sushe_enlarge_button`，80×80、距按钮 20、垂直居中，仅对已安装本体的动态皮肤显示，预览不更换服饰。全屏层四个页签循环：待机、进入大厅（greeting＋EffectRoot＋进场音效，接 1 s idle）、点击互动（click，`click2` 皮肤逐轮交替，原版为 50% 随机；接 1.5 s idle）、终局首位（R4 celebrate→一轮 celebrate_idle）。只播音效不播语音；附件缺失时只显示人物动作并提示；独立 `CharacterIllustration`，不改全局动态立绘设置。R5b 按 Spine 实际可见范围放大取景，页签改原生蓝色＋选中金角。
+- 原版其他效果（Claude 查 Lua 与 73 套 Spine）：全部皮肤都有 idle／greeting／click／celebrate／celebrate_idle；6 套有 `click2`，4 套 `greeting_init`（只用于获得 UR 角色演出，本项目不涉及）。原版点大厅立绘播 click（或 click2）＋EffectRoot click＋click 音效＋`lobby_normal` 语音；我们大厅点立绘只有语音，宿舍只有 Spine click＋语音。click 音效目前只有 4 套在附件里，46 套 click、3 套 click2 缺音频，补全需新版附件（需用户批准发布）。清单见交接 R5 一节。
+- 验证（Claude 实际运行）：Node 259、Python 14 通过。暂存工程（主文件＋Saber 覆盖 6 行）1600×900、1600×720 各跑 `SkinEntranceReview.Run`（关闭 AssetDatabase 捷径，本机源下载真实尤贝尔 v1 附件，注入空间查询异常与 0，110 项）、`SkinPreviewReview.Run`、`RunMissing`、`SkinCelebrateReview.Run`，R5 与 R5b 两轮全部通过；28 套 EffectRoot 皮肤四页签总览通过。逐帧看过：进入大厅 1.2 s 刃边星光、终局斩击闪光、换装页放大镜位置、静态皮肤无按钮。预览 `dist/previews/2026-12-06-skin-preview/`（`outfit-page-magnifier.png`、`ubel-preview-tabs.webp`、`r5b/`）。**Android 真机未测**，根因未经真机日志证实。
+- 交接详情：[docs/handoff-skin-entrance-2026-12-04.md](docs/handoff-skin-entrance-2026-12-04.md)「R5」「R5b」。
+- APK 0.6.52（用户 2026-12-07 批准出包）：`scripts/build-skin-entrance-0652.ps1`＋`tests/Release0652Build.cs`，`ProjectSetup.cs` 改为 0.6.52/100，构建脚本新增同步 `Characters/UI/sushe_enlarge_button.png`。首次构建在 BuildPlayer 中 D3D11 建贴图显存不足（8007000e）崩溃，日志存 `build/release-0.6.52/android-0.6.52-crash1.log`；原样重跑通过。产物 `dist/yunjian-riichi-unity-0.6.52.apk`（379135024 字节，SHA256 `848a30319ff1500d6a2f1fce24f5e6f24de5b299c6eda59bacc71238756bff59`），v1/v2 签名与证书一致、16 KB 对齐；12 项 APK 校验全部通过，`verify-skin-entrance-apk.py` 增加预览、`ResourceStorage`、附件状态与重试、失败日志、放大镜图标、4 条中文状态字（防 `????`）标记，36 项通过。**Android 真机未测**。未提交、未推送、未发布。
+- 下一步：用户覆盖安装 0.6.52 后真机验证：尤贝尔进大厅星光与音效、资源页附件状态、换装页预览四页签；若仍缺特效，取 `skin-entrance-failures.jsonl` 定位。待用户决定：是否补大厅／宿舍点击互动，以及是否制作含 click 音效的新版附件。
+
+<!-- skin-celebrate-r4-current -->
+# 当前进度 · 动态皮肤终局首位 celebrate R4（Codex 修改，Claude 审核、发布 v2 附件并出 APK 0.6.51，2026-12-06 东京时间）
+
+- 用户要求（附尤贝尔截图 `dist/previews/2026-12-05-skin-celebrate/reference/`）：终局结算本局首位（三麻、四麻）播放该动态皮肤的特殊动画。按原版 `UI_GameEnd`：终局立绘显示首位玩家的角色；对局模式且有角色时才 celebrate，`celebrate_delay==1` 的皮肤先 idle、到 `1.3+0.8×人数` 秒再切；首位语音在同一时刻；`celebrate` 播完接 `celebrate_idle` 循环，EffectRoot 进 celebrate 状态。段位页（`_closeRankList`）：本人首位则继续同一时间线，否则 0.15 s 淡出、0.3 s 换成本人皮肤再淡入（Claude 改回此原版行为，Codex 初版保留了首位角色）。
+- 新增 `unity/Assets/Scripts/ResultCelebration.cs`，改 `ResultPresentation`、`CharacterIllustration`、`CharacterVoiceTriggers`、`SettlementAudio`、`SkinEntrance*`、`LobbyController.SkinEntrance`、`RiichiClient.Spectate`；数据 `Resources/Majsoul/SkinEntrance/celebrate-settings.json`、清单 `docs/reference/skin-entrance/celebrate-inventory.json`；脚本 `scripts/inventory-skin-celebrate.py`、`skin-celebrate-spine.cs`、`export-skin-entrance.py --celebrate-v2 --fetch-audio`；测试 `tests/SkinCelebrateReview.cs`、`tests/skin-celebrate.test.cjs`。逐皮肤表见 [交接](docs/handoff-skin-entrance-2026-12-04.md)「R4 · 终局 celebrate」。
+- 附件：37 个角色缺 celebrate 事件音效或 EffectRoot celebrate 状态，候选 v2 附件 `build/skin-entrance/candidate-v2/`（每平台 37 个，48 条 MP3；一姬音效走 Resources），其余角色沿用 v1。`finalize`、`sync-character-registry --check --entrance-dir`、`inventory-skin-celebrate.py --verify-candidate` 均通过；2026-12-06 已发布并合入（见下）。
+- 验证（Claude 实际运行）：Node 257、Python 14 通过；`SkinCelebrateReview.Run` 1600×900／1600×720 均通过（尤贝尔四麻／三麻、本人首位进段位页、他人首位进段位页、延迟皮肤 v2、静态皮肤、关闭动态立绘、未安装回退、观战无 celebrate），现覆盖完整一轮 `celebrate_idle`；28 套 EffectRoot 终局总览全部通过（编辑器单次连跑 19 套后核显内存不足崩溃，测试新增 `YUNJIAN_SKIN_CELEBRATE_FROM` 分两段跑）。预览：[对照图](dist/previews/2026-12-05-skin-celebrate/ubel-reference-vs-ours.png)、[28 套总览](dist/previews/2026-12-05-skin-celebrate/all-28-effects-overview.png)、[尤贝尔三麻动图](dist/previews/2026-12-05-skin-celebrate/ubel-three-first-place.webp)。**未出 APK，Android 真机未测**；源码未暂存、提交或推送。
+- 已知差异：与用户截图相比，本工程尤贝尔整体约偏左 60 px（1600 宽）、略大，坐姿也不完全一致；B2 位置、spine pivot（2446/2802）与宽度 5003 均与原版数据一致，单张截图无法区分是动画时刻还是取景差异，需参考录像判定。预览画面底部「连接中断」提示是离线夹具的提示，不是本功能。
+- 发布与合入：用户明确批准「发布并合入，然后出APK」。`character-packs.py stage/publish/verify --kind entrance --build-root build/skin-entrance/candidate-v2`：74 个附件先上草稿逐个核对大小与 SHA-256，再公开为预发布 [character-entrance-2026-12-v2](https://github.com/Rtyu3221cc/YunJianRiiChi/releases/tag/character-entrance-2026-12-v2)（未设 latest，v1 发布不动）。`verify`/`merge-entrance` 读取 `candidate/`，故把原地生成的两份目录逐字节复制到 `candidate-v2/candidate/`。`merge-entrance` 后两份 `packs-*.json` 仅 37 条 `entrance` 变为 v2，其余 4 条 v1 与 127 个角色其它字段不变；合入前副本 `build/skin-entrance/pre-v2-packs-*.json`，日志 `build/skin-entrance/github-v2-*.log`。`tests/skin-celebrate.test.cjs` 改为按合入后状态校验。
+- R4 导入只写进了暂存工程：一姬 400107 的 `Entrance.asset` 与 `celebrate.mp3`(+meta) 已复制回主工程 `Resources/Majsoul/SkinEntrance/400107/`，否则构建脚本会用旧文件覆盖。
+- **APK 0.6.51 / 99**（本地手机测试包）：`scripts/build-skin-entrance-0651.ps1`（编辑器步骤 `tests/Release0651Build.cs`，另查 celebrate-settings），产物 `dist/yunjian-riichi-unity-0.6.51.apk`（379114544 字节，SHA256 `4aefc19bc990ba73b6c6e3be666725a9bb87c87406f8067af04dd87ec794a276`）。Build Result: Success；v1/v2、独立 v1、原证书、16 KB 对齐通过；12 份 APK 检查全部通过（进场 22 项，`verify-skin-entrance-apk.py` 新增 `ResultCelebration`/`BeginCelebration` 标记，并按版本校验 v1/v2 发布地址、v2 恰为 37）。Node 257、Python 14、`sync-character-registry --check` 通过。**Android 真机未测**；未发布 APK，源码未暂存、提交或推送。C 盘剩约 31 GB。
+- 下一步：手机覆盖安装 0.6.51，验证启动时把 37 个角色的进场附件更新到 v2、终局首位 celebrate 画面与音效（三麻／四麻、段位页换回本人）；如有终局参考录像再对齐尤贝尔位置。源码提交需用户另行批准。
+
+---
+<!-- skin-entrance-current -->
+# 当前进度 · 动态皮肤进入大厅进场效果（Codex 修改，Claude 审核、发布附件并出 APK 0.6.50，2026-12-05 16:36 东京时间）
+
+- 参考视频 `E:\MyWorkSpace_E\video\1202\动态皮肤进入大厅时的效果.mp4`（尤贝尔 40013103）。进场由三部分组成：大厅出现即从第 0 帧无混合播放 spine `greeting`（三角揭幕→特写→全身），原版 3D 层 `EffectRoot` 的 greeting 状态（亮星、边缘光线、白闪），以及 spine 事件触发的 `audio/skin/` 音效。登录语音沿用原逻辑。
+- 按用户指出「效果与皮肤绑定」逐皮肤核对 73 套动态皮肤（[清单](docs/reference/skin-entrance/skin-inventory.json)）：73 套都有 greeting，51 套有 greeting 音效（按原表解析路径，含菲伦、休塔尔克与骨骼不一致的项），28 套有 EffectRoot（5 套内嵌在 exportroot）。原版资源来自当前 DXT 清单与 R10 缓存，来源和摘要见 [provenance](docs/reference/skin-entrance/provenance.json)。
+- 下载：进场资源作为每个角色的独立附件 `<key>-entrance-v1-<platform>.bundle`（41 个／平台，约 40 MB），与角色本体在同一下载任务里下载；不改已发布角色包（换版本会让老用户的已安装判断失效）。每次启动检查已安装角色，附件缺失或摘要不符时后台从 GitHub 补齐，下次进大厅生效；一姬的音效放在 APK 内 Resources。2026-12-04 17:40 用户明确批准「Publish and merge」：已发布 GitHub 预发布 [character-entrance-2026-12](https://github.com/Rtyu3221cc/YunJianRiiChi/releases/tag/character-entrance-2026-12)（82 个附件，草稿上传后逐个核对大小与摘要再公开，`verify` 通过，未设为 latest），并用 `merge-entrance` 合入 `CharacterDirectory/packs-android.json`、`packs-windows.json`：仅新增 41 条 `entrance` 字段，127 个角色包原有 URL／摘要逐项不变。日志在 `build/skin-entrance/github-*.log`。
+- Claude 在运行中修了导入器三处（RectTransform 误判、纹理被升级为 Cube、子发射器残留条目）；R1 白闪过强、重试路径同名 Bundle 冲突、R2 亚丝娜／莉法海面盖住角色均已由 Codex 修正并复核。详细实现、分层依据与复现命令见 [交接](docs/handoff-skin-entrance-2026-12-04.md)。
+- 验证（Claude 实际运行）：Node 255、Python 14 通过；暂存工程导入 51 套、Windows／Android 附件各 41 个构建通过，候选目录 `--check` 通过；尤贝尔大厅预览 16:9／20:9 各 87/87（含启动补齐、损坏文件、传输失败、模拟重启、静态皮肤、关闭动态立绘）；28 套 EffectRoot 逐套截图无 shader 错误、无缺贴图，idle 均不遮挡角色。对照图在 [预览目录](dist/previews/2026-12-04-skin-entrance/)。附件已发布并合入客户端目录（见上）；**未出 APK，Android 真机未测**；源码未暂存、提交或推送。合入后 Node 255、Python 14、`sync-character-registry --check` 重新通过，暂存工程目录同步。Unity 生成的进场素材（161 MB）已同步到主工程 `unity/Assets/CharacterPacks/Source/*/Entrance/`（该目录被本机 git exclude 排除，可由导出／导入流程重建）。暂存工程 Saber 覆盖保留。
+- 已知差异：Unity 比参考早约 4 帧（67 ms）；大厅招牌飞入比参考早约 0.2 s（既有大厅动画，本轮未改）；Archer 133 条、菲伦 18 条、爱丽莎 2 条原版材质曲线找不到绑定节点。
+- 2026-12-05 16:36 用户批准「Build the APK」，Claude 出本地手机测试包 **0.6.50 / 98**：`scripts/build-skin-entrance-0650.ps1`（编辑器步骤 `tests/Release0650Build.cs`，新增 `scripts/verify-skin-entrance-apk.py`），产物 `dist/yunjian-riichi-unity-0.6.50.apk`（378958605 字节，SHA256 `3e7a78fcf9850732656da2fd8acb9b72b2a6902122f41806bd8a1c5b814427ef`）。含 0.6.49 之后的手机反馈七项、宿舍四处小修和进场效果（合并后的两份目录、合成 shader、一姬内置音效）。v1/v2、独立 v1、原证书、16 KB 对齐通过，12 份 APK 检查全部通过（进场 20 项）。`verify-ui-polish-apk.py` 的 `ScoreSlot`/`Physical` 标记已随七项修改换成 `PhysicalSeat`/`ScoreRect`。Node 255、Python 14 通过。**Android 真机未测**；未发布 APK，源码未暂存、提交或推送。C 盘剩 30.2 GB，未清 Gradle 缓存。
+- 下一步：手机覆盖安装 0.6.50，验证老用户启动补齐进场附件、动态皮肤进场画面与音效，以及七项／宿舍修改；源码提交需用户另行批准。
+
+---
+<!-- skin-entrance-r3-current -->
+# 当前进度 · 动态皮肤进场 R3（Codex，2026-12-04 17:06 东京时间）
+
+- Claude 已验证 R2 两平台各 41 个附件、候选目录、尤贝尔两种比例各 87 项及 28 套拼图。R3 按原 Spine 材质队列和实际 `parts` 给 28 套的 2,750 个渲染器分段。亚丝娜、莉法的海面分别有 20、48 个渲染器移到 Spine 后方。尤贝尔沿用 R2 已审核的前景合成。
+- 子发射器在导出时拆出绑定，组件 JSON 不再写入零引用条目。逐套审核增加同帧 `<id>-spine.png` 和 JSON 分段计数。
+- Node 255、Python 14 通过，Runtime／Editor Roslyn 均退出 0。下一步由 Claude 在暂存工程导入、重建附件并比较 R3 拼图。R3 Unity 和真机待验证，未提交、发布、改公开目录或出 APK。 [R3 交接及分段表](docs/handoff-skin-entrance-2026-12-04.md#r3--2026-12-04-东京时间)
+
+---
+
+<!-- skin-entrance-r2-current -->
+# 当前进度 · 动态皮肤进场 R2（Codex，2026-12-04 16:31 东京时间）
+
+- 已核对 73 套动态皮肤，导出 28 套 EffectRoot（5 套内嵌）、51 条 greeting 音效及 R1 的 8 条 click／celebrate。候选为每平台 41 个角色附件，一姬 400107 走 Resources。来源记录实收字节数、SHA-256、容器地址及 pathID。
+- 已修正原 shader 的遮罩与 alpha 运算顺序、尤贝尔高亮和 Canvas 缩放。产品替换前卸载同角色的进场 Bundle，并清理损坏的旧文件及收据。测试增加模拟重启、同进程重试、31 张密集帧和 28 套效果拼图。保留大厅招牌时序和暂存版 Saber 覆盖。
+- Node 253、Python 14 通过，Runtime／Editor 的 Roslyn 编译均退出 0。R2 Unity 导入、两平台附件构建、finalize、候选目录核验和预览由 Claude 按交接顺序运行。Android 真机未测。本轮无 APK、公开目录修改、提交、推送或发布。 [R2 交接与覆盖表](docs/handoff-skin-entrance-2026-12-04.md#r2--2026-12-04-东京时间)
+
+---
+
+<!-- seven-fixes-current -->
+# 当前进度 · 手机反馈七项（Codex 修改，Claude 审核通过，2026-12-04 12:58 东京时间）
+
+- AI接管：原按钮在任何请求（含 0.65 s 轮询）进行中都被禁用，非房主经 Wi‑Fi 轮询更久，点击常被吞掉。现在点击立即记录目标并单独发送，旧轮询结果作废，出牌等命令结束后优先发送（`RiichiClient.Session.cs`、`RiichiClient.cs`）。真人托管固定用「普通」策略，与房间电脑难度无关（引擎第 433 行，未改）。
+- 三麻座位改为固定椅子模型：方位 = (座位 − 自己 + 4) % 4，空椅子在座位 0／1／2 视角分别位于左／上／右；牌桌、头像、计分盘、拔北、喊话、结算卡等统一走 `TableRenderer.PhysicalSeat`。四麻映射不变。逐处审查见 [交接](docs/handoff-seven-fixes-2026-12-04.md)。
+- 装扮列表把资源目录声明的默认项排第一；开局资源准备改为「局域网接收」排第一且始终高亮（无局域网来源时也不让给 GitHub）、按钮统一 320×72，「暂用基础形象／装扮」改为「暂用默认形象／装扮」（按钮毛笔字体没有「础」字，其余字都有）；资源名称整行改用新子集字体 `Majsoul/Font/resource-names.otf`（取自本机 Blender 自带 OFL 版 Noto Sans CJK SC，987 字，附 OFL 授权），解决「喰」「辻」及韩文装扮名回退字体。
+- 最近对战竖线放在三麻段位底框可见右缘与「查看」可见左缘的正中（2026-12-04 15:40 按用户反馈再调）：Codex 只搬了竖线主干，Claude 补搬上下边框的喇叭形端头，旧位置用最匹配的 523–557 列补平（`LobbyController.RecentOpponents.cs`）。Claude 另修了 `tests/SevenFixesReview.cs` 的方位断言（改为相对自家朝向、牌河容差 3°）。
+- 验证（Claude 实际运行）：Node 249、Python 14、diff --check 通过；暂存工程 SevenFixesReview 16:9／20:9 通过（含「局域网始终高亮」断言），最近对战回归 119 项（两种比例）通过；DormFixReview 上一轮通过、本轮未涉及。截图在 [预览目录](dist/previews/2026-12-04-seven-fixes/)。**未出 APK，Android 真机／双机未测**（AI接管的实际网络时序、三麻多机视角需真机确认）。未暂存、提交或推送；暂存工程 Saber 覆盖摘要不变。
+
+---
+<!-- dorm-fixes-current -->
+# 当前进度 · 宿舍与资料卡四处小修（Codex 修改，Claude 审核通过，2026-12-04 11:35 东京时间）
+
+- 角色下载弹窗只留「取消」「下载」并居中；有选用回调时（宿舍点未下载卡）下载完成后切到该角色浏览，否则按原逻辑定位资源列表。装扮弹窗未改（`CharacterResourceUi.cs`，测试 ID 统一为 `resource-prompt-download`）。
+- 宿舍进入时浏览角色重置为出战雀士，发光框随之落在出战卡；出战卡右上叠加原版 `using_1` 竖灯笼，浏览其他角色时灯笼保留（`LobbyController.Dorm.cs`、`PreviewDorm` 调整顺序）。
+- 切换雀士面板皮肤名改用角色名书法字体；Codex 核对 500 套皮肤 462 个字符无缺字。Claude 另加单行适配：唯一超宽的「鲁鲁修·兰佩洛基的初始形象」（364>357）自动缩字号（`LobbyController.RoleSelection.cs`）。
+- 玩家信息立绘黑线：非整数缩放下相邻裁切组分别取整留 1 物理像素缝，现按物理像素对齐裁切边界（`LobbyController.PlayerInfo.cs`）。3120×1440 修正前第 1332、1336 行为暗缝，修正后与画面一致；16:9／20:9／3120×1440 扫描均无缝。
+- 验证（Claude 实际运行）：Node 249、Python 14 通过；暂存工程 Unity 预览 `tests/DormFixReview.cs` 三种分辨率各 11 项通过。截图在 [预览目录](dist/previews/2026-12-04-dorm-fixes/)。按用户要求未出 APK，Android 真机未测；未暂存、提交或推送。暂存工程 Saber 覆盖摘要不变。Codex 留下沙箱删不掉的空临时目录 `build/ui-compile-zoe1k8_0`（在已忽略的 build/ 下）。
+
+---
+<!-- spectate-current -->
+# 当前进度 · 观战系统（Codex 实现，Claude 审核通过，2026-12-03 19:50 东京时间）
+
+- 按用户要求与《进入观战界面》《进入观战对局》《观战中视角切换，玩家信息查询》实现：大厅「观战」页列出局域网内进行中对局与准备中房间（只保留「只查看准备的房间」开关，准备房标「準備中 x/n」，点击即加入）；房间高级设置新增「观战设置」无延迟／2分钟／5分钟／禁止观战，默认无延迟，有延迟时弹原版倒计时框；观战牌桌无进度条，支持头像「信息／切换视角」、听牌提示开关、设置与退出、只读结算；正常对局可点其他真人头像查看资料卡（AI 除外）。协议、快照预算与素材来源见[交接](docs/handoff-spectate-2026-12-03.md)。
+- 用户追加两项由 Claude 修改：只有信息按钮时居中显示在头像正下方（自家底部座位无空间，居中在头像上方）；听牌提示开关及文字缩小 15%（`RiichiClient.TableProfiles.cs`、`RiichiClient.Spectate.cs`）。Claude 另修了 `tests/SpectateTableReview.cs` 冻结时钟导致列表不绘制的测试问题。
+- 验证（Claude 实际运行）：Node 249、Python 14 通过；Unity 暂存工程观战列表 16:9／20:9 各 34 项、观战牌桌（回环真实引擎）各 85 项、友人页回归 119 项、R17 回归 193 项通过。截图与对照短片在 [预览目录](dist/previews/2026-12-03-spectate/README.md)。Android 宿主 JAR 已重编但 **Android 真机／双机未测**（UDP 列表、前后台、延迟内存需真机确认）。
+- 2026-12-03 21:40 东京时间 Claude 出本地手机测试包 0.6.49（版本代码 97）：`scripts/build-spectate-0649.ps1`（编辑器步骤 `tests/Release0649Build.cs`，新增 `scripts/verify-spectate-apk.py`），产物 `dist/yunjian-riichi-unity-0.6.49.apk`（378421456 字节，SHA256 `b64676b0578c049e51733807ce6ca5b615cbf62a7ac5ca9c94b3a344685343b4`），v1/v2 签名与 16 KB 对齐通过，11 份 APK 检查（含观战 17 项）全部通过。未做真机测试，未发布、暂存、提交或推送。Saber 暂存覆盖保持不变。C 盘剩 33.8 GB，按用户意见本次不清 Gradle 缓存（低于约 20 GB 再清）。
+
+---
+
+<!-- recent-opponents-transition -->
+# 当前进度 · 友人界面进入／退出转场（Claude，2026-12-03 14:52 东京时间）
+
+- 用户指出缺少进入、退出友人界面的过渡。Claude 按 `友人界面参考.mp4` 逐帧测定后实现（`LobbyController.cs`、`LobbyController.RecentOpponents.cs`）：大厅按原版 `out` 补间退场、场次牌 0.16 s 收起，0.18 s 后页面淡入、庭院交叉淡化为室内；返回时页面淡出，大厅完整入场，室内淡出到庭院。数值与已知差异见 [交接](docs/handoff-recent-opponents-2026-12-02.md) 的「进入／退出转场」一节。
+- 验证：Unity 暂存工程 16:9、20:9 各 119 项通过（新增转场检查），R17 回归 193 项、Node 235 项通过。对照图与短片在 `dist/previews/2026-12-02-recent-opponents/转场/`。
+- APK 0.6.48 不含此改动，需要时重新出包。Android 真机未测。未暂存、提交或推送。
+
+---
+
+<!-- recent-opponents-apk-0648 -->
+# 当前进度 · 0.6.48 / 96 手机测试包（Claude，2026-12-03 东京时间）
+
+- 用户要求「打个APK包」做手机测试。本机 APK [dist/yunjian-riichi-unity-0.6.48.apk](dist/yunjian-riichi-unity-0.6.48.apk)，378,224,566 字节，SHA-256 `826623ff7482f1516d8be40cc77686b9f2c8b9be6fa089c3247c0031c797d3ae`。包含最近对战玩家（QA-R1 后）及此前 R17 全部改动。
+- 构建入口 `scripts/build-recent-opponents-0648.ps1`（沿用 0.6.47 流程，新增 `tests/Release0648Build.cs`、`scripts/verify-recent-opponents-apk.py`）。v1／v2、独立 v1、原证书、16 KB 对齐通过；既有九组实际包内容检查及最近对战 17 项检查通过。日志在 `build/release-0.6.48/`。
+- 版本 `ProjectSetup.cs`／`ProjectSettings.asset` 改为 0.6.48／96。Android 真机／双机未测。未暂存、提交、推送或发布。C 盘 Gradle transforms 仅剩本次构建的 1.6 GB，无旧构建残留可清。
+- 手机测试重点：两台手机同房间打完一局后，双方大厅「友人」列表互相出现；查看友人卡数据、设置／清空备注、删除；字体与参考一致。
+
+---
+
+<!-- recent-opponents-current -->
+# 当前进度 · 最近对战玩家 QA-R1（Codex 修改，Claude 审核通过，2026-12-03 东京时间）
+
+- 四个画面使用 APK 繁体毛笔和方正正中黑，名字、时间及输入使用原版 SimHei。列表恢复原模板头像比例和细边框，装备框覆盖在头像上。7–29 天按星期显示，备注输入只绘制原版输入框底图。
+- 已保留 Claude 审核的查看位置、深色遮罩、备注错误清除逻辑和滚动检查。友人卡仍隐藏成就与举报，列表保留备注优先显示。
+- QA-R1 运行 Node 235、Python 14，Roslyn Runtime／Editor 编译退出 0，字库静态检查 180 条无缺字。逐张查看了 `build/recent-opponents/qa-r1/after/` 的离屏对照。删记录窗缺原版参考帧，备有旧 Unity 画面和参考确认按钮两组对照。
+- Claude 审核：按参考视频逐屏对照（[对照图](dist/previews/2026-12-02-recent-opponents/对照/)），另修两处——删除确认框背景右侧内缩改为原版的 21.7／17，`LobbyController.Slice` 九宫格边界按物理像素对齐（同 `NativePanel.Slice`），消除弹窗内 1px 透底缝；并把 Codex 误改成全 LF 的本文件换行按 HEAD 恢复。
+- 验证（Claude 实际运行）：Unity 暂存工程 16:9／20:9 各 111 项通过（含 74 条文案逐字 `Font.HasCharacter`），R17 回归 193 项通过。截图与短片已更新在 [预览目录](dist/previews/2026-12-02-recent-opponents/README.md)。Android 真机未测。未出 APK、Git 暂存、提交或推送。 [交接与复现](docs/handoff-recent-opponents-2026-12-02.md#qa-r12026-12-03-0025-东京时间)
+
+---
+
+<!-- right-style-r17-current -->
+# 当前进度：按右图恢复原版装扮样式 R17（Codex，2026-11-27 00:47 东京时间）
+
+- 最新右图要求取代R16样式解释。宿舍与房间复用原版节点：1581×889.6内容框、旁侧原尺寸滚动分页、140图标／163间距、金色使用／使用中、绿色勾；预设名称继续只读。R16历史交接保留，当前以R17为准。
+- 添加电脑不闪灰的请求分类、Hit与排队改选代码完全保留；两种比例193+193=386项Unity／回环HTTP通过，等待时按钮25帧摘要一致，开局准备正确灰色。Python14通过；JS未变，Node未重跑。
+- 本地APK **0.6.47 / 95**，373,562,378字节，SHA-256 `9b13c7aeac62585bcaa2b8c9968852fa7f824e84f21a8dc102450596c27f1fe6`。实际包九组内容检查、v1／v2、独立API23 v1、原证书与16KB对齐通过。 Android真机／双机未测。
+- [右图对照、36秒实景预览及截图](dist/previews/2026-11-27-right-style-r17/README.md)；[实现与复现交接](docs/handoff-right-style-r17-2026-11-27.md)；[全部证据](docs/reference/right-style-r17/verification.json)。本轮未暂存／提交／推送或修改Release，保留原包、既有变更、两份旧APK删除及Saber覆盖。
+- 下一步手机覆盖安装0.6.47，触控滚动、连续添加／移除电脑、改选排队及双机同步确认。
+
+---
+
 <!-- publish-0645-current -->
 # 当前进度：0.6.45源码与APK已发布（Codex，2026-11-25 01:39 东京时间）
 

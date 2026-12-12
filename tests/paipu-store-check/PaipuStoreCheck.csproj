@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RestoreSources></RestoreSources>
+    <NuGetAudit>false</NuGetAudit>
+    <NoWarn>CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../unity/Assets/Scripts/PaipuStore.cs" Link="PaipuStore.cs" />
+  </ItemGroup>
+</Project>

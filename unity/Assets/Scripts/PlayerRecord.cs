@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 namespace YunJian.Riichi {
-    [Serializable] public sealed class MatchEntry { public int place, score, n, rounds, rankDelta, levelAfter; public bool ranked; public long at; }
+    [Serializable] public sealed class MatchEntry { public int place, score, n, rounds, rankDelta, levelAfter; public bool ranked; public long at; public string matchKey; }
     [Serializable] public sealed class ModeTotals {
         public int matches, hands, wins, tsumo, dealIns, riichi, calls, winTurns, winPoints, ura; public int[] places = new int[4];
         public void Add(SeatStats s,int place){matches++;if(place>=1&&place<=4)places[place-1]++;if(s==null)return;hands+=s.hands;wins+=s.wins;tsumo+=s.tsumo;dealIns+=s.dealIns;riichi+=s.riichi;calls+=s.calls;winTurns+=s.winTurns;winPoints+=s.winPoints;ura+=s.ura;}
@@ -104,7 +104,7 @@ namespace YunJian.Riichi {
                 bool allSoul = RankRules.Soul(rank.level) && res.standings.Where(s => s.seat != v.you).All(s => !s.bot && s.seat < (v.players?.Length ?? 0) && v.players[s.seat].profile != null && v.players[s.seat].profile.set && RankRules.Soul(n == 3 ? v.players[s.seat].profile.rank3 : v.players[s.seat].profile.rank4));
                 change = RankRules.Apply(rank, me.place, me.score, n, rounds, start, allSoul);
                 if (n == 3) { data.rank3 = change.after; data.peak3 = Math.Max(data.peak3, change.after.level); } else { data.rank4 = change.after; data.peak4 = Math.Max(data.peak4, change.after.level); }
-                entry.rankDelta = change.delta; entry.levelAfter = change.after.level;
+                entry.rankDelta = change.delta; entry.levelAfter = change.after.level; entry.matchKey = key;
             }
             mode.games.Add(entry); if (mode.games.Count > KeepGames) mode.games.RemoveRange(0, mode.games.Count - KeepGames);
             data.processed.Add(key); if (data.processed.Count > KeepProcessed) data.processed.RemoveRange(0, data.processed.Count - KeepProcessed);
@@ -112,6 +112,10 @@ namespace YunJian.Riichi {
             LastMatchKey = key; LastChange = change; LastCategory = category;
             Save(); Changed?.Invoke();
             return change;
+        }
+        public static int? MatchPt(string room, int matchSeq) {
+            string key = room + ":" + matchSeq;
+            return Data.modes.SelectMany(mode => mode.games).FirstOrDefault(game => game.matchKey == key)?.rankDelta;
         }
         static bool Better(BestHand a, BestHand b) {
             int[] x = { a.damanguan, a.fanshu, a.fu, a.defen }, y = { b.damanguan, b.fanshu, b.fu, b.defen };

@@ -226,7 +226,7 @@ namespace YunJian.Riichi
                 catch { /* Keep default avatar for malformed saved data. */ }
             }
             var skin=CharacterRoster.Skin(p.character,p.skin);
-            return CharacterRoster.DisplayTexture("Skins/"+skin.id+"/smallhead")??CharacterPackService.Thumbnail(p.character)??CharacterPackService.Thumbnail("yiji");
+            return CharacterRoster.DisplayTexture("Skins/"+skin.id+"/smallhead",true)??CharacterPackService.Thumbnail(p.character)??CharacterPackService.Thumbnail("yiji");
         }
         public void Clear(bool resetOpening=true,bool keepHand=false)
         {
@@ -235,11 +235,18 @@ namespace YunJian.Riichi
             foreach (Transform t in content) { if(keepHand && t==cameraHand || standingHands.Values.Contains(t))continue;t.gameObject.SetActive(false); Destroy(t.gameObject); }
             exposedTiles.Clear();exposedGroups.Clear();selectedTile=null;if(!keepHand){handTiles.Clear();handTileIds.Clear();submittedHidden.Clear();handBase.Clear();cameraHand=null;}drawTiles.Clear();drawDelays.Clear();drawStanding.Clear();winningRows.Clear(); riverTiles.Clear(); stickAnchors.Clear(); meldAnchors.Clear(); northTiles.Clear(); northBase.Clear(); winningTiles.Clear(); responseTarget = null; selfMelds = null; state = null;
         }
-        public int RelativeSeat(int i) => (i - state.you + state.n) % state.n;
-        float Angle(int i)
+        // Seats occupy fixed chairs. Sanma leaves chair 3 unoccupied.
+        public static int PhysicalSeat(int seat, int you) => (seat - you + 4) % 4;
+        public int PhysicalSeat(int seat) => PhysicalSeat(seat, state.you);
+        float Angle(int seat)
         {
-            int d = RelativeSeat(i);
-            return d == 0 ? 0 : d == 1 ? (state.n == 3 ? 180 : -90) : d == state.n - 1 ? 90 : 180;
+            switch (PhysicalSeat(seat))
+            {
+                case 1: return -90;
+                case 2: return 180;
+                case 3: return 90;
+                default: return 0;
+            }
         }
         public float SeatAngle(int i) => Angle(i);
         public Transform CreateEffectTile(string tile,Transform target=null){var result=original.CreateTable(null,tile,Vector3.zero);if(target!=null)TableTileGeometry.CopyShape(target,result);return result;}
@@ -286,7 +293,12 @@ namespace YunJian.Riichi
         public Transform CreateEffectStick(int seat=-1)
         {
             var root = new GameObject("Carried riichi stick").transform;
-            var choice=WardrobeRuntime.Item(Client.State,seat,"stick");if(choice?.HasModel==true){root.gameObject.AddComponent<WardrobeModelVisual>().Initialize(choice,.74f);return root;}
+            var choice=WardrobeRuntime.Item(Client.TableView,seat,"stick");if(choice?.HasModel==true){
+                // A pack that vanished after verification must not abort the whole table render.
+                var visual=root.gameObject.AddComponent<WardrobeModelVisual>();
+                try{visual.Initialize(choice,.74f);return root;}
+                catch(InvalidOperationException error){Debug.LogWarning(error.Message);Destroy(visual);}
+            }
             Cube("Riichi 1000", root, Vector3.zero, new Vector3(.74f, .045f, .075f), ivory);
             Cube("Red dot", root, new Vector3(0, .024f, 0), new Vector3(.045f, .004f, .045f), red);
             return root;
@@ -379,17 +391,21 @@ namespace YunJian.Riichi
         public bool DrawDeferred {get;private set;}
         public bool RevealingDraw {get;private set;}
         string ownDrawKey;float ownDrawAt=-1;
+        bool snapOwnDraw;
         void ApplyDeferredDraw(){
+            bool snapshot=snapOwnDraw;snapOwnDraw=false;
             if(state?.phase=="result"){RevealingDraw=false;DrawDeferred=false;return;}
             DrawDeferred=state!=null && state.phase=="play" && state.turn==state.you && !string.IsNullOrEmpty(state.drawn) && !opening.Active && GetComponent<TableEffects>().HasPendingActions;
             RevealingDraw=false;
             if(state==null || state.phase!="play" || state.turn!=state.you || string.IsNullOrEmpty(state.drawn) || handTiles.Count==0){ownDrawKey=null;ownDrawAt=-1;return;}
             string next=state.audioRoom+":"+state.handSeq+":"+state.round+":"+state.honba+":"+state.players.Sum(p=>p.river.Length)+":"+state.players[state.you].nuki+":"+state.players[state.you].melds.Length+":"+state.drawn;
             if(next!=ownDrawKey){ownDrawKey=next;ownDrawAt=-1;}
-            if(opening.Active){ownDrawAt=Time.unscaledTime-.16f;return;}
-            if(DrawDeferred)ownDrawAt=-1;else if(ownDrawAt<0)ownDrawAt=Time.unscaledTime;
-            float t=DrawDeferred?0:Mathf.Clamp01((Time.unscaledTime-ownDrawAt)/.16f);RevealingDraw=DrawDeferred || t<1;
-            int drawnIndex=Client.LocalDrawnIndex;if(drawnIndex<0||drawnIndex>=handTiles.Count)return;
+            float now=state.replay?RevealNow:Time.unscaledTime;
+            if(opening.Active){ownDrawAt=now-.16f;return;}
+            if(snapshot){DrawDeferred=false;ownDrawAt=now-.17f;}
+            else if(DrawDeferred)ownDrawAt=-1;else if(ownDrawAt<0)ownDrawAt=now;
+            float t=DrawDeferred?0:Mathf.Clamp01((now-ownDrawAt)/.16f);RevealingDraw=DrawDeferred || t<1;
+            int drawnIndex=state.spectator?handTiles.Count-1:Client.LocalDrawnIndex;if(drawnIndex<0||drawnIndex>=handTiles.Count)return;
             var tile=handTiles[drawnIndex];var renderer=tile.GetComponent<MeshRenderer>();var block=new MaterialPropertyBlock();renderer.GetPropertyBlock(block);block.SetFloat("_Opacity",t);renderer.SetPropertyBlock(block);
             if(!Client.IsDraggingHandId(handTileIds[drawnIndex])){var pos=tile.localPosition;pos.x=handBase[drawnIndex].x+.4f*(1-Mathf.SmoothStep(0,1,t));tile.localPosition=pos;}
         }
@@ -402,7 +418,7 @@ namespace YunJian.Riichi
             return exact??(drawn && view.hand.Count(t=>t==face)==1?matching.FirstOrDefault():null);
         }
         void RefreshHandChoices(){
-            if(state==null || (state.phase!="play" && state.phase!="reaction"))return;
+            if(state==null || state.spectator || (state.phase!="play" && state.phase!="reaction"))return;
             var view=Client.State??state;bool choosing=(view.options??new Choice[0]).Any(o=>o.kind==(Client.RiichiMode && view.options.Any(a=>a.kind=="riichi")?"riichi":"discard"));
             bool ready=!opening.Active && !GetComponent<TableEffects>().HasPendingActions && !RevealingDraw;
             for(int i=0;i<handTiles.Count;i++){
@@ -592,7 +608,7 @@ namespace YunJian.Riichi
             tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center; tm.color = color;
             go.GetComponent<Renderer>().sharedMaterial = font.material;
         }
-        public void Render(RoomView view)
+        public void Render(RoomView view, bool snapshot = false)
         {
             var keepSeats=view.phase=="result" && view.result!=null && !view.result.draw && state?.you==view.you?(view.result.details??new WinDetail[0]).Select(d=>d.seat).ToArray():new int[0];
             foreach(var pair in standingHands.ToArray()){
@@ -600,7 +616,8 @@ namespace YunJian.Riichi
                 else {if(pair.Value!=null){pair.Value.gameObject.SetActive(false);Destroy(pair.Value.gameObject);}standingHands.Remove(pair.Key);}
             }
             bool keepHand=view.phase=="result" && view.result!=null && !view.result.draw && cameraHand!=null && handTiles.Count>0;
-            Clear(false,keepHand);state=view;opening.Observe(view,GetComponent<RiichiClient>()?.IntroRemaining??0);
+            Clear(false,keepHand);state=view;snapOwnDraw=snapshot;
+            if(!view.spectator)opening.Observe(view,GetComponent<RiichiClient>()?.IntroRemaining??0);
             var wardrobeLease=new GameObject("Table wardrobe resource lifetime");wardrobeLease.transform.SetParent(content,false);
             var lease=wardrobeLease.AddComponent<WardrobePackLease>();foreach(var player in view.players)if(player.wardrobe!=null)foreach(var field in typeof(WardrobeLoadout).GetFields()){
                 string id=field.GetValue(player.wardrobe)as string;if(!string.IsNullOrEmpty(id)&&WardrobePackService.Installed(id)){var pack=WardrobePackService.ForItem(id);if(pack!=null)lease.Add(WardrobePackService.Closure(pack.key));}
@@ -615,7 +632,8 @@ namespace YunJian.Riichi
             bool exhausted=state.phase=="result" && state.result!=null && state.result.draw && !state.result.abort && (state.result.drawDetails?.Length??0)>0;
             bool terminals=state.result!=null && state.result.abort && (state.result.abortHand?.tiles?.Length??0)>0;
             if(exhausted || terminals || state.phase=="result" && (state.result?.details?.Length??0)>0){string next=state.audioRoom+":"+state.handSeq+":"+state.round+":"+state.honba+":"+state.result.title;
-                if(next!=drawKey){drawKey=next;drawBegan=-1;}
+                if(snapshot){drawKey=next;drawBegan=RevealNow-10;}
+                else if(next!=drawKey){drawKey=next;drawBegan=-1;}
             }else drawKey=null;
             if (state.phase != "play" && state.phase != "reaction" && state.phase != "result") return;
             var hub = scoreHub.Create(content, state);
@@ -624,7 +642,8 @@ namespace YunJian.Riichi
                 var p = state.players[i]; var seat = Seat(i);
                 scoreHub.Seat(hub, p, Angle(i), state.turn == i);
                 DrawRiver(seat, p, i);
-                bool deposited = p.riichi > 0 && !(state.pending != null && state.pending.riichi && state.pending.from == i);
+                bool deposited = p.riichi > 0 && (view.replay ? p.riichiOrder > 0 :
+                    !(state.pending != null && state.pending.riichi && state.pending.from == i));
                 if (deposited)
                 {
                     // Grouped per seat so a placement animation can hide and reveal it.
@@ -645,7 +664,7 @@ namespace YunJian.Riichi
                     PlaceOpponentRow(hand,seat,i,count);
                     float edge=self?(d!=null&&d.tenpai?4.05f:4.34f):Mathf.Abs(Mathf.Sin(Angle(i)*Mathf.Deg2Rad))>.5f?4f:3.35f;
                     bool tenpai=d!=null&&d.tenpai;
-                    float delay=self?HandRevealMotion.SelfDelay:HandRevealMotion.SeatDelay((i-state.you+state.players.Length)%state.players.Length,state.players.Length);
+                    float delay=self?HandRevealMotion.SelfDelay:HandRevealMotion.SeatDelay(PhysicalSeat(i));
                     // The viewer's own noten hand stands facing them with its real faces, then tips face down.
                     var own=self&&!tenpai&&state.hand!=null&&state.hand.Length>=count?state.hand:null;
                     for(int j=0;j<count;j++){
@@ -946,7 +965,8 @@ namespace YunJian.Riichi
             var winner=SelfDrawWinner(state.you);if(winner!=null){int winAt=slots.FindLastIndex(t=>t.Face==winner.tile);if(winAt>=0)slots.RemoveAt(winAt);}
             var hand=slots.Select(t=>t.Face).ToList();
             const float pitch = OriginalTiles.HandWidth;
-            handDrawGap=Client.LocalDrawGap;float width = (hand.Count - 1) * pitch + (handDrawGap ? .4f : 0);
+            handDrawGap=state.spectator?!string.IsNullOrEmpty(state.drawn):Client.LocalDrawGap;
+            float width = (hand.Count - 1) * pitch + (handDrawGap ? .4f : 0);
             var choices = state.options.Where(x => x.kind == (Client.RiichiMode && state.options.Any(o=>o.kind=="riichi") ? "riichi" : "discard")).ToArray();
             // Only a seat that actually has a discard decision dims the tiles it cannot
             // play; while another seat is acting every tile keeps its normal look.
@@ -961,7 +981,7 @@ namespace YunJian.Riichi
                 // A presentation hand must not cast a giant floating shadow onto the table.
                 foreach (var renderer in tile.GetComponentsInChildren<Renderer>()) { renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false; }
                 handTiles.Add(tile);handTileIds.Add(slots[i].Id); handBase.Add(pos);
-                if (state.phase=="play" || state.phase=="reaction") { var target = tile.gameObject.AddComponent<TileTarget>(); target.Index = i; target.Action = choice?.id; }
+                if (!state.spectator && (state.phase=="play" || state.phase=="reaction")) { var target = tile.gameObject.AddComponent<TileTarget>(); target.Index = i; target.Action = choice?.id; }
                 else
                 {
                     // The action target is unavailable; LateUpdate applies colour only
@@ -971,7 +991,7 @@ namespace YunJian.Riichi
             }
             SelectHand(Client.SelectedIndex);
             FitCamera(Camera.aspect);
-            RefreshSubmittedHand();
+            if(!state.spectator)RefreshSubmittedHand();
         }
         public void SelectHand(int index,bool animate=false)
         {
@@ -1046,7 +1066,7 @@ namespace YunJian.Riichi
             var extracted = new List<Transform>(); northTiles[index] = extracted;
             for (int i = 0; i < p.nuki; i++)
             {
-                var tile = Tile(north, "z4", NativeReviewLayout.NorthLocal(NativeReviewLayout.Physical(RelativeSeat(index),state.n),0,angle)-new Vector3(i*Geometry.NorthPitch,0,0));
+                var tile = Tile(north, "z4", NativeReviewLayout.NorthLocal(PhysicalSeat(index),0,angle)-new Vector3(i*Geometry.NorthPitch,0,0));
                 tile.localRotation = Quaternion.identity;
                 extracted.Add(tile);northBase[tile]=tile.localPosition;
             }

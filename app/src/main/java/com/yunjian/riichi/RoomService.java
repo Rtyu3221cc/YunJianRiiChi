@@ -11,9 +11,13 @@ import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.regex.Pattern;
 import org.json.*;
 
 public class RoomService extends Service {
+ private static final Pattern LIST_QUERY=Pattern.compile("YUNJIAN-LIST/1 [0-9a-f]{16}");
+ private static final Pattern PIN_QUERY=Pattern.compile("YUNJIAN-ROOM/1 [0-9]{6}");
+ private static final String UPDATE_LISTING="var listing=room.listingJson();if(window.roomListing!==listing){window.roomListing=listing;NativeStore.publishListing(listing);}";
  public static volatile boolean ready=false;
  public static volatile String error;
  private WebView engine;
@@ -23,8 +27,9 @@ public class RoomService extends Service {
  private final ExecutorService workers=new ThreadPoolExecutor(2,8,30,TimeUnit.SECONDS,new ArrayBlockingQueue<Runnable>(32));
  private PowerManager.WakeLock wake;
  private AtomicFile state;
- private boolean started;
- private final Runnable aiTick=new Runnable(){public void run(){if(started&&engine!=null)engine.evaluateJavascript("room.tick()",v->{if(started)main.postDelayed(this,50);});}};
+ private volatile boolean started;
+ private volatile byte[] listingBytes;
+ private final Runnable aiTick=new Runnable(){public void run(){if(started&&engine!=null)engine.evaluateJavascript("room.tick();"+UPDATE_LISTING,v->{if(started)main.postDelayed(this,50);});}};
  public static String hostSecret(Context c){
   android.content.SharedPreferences p=c.getSharedPreferences("room",0);String v=p.getString("host",null);
   if(v==null){byte[] b=new byte[24];new SecureRandom().nextBytes(b);StringBuilder s=new StringBuilder();for(byte x:b)s.append(String.format(java.util.Locale.ROOT,"%02x",x&255));v=s.toString();p.edit().putString("host",v).commit();}return v;
@@ -35,6 +40,10 @@ public class RoomService extends Service {
   @JavascriptInterface public String load(){try{return new String(state.readFully(),StandardCharsets.UTF_8);}catch(FileNotFoundException e){return "";}catch(Exception e){throw new RuntimeException("牌局存档无法读取，请保留数据并重启",e);}}
   @JavascriptInterface public boolean save(String json){FileOutputStream out=null;try{out=state.startWrite();out.write(json.getBytes(StandardCharsets.UTF_8));state.finishWrite(out);return true;}catch(Exception e){if(out!=null)state.failWrite(out);return false;}}
   @JavascriptInterface public String secret(){return hostSecret(RoomService.this);}
+  @JavascriptInterface public void publishListing(String json){
+   byte[] bytes=json.getBytes(StandardCharsets.UTF_8);
+   listingBytes="null".equals(json)||bytes.length+32>1200?null:bytes;
+  }
  }
  @Override public void onCreate(){
   super.onCreate();ready=false;error=null;state=new AtomicFile(new File(getFilesDir(),"room.json"));
@@ -43,16 +52,32 @@ public class RoomService extends Service {
   startForeground(1,new Notification.Builder(this,"room").setContentTitle("云间日麻 · 房主服务运行中").setContentText("局域网联机无需互联网；建议保持 App 亮屏").setSmallIcon(android.R.drawable.ic_menu_myplaces).setContentIntent(p).setOngoing(true).build());
   wake=((PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"lanriichi:room");wake.acquire();
   engine=new WebView(this);engine.getSettings().setJavaScriptEnabled(true);engine.getSettings().setAllowFileAccess(false);engine.getSettings().setAllowContentAccess(false);engine.addJavascriptInterface(new Storage(),"NativeStore");
-  engine.setWebViewClient(new WebViewClient(){@Override public void onPageFinished(WebView v,String url){if(started)return;v.evaluateJavascript("window.engineReady===true",value->{if("true".equals(value)){started=true;startServer();main.postDelayed(aiTick,850);}else{error="规则引擎启动失败，请确认 Android System WebView 已更新。";}});}});
+  engine.setWebViewClient(new WebViewClient(){@Override public void onPageFinished(WebView v,String url){if(started)return;v.evaluateJavascript("if(window.engineReady===true){"+UPDATE_LISTING+"}window.engineReady===true",value->{if("true".equals(value)){started=true;startServer();main.postDelayed(aiTick,850);}else{error="规则引擎启动失败，请确认 Android System WebView 已更新。";}});}});
   engine.loadUrl("file:///android_asset/engine.html");
  }
  private void startServer(){new Thread(()->{try{server=new ServerSocket();server.setReuseAddress(true);server.bind(new InetSocketAddress("0.0.0.0",8765));ready=true;startDiscovery();while(!server.isClosed()){Socket c=server.accept();try{workers.execute(()->serve(c));}catch(RejectedExecutionException e){c.close();}}}catch(Exception e){if(started)error=e.toString();ready=false;}},"riichi-http").start();}
  private void startDiscovery(){new Thread(()->{
   try{discovery=new DatagramSocket(8766);byte[] bytes=new byte[96];
+   Map<InetAddress,Long> listReplies=new LinkedHashMap<>();
+   long burstStart=0;int burstCount=0;
    while(started&&!discovery.isClosed()){
     DatagramPacket packet=new DatagramPacket(bytes,bytes.length);discovery.receive(packet);
     String query=new String(packet.getData(),packet.getOffset(),packet.getLength(),StandardCharsets.UTF_8);
-    if(!query.matches("YUNJIAN-ROOM/1 [0-9]{6}"))continue;
+    if(LIST_QUERY.matcher(query).matches()){
+     InetAddress peer=packet.getAddress();byte[] summary=listingBytes;
+     if(summary==null||!(peer instanceof Inet4Address)||!(peer.isSiteLocalAddress()||peer.isLoopbackAddress()))continue;
+     long now=SystemClock.elapsedRealtime();
+     if(now-burstStart>=1000){burstStart=now;burstCount=0;}
+     Long last=listReplies.get(peer);if(burstCount>=64||(last!=null&&now-last<350))continue;
+     if(listReplies.size()>=128)listReplies.remove(listReplies.keySet().iterator().next());
+     listReplies.put(peer,now);burstCount++;
+     byte[] header=(query+" ").getBytes(StandardCharsets.US_ASCII);
+     byte[] answer=Arrays.copyOf(header,header.length+summary.length);
+     System.arraycopy(summary,0,answer,header.length,summary.length);
+     try{discovery.send(new DatagramPacket(answer,answer.length,peer,packet.getPort()));}catch(IOException ignored){}
+     continue;
+    }
+    if(!PIN_QUERY.matcher(query).matches())continue;
     try{
      // A PIN-only query reveals neither seat credentials nor private hands.
      JSONObject reply=new JSONObject(dispatch(new JSONObject().put("op","discover").put("pin",query.substring(15)).toString()));
@@ -68,7 +93,7 @@ public class RoomService extends Service {
  private String dispatch(String body)throws Exception{
   new JSONObject(body); // reject malformed/non-object JSON before evaluation
   CompletableFuture<String> future=new CompletableFuture<>();
-  main.post(()->{try{engine.evaluateJavascript("JSON.stringify(room.dispatch(JSON.parse("+JSONObject.quote(body)+")))",v->{try{Object x=new JSONTokener(v).nextValue();future.complete(x instanceof String?(String)x:"{\"ok\":false,\"error\":\"引擎未就绪\"}");}catch(Exception e){future.completeExceptionally(e);}});}catch(Exception e){future.completeExceptionally(e);}});
+  main.post(()->{try{engine.evaluateJavascript("(()=>{var reply=room.dispatch(JSON.parse("+JSONObject.quote(body)+"));"+UPDATE_LISTING+"return JSON.stringify(reply);})()",v->{try{Object x=new JSONTokener(v).nextValue();future.complete(x instanceof String?(String)x:"{\"ok\":false,\"error\":\"引擎未就绪\"}");}catch(Exception e){future.completeExceptionally(e);}});}catch(Exception e){future.completeExceptionally(e);}});
   return future.get(12,TimeUnit.SECONDS);
  }
  private void serve(Socket c){try(Socket socket=c){socket.setSoTimeout(5000);InputStream in=new BufferedInputStream(socket.getInputStream());String[] first=line(in).split(" ");if(first.length!=3)return;

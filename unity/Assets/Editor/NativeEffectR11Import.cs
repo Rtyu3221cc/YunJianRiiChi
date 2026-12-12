@@ -29,7 +29,7 @@ namespace YunJian.Riichi.Editor {
         [Serializable] class Manifest {public Entry[] effects;}
         [Serializable] class Entry {public string sourceKey,nativeEffect;public string[] nativeVariants;}
         [Serializable] class MeshGroup {public int[] indices;}
-        [Serializable] class MeshData {public string builtin;public float[] vertices,uv,colors,weights,bindposes;public int[] indices,boneIndices;public MeshGroup[] groups;}
+        [Serializable] class MeshData {public string builtin;public float[] vertices,uv,colors,weights,bindposes,normals,tangents,uv1;public int[] indices,boneIndices;public MeshGroup[] groups;}
         [Serializable] class AnimationSources {public NativeR11AnimationStudy.Row[] rows;}
         static readonly Dictionary<string,AssetBundle> bundles=new Dictionary<string,AssetBundle>();
         static readonly List<string> checks=new List<string>();
@@ -136,9 +136,11 @@ namespace YunJian.Riichi.Editor {
             AssetDatabase.SaveAssets();return changed;
         }
         static Mesh Mesh(string path,string output){
-            output=Physical(output);
-            var data=JsonUtility.FromJson<MeshData>(ReadSource(Folder+path));
-            var mesh=new Mesh{name=Path.GetFileNameWithoutExtension(path)};
+            return ImportMesh(ReadSource(Folder+path),Physical(output),Path.GetFileNameWithoutExtension(path));
+        }
+        internal static Mesh ImportMesh(string text,string output,string meshName=null){
+            var data=JsonUtility.FromJson<MeshData>(text);
+            var mesh=new Mesh{name=meshName??Path.GetFileNameWithoutExtension(output)};
             if(!string.IsNullOrEmpty(data.builtin)){
                 var primitive=GameObject.CreatePrimitive((PrimitiveType)Enum.Parse(typeof(PrimitiveType),data.builtin));UnityEngine.Object.DestroyImmediate(mesh);mesh=UnityEngine.Object.Instantiate(primitive.GetComponent<MeshFilter>().sharedMesh);UnityEngine.Object.DestroyImmediate(primitive);
                 return SaveAsset(mesh,output);
@@ -150,16 +152,20 @@ namespace YunJian.Riichi.Editor {
             if(mesh.vertexCount>65535)mesh.indexFormat=IndexFormat.UInt32;
             if(data.groups!=null&&data.groups.Length>0){mesh.subMeshCount=data.groups.Length;for(int i=0;i<data.groups.Length;i++)mesh.SetTriangles(data.groups[i].indices,i);}
             else mesh.triangles=data.indices;
-            mesh.RecalculateNormals();mesh.RecalculateBounds();
+            if(data.normals?.Length==mesh.vertexCount*3)mesh.normals=Enumerable.Range(0,mesh.vertexCount).Select(i=>new Vector3(data.normals[i*3],data.normals[i*3+1],data.normals[i*3+2])).ToArray();else mesh.RecalculateNormals();
+            if(data.tangents?.Length==mesh.vertexCount*4)mesh.tangents=Enumerable.Range(0,mesh.vertexCount).Select(i=>new Vector4(data.tangents[i*4],data.tangents[i*4+1],data.tangents[i*4+2],data.tangents[i*4+3])).ToArray();
+            if(data.uv1?.Length==mesh.vertexCount*2)mesh.uv2=Enumerable.Range(0,mesh.vertexCount).Select(i=>new Vector2(data.uv1[i*2],data.uv1[i*2+1])).ToArray();
+            mesh.RecalculateBounds();
             return SaveAsset(mesh,output);
         }
-        static Material Material(NativeMaterialSource source,string output){
+        internal static Material Material(NativeMaterialSource source,string output,string textureFolder=Folder,Shader entranceShader=null){
             output=Physical(output);
             var shader=Shader.Find("YunJian/NativeEffectParticle");if(shader==null)throw new Exception("Native effect shader did not compile");
             bool decoration=output.Contains("/StaticR16/");
             bool fate=output.Contains("/FateR19/");if(fate)shader=Resources.Load<Shader>("Majsoul/NativeReview/FateR19/FateParticle");
             bool win=output.Contains("/NovR10/")||output.Contains("/WinsR22/")||output.Contains("/WardrobeR30/")||output.Contains("/YakumanR39/");if(win)shader=Resources.Load<Shader>("Majsoul/NativeReview/WinsR22/WardrobeEffectParticle");
             if(output.Contains("/NovR10/"))shader=Resources.Load<Shader>("Majsoul/NativeReview/NovR10/NovEffectParticle");
+            if(entranceShader!=null){shader=entranceShader;win=true;}
             bool outline=output.Contains("/YakumanR39/")&&source.shaderName=="Catfood/Outline";if(outline)shader=Shader.Find("YunJian/OriginalTileOutline");
             if(decoration)shader=Resources.Load<Shader>("Majsoul/Wardrobe/WardrobeParticle");
             if(decoration&&(source.shaderName.StartsWith("Catfood/")||source.shaderName.StartsWith("Unlit/")))shader=Resources.Load<Shader>("Majsoul/Wardrobe/StaticDecoration");
@@ -167,7 +173,7 @@ namespace YunJian.Riichi.Editor {
             if(outline){material.color=TableLook.OutlineColor;material.SetFloat("_ZWrite",source.zWrite);if(source.hasSourceQueue&&source.sourceQueue>=0)material.renderQueue=source.sourceQueue;return SaveAsset(material,output);}
             foreach(var value in source.floats??new NativeNamedFloat[0])if(material.HasProperty(value.name))material.SetFloat(value.name,value.value);
             foreach(var value in source.colors??new NativeNamedColor[0])if(material.HasProperty(value.name))material.SetColor(value.name,C(value.value));
-            string texturePath=Physical(Folder+source.texture+".png");
+            string texturePath=Physical(textureFolder+source.texture+".png");
             var importer=AssetImporter.GetAtPath(texturePath)as TextureImporter;
             if(importer!=null){
                 bool changed=importer.filterMode!=(FilterMode)source.filterMode||importer.wrapModeU!=(TextureWrapMode)source.wrapU||importer.wrapModeV!=(TextureWrapMode)source.wrapV||importer.textureCompression!=TextureImporterCompression.Uncompressed;
@@ -176,8 +182,8 @@ namespace YunJian.Riichi.Editor {
             material.mainTexture=AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);if(material.mainTexture==null)throw new Exception("Missing native texture "+texturePath);
             material.mainTextureScale=new Vector2(source.textureScale[0],source.textureScale[1]);material.mainTextureOffset=new Vector2(source.textureOffset[0],source.textureOffset[1]);
             foreach(var extra in source.extraTextures??new NativeNamedTexture[0]){
-                TextureSettings(Folder+extra.texture+".png",extra.filterMode,extra.wrapU,extra.wrapV);
-                material.SetTexture(extra.name,AssetDatabase.LoadAssetAtPath<Texture2D>(Physical(Folder+extra.texture+".png")));
+                TextureSettings(textureFolder+extra.texture+".png",extra.filterMode,extra.wrapU,extra.wrapV);
+                material.SetTexture(extra.name,AssetDatabase.LoadAssetAtPath<Texture2D>(Physical(textureFolder+extra.texture+".png")));
                 material.SetTextureScale(extra.name,new Vector2(extra.scale[0],extra.scale[1]));material.SetTextureOffset(extra.name,new Vector2(extra.offset[0],extra.offset[1]));
             }
             if(material.HasProperty("_SourceFamily"))material.SetFloat("_SourceFamily",source.shaderName=="FizzFX/Normal"?2:source.shaderName=="Mobile/Particles/Additive"?1:0);
@@ -189,6 +195,10 @@ namespace YunJian.Riichi.Editor {
                 foreach(string feature in new[]{"MainTex","MaskTex","DissolveTex","DistortionTex","DMaskTex","AMBlightTex"})material.SetFloat("_Use"+feature,(source.keywords??new string[0]).Contains("DEF_"+feature)||(feature=="MaskTex"&&(source.keywords??new string[0]).Contains("_MASKENABLE_ON"))?1:0);
             }
             material.SetFloat("_SrcBlend",source.srcBlend);material.SetFloat("_DstBlend",source.dstBlend);
+            if(entranceShader!=null){
+                material.SetFloat("_SrcAlphaBlend",source.dstBlend==(int)BlendMode.One?(int)BlendMode.Zero:(int)BlendMode.One);
+                material.SetFloat("_DstAlphaBlend",source.dstBlend==(int)BlendMode.One?(int)BlendMode.One:source.dstBlend==(int)BlendMode.Zero?(int)BlendMode.Zero:(int)BlendMode.OneMinusSrcAlpha);
+            }
             if(decoration&&material.HasProperty("_RenderSrcBlend"))material.SetFloat("_RenderSrcBlend",source.srcBlend);
             material.SetFloat("_ZTest",source.zTest);material.SetFloat("_SourceZWrite",source.zWrite);material.SetFloat("_SourceCull",source.cull);
             if(source.hasSourceQueue&&source.sourceQueue>=0)material.renderQueue=source.sourceQueue;
@@ -205,7 +215,7 @@ namespace YunJian.Riichi.Editor {
             var color=(source.colors??Array.Empty<NativeNamedColor>()).FirstOrDefault(v=>v.name=="_Color");
             if(color!=null&&material.GetColor("_TintColor")!=C(color.value)*.5f){material.SetColor("_TintColor",C(color.value)*.5f);changed=true;}return changed;
         }
-        static T SaveAsset<T>(T value,string path)where T:UnityEngine.Object{var existing=AssetDatabase.LoadAssetAtPath<T>(path);if(existing==null){AssetDatabase.CreateAsset(value,path);return value;}EditorUtility.CopySerialized(value,existing);EditorUtility.SetDirty(existing);UnityEngine.Object.DestroyImmediate(value);return existing;}
+        internal static T SaveAsset<T>(T value,string path)where T:UnityEngine.Object{var existing=AssetDatabase.LoadAssetAtPath<T>(path);if(existing==null){AssetDatabase.CreateAsset(value,path);return value;}EditorUtility.CopySerialized(value,existing);EditorUtility.SetDirty(existing);UnityEngine.Object.DestroyImmediate(value);return existing;}
         static void Import(string name,NativeR11AnimationStudy.Row[] animations){
             var config=JsonUtility.FromJson<NativeEffectSource>(ReadSource(Folder+name+"-source.json"));
             var swaps=new Dictionary<string,string>();foreach(var extra in config.extraMaterials??new NativeExtraMaterial[0]){Material(JsonUtility.FromJson<NativeMaterialSource>(ReadSource(Folder+extra.source)),Folder+extra.asset);swaps[extra.name]=Physical(Folder+extra.asset);}

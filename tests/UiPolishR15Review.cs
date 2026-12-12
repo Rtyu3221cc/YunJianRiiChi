@@ -86,7 +86,7 @@ namespace YunJian.Riichi.Editor {
     foreach(int from in Enumerable.Range(0,n).Where(i=>v.result.delta[i]<0)){
      int to=1;if(kind=="ron"&&from!=0)continue;var expected=new Vector2Int(cards.Single(c=>c.seat==from).slot,cards.Single(c=>c.seat==to).slot);Check(display.ReviewScoreArrows.Contains(expected),"point arrow connects displayed cards "+n+"/"+you+"/"+kind+"/"+from);
     }
-    if(n==3)Check(cards.All(c=>c.slot!=1)&&display.ReviewScoreArrows.All(a=>a.x!=1&&a.y!=1),"sanma never uses empty right-hand seat "+you+"/"+kind);
+    if(n==3){int empty=(3-you+4)%4;Check(cards.All(c=>c.slot!=empty)&&display.ReviewScoreArrows.All(a=>a.x!=empty&&a.y!=empty),"sanma leaves the rotated empty chair clear "+you+"/"+kind); }
     if(you==0&&(n==3||kind=="ron")){yield return Shot("scores-"+n+"-"+kind);yield return Film(n+"人结算 · "+kind+" · 信息卡与点数流向匹配方位",3,i=>display.FrozenAge=i/20f+1);}
    }
   }

@@ -41,8 +41,8 @@ namespace YunJian.Riichi {
         public void TickPointer(){if(!Input.GetMouseButton(0)&&!Input.GetMouseButtonUp(0))suppressRelease=false;}
         public bool Back(){if(!open)return false;Close();return true;}
         public void Sending(){cooldownUntil=Time.unscaledTime+Duration;Close();suppressRelease=true;}
-        public static Vector2 PortraitAnchor(int relative,int n,float w,float h)=>relative==0?new Vector2(w*.26f,h*.83f-104):relative==n-1?new Vector2(64,h*.265f):relative==1&&n==4?new Vector2(w-132,h*.52f):new Vector2(w*.676f,26);
-        public static Rect BubbleRect(int relative,int n,float w,float h){var a=PortraitAnchor(relative,n,w,h);const float bw=108.5f,bh=93;bool right=relative!=0&&relative!=n-1;return new Rect(right?a.x-bw-7:a.x+69,relative==0?a.y-bh+19:a.y+5,bw,bh);}
+        public static Vector2 PortraitAnchor(int physical,float w,float h)=>physical==0?new Vector2(w*.26f,h*.83f-104):physical==3?new Vector2(64,h*.265f):physical==1?new Vector2(w-132,h*.52f):new Vector2(w*.676f,26);
+        public static Rect BubbleRect(int physical,float w,float h){var a=PortraitAnchor(physical,w,h);const float bw=108.5f,bh=93;bool right=physical==1||physical==2;return new Rect(right?a.x-bw-7:a.x+69,physical==0?a.y-bh+19:a.y+5,bw,bh);}
         static void Slice(Rect r,string name,Vector4 border,float factor=1,bool flipX=false,bool flipY=false){
             var t=Art(name);if(t==null||Event.current.type!=EventType.Repaint)return;var saved=GUI.matrix;if(flipX||flipY)GUIUtility.ScaleAroundPivot(new Vector2(flipX?-1:1,flipY?-1:1),r.center);
             float l=Mathf.Min(border.x*factor,r.width/2),b=Mathf.Min(border.y*factor,r.height/2),rr=Mathf.Min(border.z*factor,r.width/2),top=Mathf.Min(border.w*factor,r.height/2);
@@ -71,12 +71,12 @@ namespace YunJian.Riichi {
             var saved=GUI.color;
             foreach(var pair in bubbles.ToArray()){
                 float age=Time.unscaledTime-pair.Value.began;if(age>=Duration){bubbles.Remove(pair.Key);continue;}
-                int relative=(pair.Key-state.you+state.n)%state.n;var rect=BubbleRect(relative,state.n,width,height);float alpha=Mathf.Clamp01(age/.12f)*Mathf.Clamp01((Duration-age)/.25f);GUI.color=new Color(saved.r,saved.g,saved.b,saved.a*alpha);
-                bool right=relative!=0&&relative!=state.n-1;Slice(rect,"bg_chat_content",new Vector4(49,18,18,40),.5f,right,relative==0);
-                var message=pair.Value.message;var picture=CharacterRoster.DisplayTexture("Emoji/"+message.character+"/"+message.emoji);var face=new Rect(rect.x+(right?4:24.5f),rect.y+6,80,80);
+                int physical=TableRenderer.PhysicalSeat(pair.Key,state.you);var rect=BubbleRect(physical,width,height);float alpha=Mathf.Clamp01(age/.12f)*Mathf.Clamp01((Duration-age)/.25f);GUI.color=new Color(saved.r,saved.g,saved.b,saved.a*alpha);
+                bool right=physical==1||physical==2;Slice(rect,"bg_chat_content",new Vector4(49,18,18,40),.5f,right,physical==0);
+                var message=pair.Value.message;var picture=CharacterRoster.DisplayTexture("Emoji/"+message.character+"/"+message.emoji,true);var face=new Rect(rect.x+(right?4:24.5f),rect.y+6,80,80);
                 if(picture!=null)GUI.DrawTexture(face,picture,ScaleMode.ScaleToFit,true);else{var thumb=CharacterPackService.Thumbnail(message.character);if(thumb!=null)GUI.DrawTexture(face,thumb,ScaleMode.ScaleToFit,true);}
 #if UNITY_EDITOR
-                ReviewBubbleCharacters[relative]=message.character;
+                ReviewBubbleCharacters[physical]=message.character;
 #endif
             }
             GUI.color=saved;
@@ -98,7 +98,7 @@ namespace YunJian.Riichi {
             if(Hit(handle,"emote-close")){Close();suppressRelease=true;return;}
             var choices=role.emojis.Select(path=>new{path,id=int.Parse(path.Substring(path.LastIndexOf('/')+1))}).OrderBy(p=>p.id).ToArray();var view=new Rect(panel.x+17,panel.y+14,240,240);float content=Mathf.CeilToInt(choices.Length/3f)*80;scroll.Input(view,content);GUI.BeginGroup(view);
             for(int i=0;i<choices.Length;i++){
-                var r=new Rect(i%3*80,i/3*80-scroll.Offset,76,76);if(r.yMax<0||r.y>view.height)continue;var image=CharacterRoster.DisplayTexture(choices[i].path);if(image!=null&&Event.current.type==EventType.Repaint)GUI.DrawTexture(r,Cooldown>0?Gray(image):image,ScaleMode.ScaleToFit,true);
+                var r=new Rect(i%3*80,i/3*80-scroll.Offset,76,76);if(r.yMax<0||r.y>view.height)continue;var image=CharacterRoster.DisplayTexture(choices[i].path,true);if(image!=null&&Event.current.type==EventType.Repaint)GUI.DrawTexture(r,Cooldown>0?Gray(image):image,ScaleMode.ScaleToFit,true);
                 bool enabled=GUI.enabled;GUI.enabled&=Cooldown<=0&&!busy&&image!=null;
                 if(Hit(r,"emote-send-"+choices[i].id)&&send(choices[i].id)){Sending();GUI.enabled=enabled;break;}GUI.enabled=enabled;
             }

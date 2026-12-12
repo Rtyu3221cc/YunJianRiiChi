@@ -33,6 +33,7 @@ namespace YunJian.Riichi {
   readonly Dictionary<Renderer,bool> hidden=new Dictionary<Renderer,bool>();
   readonly List<Transform> rowSlots=new List<Transform>();
   TableRenderer table;GameAudio audio;PublicSound winning;Plan plan;float previous=-1,age=-1;
+  string portraitPath;
   bool preloadPlayed,soundPlayed,launchCaptured;Vector3 launchPoint;Quaternion launchRotation;
   public string SourceKey{get;private set;}
   public string[] ActualTiles{get;private set;}=Array.Empty<string>();
@@ -47,8 +48,9 @@ namespace YunJian.Riichi {
    var background=authored.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="dapai_beijing_amin");if(background!=null)background.localScale=new Vector3(1.01f,1,1);
    var afterimage=authored.Find("renwu_anim/canying");if(afterimage!=null)afterimage.gameObject.SetActive(false);
    var player=owner.Client.State.players[detail.seat];var skin=CharacterRoster.Skin(player.character,player.skin);
+   portraitPath=CharacterFraming.ScenePath(skin.id,"L0");
    foreach(var raw in scene.GetComponentsInChildren<RawImage>(true)){
-    var rt=raw.rectTransform;var basis=CharacterFraming.NativeLocal(400101,"L0",0,new Rect(rt.anchoredPosition,rt.sizeDelta),out _);var placed=CharacterFraming.NativeLocal(skin.id,"L0",0,basis,out bool flip);rt.anchoredPosition=placed.position;rt.sizeDelta=placed.size;rt.localScale=new Vector3(flip?-1:1,1,1);raw.texture=CharacterFraming.SceneTexture(skin.id,"L0");
+    var rt=raw.rectTransform;var basis=CharacterFraming.NativeLocal(400101,"L0",0,new Rect(rt.anchoredPosition,rt.sizeDelta),out _);var placed=CharacterFraming.NativeLocal(skin.id,"L0",0,basis,out bool flip);rt.anchoredPosition=placed.position;rt.sizeDelta=placed.size;rt.localScale=new Vector3(flip?-1:1,1,1);raw.texture=CharacterRoster.Texture(portraitPath);
    }
    var view=owner.Client.State;tiles=new OriginalTiles(WardrobeRuntime.Item(view,view.you,"tileFace"),WardrobeRuntime.Item(view,view.you,"tileBack"));bankRoot=new GameObject("Yakuman tile material bank");bankRoot.SetActive(false);
    row=authored.Find("dapai_zhengpai_anim");foreach(Transform child in row){child.gameObject.SetActive(false);if(child.GetComponent<MeshFilter>()!=null&&child.GetComponent<MeshRenderer>()!=null)rowSlots.Add(child);}if(ActualTiles.Length>rowSlots.Count)throw new InvalidOperationException("Native yakuman hand capacity "+ActualTiles.Length);
@@ -85,6 +87,7 @@ namespace YunJian.Riichi {
   void HideTarget(){var target=table.WinningTarget(winning);if(target==null)return;foreach(var r in target.GetComponentsInChildren<Renderer>(true)){if(!hidden.ContainsKey(r))hidden[r]=r.forceRenderingOff;r.forceRenderingOff=true;}}
   public void Sample(float next){
    age=next;if(scene==null)return;
+   if(age<Duration)CharacterPackService.Touch(portraitPath);
    if(next>=0&&!preloadPlayed){preloadPlayed=true;audio?.Cue("yiman_preload");}
    if(next>=plan.soundAt&&!soundPlayed){soundPlayed=true;audio?.Cue(plan.key);}
    bool prelude=next>=.15f&&next<SceneAt;

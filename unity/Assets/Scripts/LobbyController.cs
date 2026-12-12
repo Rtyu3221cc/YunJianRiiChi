@@ -11,7 +11,7 @@ namespace YunJian.Riichi
     // sends a game action, changes a table camera or changes a scoring rule.
     public sealed partial class LobbyController : MonoBehaviour
     {
-        public enum ScreenPage { Home, Modes, Create, Room }
+        public enum ScreenPage { Home, Modes, Create, Room, Friends, Spectate, Paipu }
         public ScreenPage Page { get; private set; }
         public string Category { get; private set; }="friend";
         public int Players { get; private set; }=4;
@@ -62,13 +62,15 @@ namespace YunJian.Riichi
         Vector2 scrollPress;
         ScreenPage outgoing;
         float transitionStarted=-10;
+        // True while the garden is drawn as the outgoing page: edges and portrait use their native "out" tweens.
+        bool gardenLeaving;
         [Serializable] class MotionBank { public MotionClip[] animations; }
         [Serializable] class MotionClip { public string name; public float duration; public MotionTrack[] tracks; }
         [Serializable] class MotionTrack { public uint path,attribute;public int part;public float[] values; }
         [Serializable] class GardenMotion {public float sampleRate;public MotionClip[] animations;public GardenTween[] tweens;public PortraitMotion portrait;public SignMotion signs;}
         [Serializable] class GardenTween {public string node;public GardenTweenClip[] anims;}
         [Serializable] class GardenTweenClip {public string name;public float time,delay,alpha_start,alpha_end;public Vector2 position_start,position_end;}
-        [Serializable] class PortraitMotion {public float delay_in,alphain_time;public Vector3 indistance;}
+        [Serializable] class PortraitMotion {public float delay_in,alphain_time,delay_out,alphaout_time;public Vector3 indistance,outdistance;}
         [Serializable] class SignMotion {public float duration,delay,stagger,fromX;}
         [Serializable] class SignEntryMotion {public float sampleRate,delay,portraitDelay,exitDuration;public SignEntryTrack[] tracks;}
         [Serializable] class SignEntryTrack {public string name;public Vector2 pivot;public float[] x,y,alpha;}
@@ -101,6 +103,9 @@ namespace YunJian.Riichi
                 return Time.unscaledTime;
             }
         }
+        internal float TableOverlayClock => Now;
+        internal void BackFromTableOverlay(){if(!PlayerInfoBack())CloseModal();}
+        internal void ClearTableOverlay(){Modal="";modalClosing=false;}
         void Update()
         {
             if(client==null)return;discovery.Publish(client.State);SynchronizeRoomVisuals();
@@ -108,7 +113,7 @@ namespace YunJian.Riichi
             if((dormOpen&&dormView==DormView.Wardrobe||roomCustomizationOpen&&roomDressTab)&&dressEye)TickWardrobePreview();
             TickDressTable();
             UpdateQrFlow();
-            if(modalClosing&&Now-closeStarted>=.15f){Modal="";modalClosing=false;}
+            if(modalClosing&&Now-closeStarted>=ModalCloseDuration){Modal="";modalClosing=false;}
             bool visible=Visible;
             GetComponent<CharacterVoicePlayback>()?.Home(visible&&!client.LobbyActive&&Page==ScreenPage.Home&&!StartupCovered&&!dormOpen&&!roleOpen&&!OverlayActive&&!DressTableOpen,CharacterRoster.Active.character);
             if(visible&&!wasVisible)Home();
@@ -124,12 +129,18 @@ namespace YunJian.Riichi
             if(goingHome&&Now-homeOutStarted>=.1666667f)EnterHome(true);
             if(client.State?.phase=="lobby"&&client.LobbyActive&&Page!=ScreenPage.Room){CancelSearch();Modal="";Go(ScreenPage.Room);}
             if(Page==ScreenPage.Room&&(!client.LobbyActive||client.State?.phase!="lobby")){Home();}
+            TickSpectatePage();
+            TickPaipu();
+            TickHomeEntrance();
+            if(skinPreview!=null&&(!Visible||!dormOpen||dormLeaving||dormView!=DormView.Skins||Page!=ScreenPage.Home))
+                CloseSkinPreview();
         }
         public void Home()
         {
             wasVisible=Visible;
             CancelSearch();Modal="";modalClosing=false;
-            if(Page==ScreenPage.Create){if(!goingHome){goingHome=true;homeOutStarted=Now;}return;}
+            if(Page==ScreenPage.Spectate)StopSpectatePage();
+            if(Page==ScreenPage.Create||IsIndoorList(Page)||Page==ScreenPage.Paipu){if(!goingHome){goingHome=true;homeOutStarted=Now;}return;}
             EnterHome(Page!=ScreenPage.Modes);
         }
         void EnterHome(bool fullEntry)
@@ -141,6 +152,7 @@ namespace YunJian.Riichi
         }
         void Go(ScreenPage next)
         {
+            if(Page==ScreenPage.Spectate&&next!=Page)StopSpectatePage();
             goingHome=false;outgoing=Page;Page=next;started=Now;transitionStarted=started;
         }
         public void OpenCategory(string value){Category=value;
@@ -157,16 +169,17 @@ namespace YunJian.Riichi
         public System.Threading.Tasks.Task<string> FindRoomEndpoint(string pin)=>discovery.Find(pin,CancellationToken.None);
         public void DrawTableOverlay()
         {
-            if(!OverlayActive)return;Styles();var matrix=GUI.matrix;var color=GUI.color;bool enabled=GUI.enabled;
+            if(!OverlayActive)return;Styles();targets.Clear();var matrix=GUI.matrix;var color=GUI.color;bool enabled=GUI.enabled;
             var safe=Screen.safeArea;float scale=Mathf.Min(safe.height/1080f,safe.width/1920f);width=safe.width/scale;
             GUI.matrix=Matrix4x4.TRS(new Vector3(safe.x,Screen.height-safe.yMax+(safe.height-1080*scale)/2,0),Quaternion.identity,new Vector3(scale,scale,1));
             GUI.color=Color.white;GUI.enabled=!modalClosing;DrawModal();GUI.enabled=enabled;GUI.matrix=matrix;GUI.color=color;
         }
-        public void OpenCreate(){Advanced=true;scroll=Vector2.zero;Go(ScreenPage.Create);Cue("btn_appear");}
+        public void OpenCreate(){Advanced=true;spectateChoice=0;scroll=Vector2.zero;Go(ScreenPage.Create);Cue("btn_appear");}
         public void OpenModal(string name){Modal=name;modalClosing=false;modalStarted=Now;notice="";Cue("btn_appear");}
-        public void CloseModal(){if(Modal==""||modalClosing)return;if(Modal=="title-earned")PlayerRecord.AcknowledgeTitle(earnedTitle);StopQrCamera();CancelSearch();modalClosing=true;closeStarted=Now;Cue("btn_cancel");}
+        public void CloseModal(){if(Modal==""||modalClosing)return;if(Modal==SpectateWaitModal)CancelSpectateEntry();if(Modal=="title-earned")PlayerRecord.AcknowledgeTitle(earnedTitle);StopQrCamera();CancelSearch();modalClosing=true;closeStarted=Now;Cue("btn_cancel");}
         public void Back()
         {
+            if(skinPreview!=null){CloseSkinPreview();Cue("btn_cancel");return;}
             if(DressTableOpen){CloseDressTable();return;}
             if(client.Busy)return;
             if(CharacterBack())return;
@@ -195,9 +208,20 @@ namespace YunJian.Riichi
             float frame=Mathf.Clamp(time*gardenMotion.sampleRate,0,track.values.Length-1);int i=(int)frame;
             return Mathf.Lerp(track.values[i],track.values[Mathf.Min(i+1,track.values.Length-1)],frame-i);
         }
+        void DrawLobbyBackdrop()
+        {
+            var background=WardrobeCatalog.Texture(WardrobeSelection.Get("lobbyBackground")?.texture)??Art("yard");
+            if(background!=null)GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),background,ScaleMode.ScaleAndCrop);
+        }
         float EdgeOffset(string node)
         {
-            var entry=gardenMotion.tweens.First(t=>t.node==node).anims.First(t=>t.name=="in");
+            var anims=gardenMotion.tweens.First(t=>t.node==node).anims;
+            if(gardenLeaving){
+                // Native "out" tweens are linear (DOTween ease 1) and start from the resting position.
+                var exit=anims.First(t=>t.name=="out");float leave=Mathf.Clamp01((Now-transitionStarted-exit.delay)/exit.time);
+                return -(exit.position_end.y-exit.position_start.y)*leave;
+            }
+            var entry=anims.First(t=>t.name=="in");
             float progress=Mathf.Clamp01((Now-gardenStarted-entry.delay)/entry.time);
             return (entry.position_end.y-entry.position_start.y)*(1-progress);
         }
@@ -216,6 +240,9 @@ namespace YunJian.Riichi
             if(native.All(v=>v==0)){Image(r,key);return;}
             float l=Mathf.Min(native[0],r.width/3),b=Mathf.Min(native[1],r.height/3),rr=Mathf.Min(native[2],r.width/3),tt=Mathf.Min(native[3],r.height/3);
             float[] xs={r.x,r.x+l,r.xMax-rr,r.xMax},ys={r.y,r.y+tt,r.yMax-b,r.yMax},us={0,native[0]/t.width,1-native[2]/t.width,1},vs={0,native[3]/t.height,1-native[1]/t.height,1};
+            // Share physical pixel edges between the nine quads, as NativePanel.Slice does;
+            // separately rounded quads open 1 px see-through seams at fractional scales.
+            var m=GUI.matrix;for(int i=0;i<4;i++){xs[i]=NativePanel.Pixel(xs[i]+targetOffset.x,m.m00,m.m03)-targetOffset.x;ys[i]=NativePanel.Pixel(ys[i]+targetOffset.y,m.m11,m.m13)-targetOffset.y;}
             for(int y=0;y<3;y++)for(int x=0;x<3;x++)if(center||x!=1||y!=1)GUI.DrawTextureWithTexCoords(Rect.MinMaxRect(xs[x],ys[y],xs[x+1],ys[y+1]),t,new Rect(us[x],1-vs[y+1],us[x+1]-us[x],vs[y+1]-vs[y]));
         }
         void Styles()
@@ -234,6 +261,11 @@ namespace YunJian.Riichi
         void Label(Rect r,string value,GUIStyle style=null,Color? color=null)
         {
             var s=style??text;var old=s.normal.textColor;s.normal.textColor=color??old;
+#if UNITY_EDITOR
+            if (Page == ScreenPage.Friends && Event.current.type == EventType.Repaint &&
+                (Modal != PlayerInfoModal || infoDialog == "" || infoDialog == "remark"))
+                ReviewRecentText?.Invoke(value, s.font);
+#endif
             // Background interaction is disabled while a modal is open; its
             // non-interactive captions retain the same opacity as native art.
             bool enabled=GUI.enabled;var contentColor=GUI.contentColor;GUI.enabled=true;GUI.contentColor=Color.white;
@@ -242,10 +274,11 @@ namespace YunJian.Riichi
         bool Hit(Rect r,string id,bool enabled=true)
         {
             var a=GUI.matrix.MultiplyPoint3x4(new Vector3(r.x+targetOffset.x,r.y+targetOffset.y));var b=GUI.matrix.MultiplyPoint3x4(new Vector3(r.xMax+targetOffset.x,r.yMax+targetOffset.y));targets[id]=Rect.MinMaxRect(a.x,a.y,b.x,b.y);
-            bool was=GUI.enabled;GUI.enabled=was&&enabled&&!client.CommandBusy&&!Searching;
+            bool appearance=(id=="room-customize"||roomCustomizationOpen)&&!client.RoomCustomizationBlocked;bool busy=client.CommandBusy&&!appearance;
+            bool was=GUI.enabled;GUI.enabled=was&&enabled&&!busy&&!Searching;
             bool result=GUI.Button(r,GUIContent.none,GUIStyle.none);GUI.enabled=was;
 #if UNITY_EDITOR
-            if(validationPress==id&&was&&enabled&&!client.CommandBusy&&!Searching){result=true;validationPress=null;}
+            if(validationPress==id&&was&&enabled&&!busy&&!Searching){result=true;validationPress=null;}
 #endif
             if(result)Cue("btn_click");return result;
         }
@@ -261,12 +294,12 @@ namespace YunJian.Riichi
             Slice(r,enabled?"Sprites/Room/room_start_btn":"Sprites/Room/room_gray_btn",18);var caption=r;caption.y+=captionOffset;Label(caption,value,title,new Color(.16f,.08f,.04f));return Hit(r,id,enabled);
         }
         string CategoryName=>Category=="ranked"?"段位场":Category=="competition"?"比赛场":"友人场";
-        void ReturnHeader(string value)
+        void ReturnHeader(string value, GUIStyle captionStyle = null)
         {
             // UI_CreatRoom/top: 401x81 band, 45pt title scaled by 1.4.
             var decoration=new Rect(118,46.9f,401,81);
             Image(decoration,"Sprites/Main/img_return1_bg");Image(new Rect(12.4f,21.4f,135,134),"Sprites/Main/img_return1",ScaleMode.ScaleToFit);
-            var headerTitle=new GUIStyle(title){fontSize=63,alignment=TextAnchor.MiddleLeft};
+            var headerTitle=captionStyle??new GUIStyle(title){fontSize=63,alignment=TextAnchor.MiddleLeft};
             Label(new Rect(172.6f,decoration.y,269.69f,decoration.height),value,headerTitle,new Color(.89412f,.72941f,.52549f));
             if(Hit(new Rect(5,5,514,155),"back"))Back();
         }
@@ -280,12 +313,14 @@ namespace YunJian.Riichi
         {
             Styles();targets.Clear();age=Now-started;
             var saved=GUI.matrix;var color=GUI.color;bool enabled=GUI.enabled;
-            if(StartupCovered)GUI.enabled=enabled=false;
+            if(StartupCovered||SpectateReturnAlpha>0)GUI.enabled=enabled=false;
             // Fill the physical screen proportionally, then lay controls within
             // the safe rectangle using one uniform scale. No stretched art.
             GUI.matrix=Matrix4x4.identity;
-            if(dormOpen)DrawDormBackground();
-            else if(Page==ScreenPage.Home||Page==ScreenPage.Modes){var background=WardrobeCatalog.Texture(WardrobeSelection.Get("lobbyBackground")?.texture)??Art("yard");if(background!=null)GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),background,ScaleMode.ScaleAndCrop);}
+            if(skinPreview!=null)NativePanel.ScreenShade(new Color(.12f,.09f,.10f));
+            else if(dormOpen)DrawDormBackground();
+            else if(Page==ScreenPage.Home||Page==ScreenPage.Modes){DrawLobbyBackdrop();DrawFriendRoomFade();DrawPaipuRoomFade();}
+            else if(IsIndoorList(Page)||Page==ScreenPage.Paipu)DrawFriendBackdrop();
             else Image(new Rect(0,0,Screen.width,Screen.height),Page==ScreenPage.Room?"indoor":"yard",ScaleMode.ScaleAndCrop);
             var safe=Screen.safeArea;
 #if UNITY_EDITOR
@@ -294,10 +329,18 @@ namespace YunJian.Riichi
             float scale=Mathf.Min(safe.height/1080f,safe.width/1920f);width=safe.width/scale;
             bleedLeft=-safe.x/scale;bleedWidth=Screen.width/scale;
             GUI.matrix=Matrix4x4.TRS(new Vector3(safe.x,Screen.height-safe.yMax+(safe.height-1080*scale)/2),Quaternion.identity,new Vector3(scale,scale,1));
+            if(skinPreview!=null){
+                DrawSkinPreview();
+                GUI.matrix=saved;GUI.color=color;GUI.enabled=enabled;
+                return;
+            }
             if(Page==ScreenPage.Home&&!dormOpen&&!StartupCovered&&!CharactersOverlay&&Modal==""&&PlayerRecord.PendingTitle!=null){earnedTitle=PlayerRecord.PendingTitle;OpenModal("title-earned");}
             bool modal=Modal!="";GUI.enabled=enabled&&!modal&&!client.LobbyOverlayVisible&&!CharactersOverlay;
             if(dormOpen&&(dormLeaving||Now-dormOpened<.25f)){var c=GUI.color;bool interactive=GUI.enabled;GUI.enabled=false;GUI.color=new Color(c.r,c.g,c.b,c.a*(1-DormOpacity));DrawGarden();GUI.color=c;GUI.enabled=interactive;}
             if(dormOpen)DrawDorm();
+            else if(Page==ScreenPage.Friends)DrawIndoorListPage(DrawRecentOpponents);
+            else if(Page==ScreenPage.Spectate)DrawIndoorListPage(DrawSpectatePage);
+            else if(Page==ScreenPage.Paipu)DrawIndoorListPage(DrawPaipu);
             else if(Page==ScreenPage.Home||Page==ScreenPage.Modes)DrawGarden();
             else if(Page==ScreenPage.Create){
                 var c=GUI.color;float entering=Now-transitionStarted;
@@ -315,15 +358,22 @@ namespace YunJian.Riichi
             if(modal){GUI.enabled=enabled&&!modalClosing;DrawModal();}
             GUI.matrix=saved;GUI.color=color;GUI.enabled=enabled;
             DrawStartupCover();
+            if(SpectateReturnAlpha>0)NativePanel.ScreenShade(new Color(0,0,0,SpectateReturnAlpha));
         }
         void DrawGarden()
         {
             var portrait=gardenMotion.portrait;float enter=Mathf.Clamp01((Now-gardenStarted-signEntry.portraitDelay)/portrait.alphain_time);
             float q=enter-1,slide=1+2.70158f*q*q*q+1.70158f*q*q;
-            var old=GUI.color;GUI.color=new Color(old.r,old.g,old.b,old.a*Mathf.Clamp01(slide));
+            // anim_alpha out: linear fade over alphaout_time while moving outdistance (-300, to the left).
+            float leave=gardenLeaving?Mathf.Clamp01((Now-transitionStarted-portrait.delay_out)/portrait.alphaout_time):0;
+            if(HomeEntranceVisible&&(!entranceConsidered||greetingDeadline>=0||greetingSkin!=0&&Now-greetingStart<greetingDuration)){
+                var choice=CharacterRoster.Active;
+                if(EligibleGreeting(CharacterRoster.Skin(choice.character,choice.skin)))slide=1;
+            }
+            var old=GUI.color;GUI.color=new Color(old.r,old.g,old.b,old.a*Mathf.Clamp01(slide)*(1-leave));
             // Native anim_alpha.indistance is the offset FROM the destination:
             // +300 starts on the right; OutBack then briefly passes to the left.
-            float portraitH=1370;DrawHomeCharacter(new Rect(width*.265f-portraitH*.657f/2+(1-slide)*portrait.indistance.x,125,portraitH*.657f,portraitH));GUI.color=old;
+            float portraitH=1370;DrawHomeCharacter(new Rect(width*.265f-portraitH*.657f/2+(1-slide)*portrait.indistance.x+leave*portrait.outdistance.x,125,portraitH*.657f,portraitH));GUI.color=old;
             if(homeIllustrationEditing){DrawLobbyIllustrationEditor();return;}
             var topMatrix=GUI.matrix;GUI.matrix=topMatrix*Matrix4x4.Translate(new Vector3(0,EdgeOffset("container_top"),0));
             float inset=60*AppPreferences.ScreenInset;
@@ -340,13 +390,18 @@ namespace YunJian.Riichi
             string[] bottomNodes={"btn_liaoshe","btn_youren","btn_guanzhan","btn_paipu"};
             for(int i=0;i<4;i++){
                 var r=new Rect(bottomStart+i*pitch,bottomTop+EdgeOffset(bottomNodes[i]),iconWidth,iconHeight);Image(r,"Sprites/Main/"+bottom[i],ScaleMode.ScaleToFit);
-                if(Hit(r,"bottom"+i)){if(i==0)OpenDorm();else{help=i==1?"与同一 Wi-Fi 或同一热点内的牌友创建或加入房间。":"功能暂未开放";OpenModal("help");}}
+                if(Hit(r,"bottom"+i)){if(i==0)OpenDorm();else if(i==1)OpenRecentOpponents();else if(i==2)OpenSpectatePage();else OpenPaipu();}
             }
             if(GardenArtButton(summon,"btn6","summon"))GardenNotice("寻觅","寻觅功能暂未开放。");
             float x=width-inset-980;
             if(Page==ScreenPage.Create){DrawModeHeading(x,1,false);DrawModeCards(x,1,false);return;}
             if(Page==ScreenPage.Home)DrawMainSigns(x,Now-signsStarted,false);
-            else if(age<signEntry.exitDuration)DrawMainSigns(x,age,true);
+            else if(gardenLeaving&&outgoing==ScreenPage.Modes){if(age<.3333334f){DrawModeHeading(x,age,true);DrawModeCards(x,age,true);}return;}
+            else{
+                // Opening 友人 collapses the signs faster (0.16 s) than the 0.25 s exit into the mode cards.
+                float signAge=gardenLeaving?age*signEntry.exitDuration/FriendSignExit:age;
+                if(signAge<signEntry.exitDuration)DrawMainSigns(x,signAge,true);
+            }
             if(Page==ScreenPage.Modes&&age>=signEntry.exitDuration){DrawModeHeading(x,age-signEntry.exitDuration,false);DrawModeCards(x,age-signEntry.exitDuration,false);}
             if(Page==ScreenPage.Home&&outgoing==ScreenPage.Modes&&age<.3333334f){DrawModeHeading(x,age,true);DrawModeCards(x,age,true);}
             if(Page==ScreenPage.Home&&!StartupCovered&&Hit(new Rect(85,260,Mathf.Max(200,width*.37f-85),630),"home-character-touch"))GetComponent<CharacterVoicePlayback>()?.Interact(CharacterRoster.Active.character);
@@ -494,7 +549,7 @@ namespace YunJian.Riichi
             float panelHeight=Advanced?700:454;
             var region=new Rect(bleedLeft,195,bleedWidth,panelHeight);Tint(region,new Color(.04f,.04f,.09f,.57f));
             Image(new Rect(bleedLeft,182,bleedWidth,10),"Sprites/Room/room_info_line1");Image(new Rect(bleedLeft,195+panelHeight,bleedWidth,10),"Sprites/Room/room_info_line1");
-            float content=Advanced?479+9*advancedStyle.rowHeight+20:400;var view=new Rect(width/2-760,210,1520,panelHeight-45);
+            float content=Advanced?479+10*advancedStyle.rowHeight+20:400;var view=new Rect(width/2-760,210,1520,panelHeight-45);
             float max=Mathf.Max(0,content-view.height);int scrollId=GUIUtility.GetControlID(410131,FocusType.Passive);var ev=Event.current;
             if(ev.type==EventType.MouseDown&&view.Contains(ev.mousePosition)){scrollPress=ev.mousePosition;scrollDragging=false;}
             if(ev.type==EventType.MouseDrag&&max>0&&(scrollDragging||view.Contains(scrollPress)&&Mathf.Abs(ev.mousePosition.y-scrollPress.y)>12)){
@@ -544,11 +599,18 @@ namespace YunJian.Riichi
                         }
                     }
                 }
+                float spectateY=479+9*advancedStyle.rowHeight;
+                var spectateLabel=ReferenceBrush(42);
+                const string spectateTitle="观战设置";
+                // Match the ink centres and baseline inside the adjacent four-glyph texture.
+                for(int letter=0;letter<spectateTitle.Length;letter++)
+                    Label(new Rect(106+letter*44,spectateY+8,44,66),spectateTitle[letter].ToString(),spectateLabel,ProfileRgb(0xd3cece));
+                DrawAdvancedChoices(x,spectateY,"spectate",SpectateLabels,0);
             }
             GUI.EndScrollView();
             targetOffset=Vector2.zero;
             if(max>0){Image(new Rect(view.xMax-10,view.y,8,view.height),"Sprites/Necessary/match_scroll_bg");Image(new Rect(view.xMax-10,view.y+(view.height-view.height*view.height/content)*scroll.y/max,8,view.height*view.height/content),"Sprites/Necessary/match_scroll_btn");}
-            if(Gold(new Rect(width/2-147.5f,Advanced?941.5f:699.5f,295,105),"创建","create"))client.LobbyCreate(Players,Rounds,Red,Category,IdleSeconds,Advanced?AiLevel:1);
+            if(Gold(new Rect(width/2-147.5f,Advanced?941.5f:699.5f,295,105),"创建","create"))client.LobbyCreate(Players,Rounds,Red,Category,IdleSeconds,Advanced?AiLevel:1,Advanced?SpectateDelays[spectateChoice]:0);
             GUI.matrix=matrix;
         }
         Rect ControlRect(Rect bounds,string id,float peak)
@@ -563,6 +625,7 @@ namespace YunJian.Riichi
         int AdvancedChoice(string key,int fallback)
         {
             if(key=="ai")return AiLevel-1;
+            if(key=="spectate")return spectateChoice;
 #if UNITY_EDITOR
             if(DesignPreviewInteractions&&designChoices.TryGetValue(key,out int value))return value;
 #endif
@@ -583,6 +646,7 @@ namespace YunJian.Riichi
                 var visual=ControlRect(r,id,advancedStyle.clickScale);Image(visual,"Sprites/Create/room_rule_option_"+(i==selected?"select":"unselect"));ControlLabel(visual,r,labels[i],optionText,i==selected?new Color(.12f,.07f,.02f):Color.white);
                 if(!Hit(r,id))continue;Pulse(id);
                 if(key=="ai"){AiLevel=i+1;continue;}
+                if(key=="spectate"){spectateChoice=i;continue;}
 #if UNITY_EDITOR
                 if(DesignPreviewInteractions){designChoices[key]=i;continue;}
 #endif
@@ -715,8 +779,8 @@ namespace YunJian.Riichi
             Label(new Rect(x+5,225,ruleWidth-10,35),state.rounds==1?"东风":state.rounds==4?"整庄":"半庄",secondary,muted);
             Label(new Rect(x+5,262,ruleWidth-10,35),state.idleSeconds==0?"无限制":"两分接管",secondary,muted);
             RoomRuleLine(new Rect(x+3,307,252,13),false);RoomRuleLine(new Rect(x+3,907,252,13),true);
-            string[] labels={"初始点数","一位必要点数","击飞","赤宝牌数量","古役","食断","番缚","便捷提示","电脑"};
-            string[] values={(state.n==3?35000:25000).ToString(),(state.n==3?40000:30000).ToString(),"开启",state.lobby?.red==false?"无赤牌":state.n==3?"2赤":"3赤","关闭","开启","一番缚","开启",RankRules.BotDifficultyName(state.aiLevel)};
+            string[] labels={"初始点数","一位必要点数","击飞","赤宝牌数量","古役","食断","番缚","便捷提示","电脑","观战设置"};
+            string[] values={(state.n==3?35000:25000).ToString(),(state.n==3?40000:30000).ToString(),"开启",state.lobby?.red==false?"无赤牌":state.n==3?"2赤":"3赤","关闭","开启","一番缚","开启",RankRules.BotDifficultyName(state.aiLevel),SpectateLabels[Mathf.Max(0,Array.IndexOf(SpectateDelays,state.spectate))]};
             var view=new Rect(x,328,ruleWidth,566);float content=labels.Length*78;float max=content-view.height;int id=GUIUtility.GetControlID(101420,FocusType.Passive);var ev=Event.current;
             if(ev.type==EventType.MouseDown&&view.Contains(ev.mousePosition)){roomRulePress=ev.mousePosition;roomRuleDragging=false;}
             if(ev.type==EventType.MouseDrag&&(roomRuleDragging||view.Contains(roomRulePress)&&Mathf.Abs(ev.mousePosition.y-roomRulePress.y)>10)){roomRuleDragging=true;GUIUtility.hotControl=id;roomRuleScroll.y=Mathf.Clamp(roomRuleScroll.y-ev.delta.y,0,max);ev.Use();}
@@ -743,6 +807,9 @@ namespace YunJian.Riichi
         void DrawModal()
         {
             string current=Modal;Rect logical;
+            if(current==RecentDeleteModal){DrawRecentDelete();return;}
+            if(current==SpectateWaitModal){DrawSpectateWait();return;}
+            if(current==PaipuFilterModal||current==PaipuNoticeModal){DrawPaipuModal(current==PaipuFilterModal);return;}
             if(current=="join")logical=new Rect(width/2-474.1f,connectionSettings?30:193.81f,768.32f,connectionSettings?1020:802);
             else if(current=="rules")logical=new Rect(0,59,width,962);
             else if(current=="friend-help")logical=new Rect((width-1200)/2,210,1200,700);
@@ -756,7 +823,7 @@ namespace YunJian.Riichi
             else logical=new Rect((width-1100)/2,240,1100,600);
             if(!modalClosing&&NativePanel.DismissOutside(logical,current==PlayerInfoModal?PlayerInfoDismiss:CloseModal))return;
             var matrix=GUI.matrix;var color=GUI.color;
-            if(current=="title-earned")DrawEarnedTitle();else if(current==PlayerInfoModal)DrawPlayerInfo();else if(current=="scan")DrawScanner();else if(current=="invite")DrawInvitation();else if(current=="qr-invalid")DrawQrNotice();else if(current=="join")DrawJoin();else if(current=="rules")DrawRules();else if(current=="yaku")DrawYaku();else if(current=="friend-help")DrawFriendHelp();else if(current=="session"||current=="match-exit")DrawSessionDialog(current=="match-exit");else if(current=="leave")DrawRoomDialog(false);else if(current=="advanced-number")DrawAdvancedNumber();else if(current=="advanced-help")DrawAdvancedHelp();else{
+            if(current=="title-earned")DrawEarnedTitle();else if(current==PlayerInfoModal)DrawPlayerInfo(infoOpponent);else if(current=="scan")DrawScanner();else if(current=="invite")DrawInvitation();else if(current=="qr-invalid")DrawQrNotice();else if(current=="join")DrawJoin();else if(current=="rules")DrawRules();else if(current=="yaku")DrawYaku();else if(current=="friend-help")DrawFriendHelp();else if(current=="session"||current=="match-exit")DrawSessionDialog(current=="match-exit");else if(current=="leave")DrawRoomDialog(false);else if(current=="advanced-number")DrawAdvancedNumber();else if(current=="advanced-help")DrawAdvancedHelp();else{
                 var r=Popup(1100,600);string heading=current=="profile"?"个人设置":current=="invite"?"邀请牌友":current=="leave"?"返回大厅":current=="kick"?"移除座位":"说明";
                 Label(new Rect(r.x+100,r.y+28,r.width-200,80),heading,title);
                 if(current=="profile"){
@@ -808,11 +875,11 @@ namespace YunJian.Riichi
         }
         GUIStyle ReferenceBrush(int size)
         {return new GUIStyle(title){font=brush,fontSize=size};}
-        bool PopupConfirm(Rect bounds,string value,string id,float captionOffset=0,bool sliced=true,bool primary=true)
+        bool PopupConfirm(Rect bounds,string value,string id,float captionOffset=0,bool sliced=true,bool primary=true,GUIStyle style=null)
         {
             var visual=ControlRect(bounds,id,advancedStyle.buttonClickScale);
             NativeUiChrome.Button(visual,primary);
-            var caption=visual;caption.y+=captionOffset;ControlLabel(caption,bounds,value,ReferenceBrush(42),primary?new Color(.42745f,.18039f,.22745f):new Color(.92941f,.77255f,.48235f));
+            var caption=visual;caption.y+=captionOffset;ControlLabel(caption,bounds,value,style??ReferenceBrush(42),primary?new Color(.42745f,.18039f,.22745f):new Color(.92941f,.77255f,.48235f));
             if(!Hit(bounds,id))return false;Pulse(id);return true;
         }
         void OpenFriendHelp(int kind)
@@ -985,7 +1052,8 @@ namespace YunJian.Riichi
             Image(canvas,"Sprites/RulePages/"+(three?"sanren":"siren"),ScaleMode.ScaleToFit);
         }
         void OnApplicationPause(bool paused){if(paused){sounds?.Stop();music?.Pause();CancelSearch();}}
-        void OnDestroy(){ReleaseRoomVisualPins();roomDressLayout?.Dispose();DisposeProfileSlices();DisposeWardrobe();characterArt.Dispose();DisposeQrFlow();CancelSearch();discovery.Dispose();}
+        void OnDisable(){CloseSkinPreview();}
+        void OnDestroy(){ReleaseHomeEntrance();ReleaseRoomVisualPins();roomDressLayout?.Dispose();DisposeProfileSlices();DisposeWardrobe();characterArt.Dispose();DisposeQrFlow();CancelSearch();StopSpectatePage();discovery.Dispose();}
 #if UNITY_EDITOR
         public float DesignPreviewClock=-1;
         public Rect DesignPreviewSafeArea;

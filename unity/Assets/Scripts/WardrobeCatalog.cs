@@ -30,8 +30,12 @@ namespace YunJian.Riichi {
         public static WardrobeItem Item(RoomView view,int seat,string category){
             var loadout=view!=null&&seat>=0&&seat<view.players.Length?view.players[seat].wardrobe:null;
             var item=WardrobeCatalog.Find(loadout?.Id(category));
-            if(item==null||item.category!=category)item=view!=null&&seat==view.you?WardrobeSelection.Get(category):WardrobeCatalog.Items(category).FirstOrDefault();
-            if(item!=null&&(!WardrobePackService.Installed(item.id)||WardrobePackService.RemoteFallbackIds.Contains(item.id)))item=WardrobePackService.Fallback(category);
+            if(view?.replay==true){
+                if(item==null||item.category!=category||!WardrobePackService.Installed(item.id))item=WardrobePackService.Fallback(category);
+            }else{
+                if(item==null||item.category!=category)item=view!=null&&seat==view.you?WardrobeSelection.Get(category):WardrobeCatalog.Items(category).FirstOrDefault();
+                if(item!=null&&(!WardrobePackService.Installed(item.id)||WardrobePackService.RemoteFallbackIds.Contains(item.id)))item=WardrobePackService.Fallback(category);
+            }
             return category=="hand"?ResolveHand(item,view!=null&&seat>=0&&seat<view.players.Length?view.players[seat].character:CharacterRoster.Active.character):item;
         }
         public static WardrobeItem ResolveHand(WardrobeItem item,string character){

@@ -523,7 +523,7 @@ namespace YunJian.Riichi
                 var axis=root.Find("Seat "+seat);var north=axis.Find("Extracted North");
                 Require(north!=null&&north.gameObject.activeInHierarchy,"North row is missing or hidden: seat "+seat);
                 Require(north.childCount==view.players[seat].nuki,"North tile count changed");
-                int physical=NativeReviewLayout.Physical(table.RelativeSeat(seat),view.n);
+                int physical=(seat-view.you+4)%4;
                 var anchor=NativeReviewLayout.NorthLocal(physical,0,table.SeatAngle(seat));
                 for(int index=0;index<north.childCount;index++)
                 {

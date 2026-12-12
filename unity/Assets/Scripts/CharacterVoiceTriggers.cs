@@ -55,10 +55,11 @@ namespace YunJian.Riichi {
             if(players==3&&tile[0]=='m')return n==1?"m9":n==9?"m1":"";
             return tile[0].ToString()+(n%9+1);
         }
-        public static string TopKey(RoomView v,int seat){
-            var win=v.result?.details?.FirstOrDefault(d=>d.seat==seat);
-            if(win!=null&&(win.score?.damanguan>0||win.score?.fanshu>=8||win.limit=="倍满"||win.limit=="三倍满"))return "game_top_big";
-            return win?.ron==true?"game_top_ron":"game_top";
+        public static string TopKey(RoomView v,int seat,Func<string,bool> available=null){
+            var player=v.players[seat];
+            if(player.score>=(v.n==4?50000:70000)&&available?.Invoke("game_top_big")!=false)return "game_top_big";
+            if(v.result?.details?.Any(d=>d.seat==seat&&d.ron)==true&&available?.Invoke("game_top_ron")!=false)return "game_top_ron";
+            return "game_top";
         }
     }
 }

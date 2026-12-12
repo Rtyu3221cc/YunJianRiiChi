@@ -40,7 +40,7 @@ namespace YunJian.Riichi {
         public static bool Earned(PlayerTitle t,PlayerRecordData d)=>t.condition=="default"||t.condition=="free"||t.condition=="achievement"&&TitleAchievements.GroupComplete(t.value,d);
     }
     [Serializable] public sealed class TitleCounter { public string name;public int value; }
-    [Serializable] public sealed class TitleRule { public int id,group,type,target;public bool automatic;public string[] param;public string description; }
+    [Serializable] public sealed class TitleRule { public int id,group,type,target,rare;public bool automatic;public string[] param;public string description; }
     [Serializable] sealed class TitleRuleCatalog { public TitleRule[] rules;public int freeAchievementCount; }
     // Source achievement IDs, task types, parameters and targets are preserved in
     // title-rules.json. No title is substituted with an approximate match count.
@@ -60,6 +60,15 @@ namespace YunJian.Riichi {
         }
         public static bool GroupComplete(int group,PlayerRecordData d){var items=Rules.Where(r=>r.group==group).ToArray();return items.Length>0&&items.All(r=>Complete(r,d));}
         public static string Progress(int group,PlayerRecordData d){var items=Rules.Where(r=>r.group==group).ToArray();return items.Count(r=>Complete(r,d))+"/"+items.Length;}
+        public static PublicAchievementCounts Medals(PlayerRecordData record)
+        {
+            var counts = new PublicAchievementCounts();
+            foreach(var rule in Rules) {
+                if(rule.rare<1||rule.rare>3||!Complete(rule,record))continue;
+                switch(rule.rare){case 1:counts.bronze++;break;case 2:counts.silver++;break;case 3:counts.gold++;break;}
+            }
+            return counts;
+        }
         static bool Applies(TitleRule r,string category,int n,int rounds){
             var p=r.param;if(p.Length<4||r.automatic||r.type==30||r.type==47||r.type==61)return false;
             // These source rules belong to special competition modes, which are

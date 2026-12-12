@@ -9,7 +9,7 @@ namespace YunJian.Riichi {
         string roomRole;
         Vector2 roomRoleScroll,roomSkinScroll,roomPresetScroll,roomCategoryScroll,roomItemScroll;
         readonly CharacterPaneDrag roomRoleDrag=new CharacterPaneDrag(),roomSkinDrag=new CharacterPaneDrag(),roomPresetDrag=new CharacterPaneDrag(),roomCategoryDrag=new CharacterPaneDrag(),roomItemDrag=new CharacterPaneDrag();
-        bool RoomCustomizationAllowed=>client.State?.phase=="lobby"&&client.State.resourceSetup==null&&!client.CommandBusy&&(client.State.host||!(client.State.players.ElementAtOrDefault(client.State.you)?.ready??false));
+        bool RoomCustomizationAllowed=>client.State?.phase=="lobby"&&client.State.resourceSetup==null&&!client.RoomCustomizationBlocked&&(client.State.host||!(client.State.players.ElementAtOrDefault(client.State.you)?.ready??false));
         void OpenRoomCustomization(){
             if(!RoomCustomizationAllowed)return;roomDressLayout=roomDressLayout??new RoomCustomizationLayout();
             roomRole=CharacterRoster.Active.character;roomDressTab=false;roomCustomizationOpen=true;
@@ -67,26 +67,7 @@ namespace YunJian.Riichi {
                 }
             });
         }
-        void DrawRoomWardrobe(){
-            var ui=roomDressLayout;var presetView=ui.Rect("page_deco/Scroll View/Viewport");
-            DrawWardrobePresetList(presetView,ref roomPresetScroll,roomPresetDrag,"room-preset-");
-            DrawWardrobePresetName(ui.Rect("page_deco/btn_edit_name"));
-            var nativeUse=ui.Rect("page_deco/btn_use");DrawWardrobePresetUse(new Rect(nativeUse.center.x-110,nativeUse.center.y-31,220,62),"room-preset-use",true);
-            var categoryView=ui.Rect("page_deco/ContainerEffect/Viewport");
-            const string cat="page_deco/ContainerEffect/Viewport/Content/slot0/bg";
-            RoomScroll(categoryView,dressCategories.Length*130.2f,ref roomCategoryScroll,roomCategoryDrag,offset=>{
-                for(int i=0;i<dressCategories.Length;i++){
-                    var category=dressCategories[i];var delta=offset+new Vector2(0,i*130.2f);var rect=ui.Rect(cat,delta);if(rect.yMax<0||rect.y>categoryView.height)continue;
-                    ui.Draw(cat,delta);ui.Draw(cat+"/line",delta);RoomText(cat+"/title",category.name,32,CharacterGold,delta);
-                    var item=Draft(category.key);Label(ui.Rect(cat+"/desc",delta),item?.name??category.hint,WardrobeNameText(27,TextAnchor.MiddleLeft),CharacterGold);
-                    DressImage(ui.Rect(cat+"/icon",delta),item?.icon??"Majsoul/Wardrobe/UI/"+category.icon);
-                    if(category.key==dressCategory)ui.Draw(cat+"/chosen",delta);
-                    if(Hit(rect,"room-category-"+category.key)){dressCategory=category.key;roomItemScroll=Vector2.zero;dressEye=false;StopDressPreview();}
-                }
-            });
-            var pane=ui.Rect("page_deco/PagePreview");ui.Draw("page_deco/PagePreview");
-            DrawWardrobeItems(pane,ref roomItemScroll,roomItemDrag,"room-item-","room-item-preview",true);
-        }
+        void DrawRoomWardrobe()=>DrawWardrobe(false,true);
         static string CharacterResourceUiSize(string id)=>CharacterResourceUi.Size(WardrobePackService.DownloadBytes(new[]{id}));
 #if UNITY_EDITOR
         public void ReviewOpenRoomCustomization()=>OpenRoomCustomization();

@@ -23,11 +23,10 @@ namespace YunJian.Riichi {
             new DressCategory("lobbyBackground","大厅背景","slot_hule","庭院")
         };
         // The category list sits between the preset title and the "使用" button.
-        const float DressPitch=130,DressViewTop=250,DressViewHeight=672,DressRowWidth=638;
+        const float DressPitch=130.2f,DressViewTop=304.8f,DressViewHeight=570,DressRowWidth=612.99f;
         const float DormPanelTop=146.8f,DormPanelHeight=892;
-        // Preset slots form a column left of the panel; column and panel are centred together.
-        const float DressPresetColumn=229,DressPresetGap=18,DressPresetPitch=105.42f,DressPresetHeight=102;
-        float DressX=>Mathf.Round((width-(1660+DressPresetColumn+DressPresetGap))/2)+DressPresetColumn+DressPresetGap;
+        // Use the original right-hand reference layout and scrollable preset tabs.
+        const float DressPresetColumn=229,DressPresetPitch=105.42f,DressPresetHeight=102;
         static string DownloadCardProgress(float progress){
             if(progress>=1)return "校验中";
             return "下载中 "+Mathf.FloorToInt(Mathf.Clamp01(progress)*100)+"%";
@@ -39,7 +38,13 @@ namespace YunJian.Riichi {
             NativePanel.Box(band,new Color(0,0,0,.7f));
             Label(band,text,style,CharacterGold);
         }
-        WardrobeItem[] DressEntries()=>WardrobeCatalog.Items(dressCategory).OrderBy(i=>WardrobePackService.Installed(i.id)?0:1).ToArray();
+        WardrobeItem[] DressEntries()
+        {
+            var defaultItem=WardrobePackService.Fallback(dressCategory);
+            return WardrobeCatalog.Items(dressCategory)
+                .OrderBy(item=>item==defaultItem?0:WardrobePackService.Installed(item.id)?1:2)
+                .ToArray();
+        }
         readonly Dictionary<string,string> dressDraft=new Dictionary<string,string>();
         readonly Dictionary<string,Material> dressSlices=new Dictionary<string,Material>();
         readonly WardrobeMotionPreview dressMotion=new WardrobeMotionPreview();
@@ -144,48 +149,63 @@ namespace YunJian.Riichi {
         }
         void DrawDormDressTransition(){
             bool toDress=dormView==DormView.Wardrobe;float t=Mathf.Clamp01((Now-pageBegan)/PageDuration),q=Mathf.SmoothStep(0,1,t);
-            var role=new Rect(width-1016,DormPanelTop,766,DormPanelHeight);var dress=new Rect(DressX,DormPanelTop,1660,DormPanelHeight);
+            var role=new Rect(width-1016,DormPanelTop,766,DormPanelHeight);var dress=RoomCustomizationLayout.WardrobeFrame(width);
             var frame=InterpolateRect(toDress?role:dress,toDress?dress:role,q);
             var color=GUI.color;bool enabled=GUI.enabled;GUI.enabled=false;
             float portrait=toDress?1-Mathf.SmoothStep(0,1,t/.7f):Mathf.SmoothStep(0,1,t);
             GUI.color=new Color(color.r,color.g,color.b,color.a*portrait);
-            var skin=CurrentOutfit;var r=DormPortrait(skin);CharacterFraming.NativeLocal(skin.id,"B0",0,r,out bool flip);characterArt.Draw(r,skin,Now,flip);DrawDormLeftButtons();DrawCharacterNameplate();
+            var skin=CurrentOutfit;DrawDormPortrait(skin,DormPortrait(skin));DrawDormLeftButtons();DrawCharacterNameplate();
             GUI.color=color;Tint(new Rect(frame.x+15,frame.y+14,frame.width-30,frame.height-28),new Color(.015f,.012f,.028f,.91f));WSlice(frame,"bg_bound");
             float outgoing=1-Mathf.Clamp01(t/.36f),incoming=Mathf.Clamp01((t-.65f)/.35f);
             GUI.color=new Color(color.r,color.g,color.b,color.a*(toDress?outgoing:incoming));if(GUI.color.a>.001f)DrawDormCards(false);
             GUI.color=new Color(color.r,color.g,color.b,color.a*(toDress?incoming:outgoing));if(GUI.color.a>.001f)DrawWardrobe(false);
             GUI.color=color;DressTabs(frame.xMax,toDress);GUI.enabled=enabled;
         }
-        void DrawWardrobe(bool shell=true){
-            float x=DressX;var outer=new Rect(x,DormPanelTop,1660,DormPanelHeight);
+        void DrawWardrobe(bool shell=true,bool inRoom=false){
+            roomDressLayout??=new RoomCustomizationLayout();roomDressLayout.Place(width,true);var ui=roomDressLayout;var outer=ui.Frame;
 #if UNITY_EDITOR
-            ReviewDormFrame=outer;
+            ReviewDormFrame=outer;ReviewWardrobeUi.frame=outer;
 #endif
-            if(shell){Tint(new Rect(outer.x+14,outer.y+14,outer.width-28,outer.height-28),new Color(.015f,.012f,.028f,.91f));WSlice(outer,"bg_bound");DressTabs(x+1660,true);}
-            DrawDressPresets(x);
-            var viewport=new Rect(x+39,DressViewTop,724,DressViewHeight);float total=dressCategories.Length*DressPitch+12;DragCharacterPane(dressDrag,viewport,new Vector2(viewport.width,total),ref dressScroll,false);GUI.BeginGroup(viewport);var offset=targetOffset;targetOffset+=viewport.position;
-            dressSliceClip=new Rect(0,0,viewport.width,viewport.height);float k=DressRowWidth/612.99f;
-            for(int i=0;i<dressCategories.Length;i++){
-                var cat=dressCategories[i];var row=new Rect(12,i*DressPitch-dressScroll.y+10,DressRowWidth,114.53f*k);if(row.yMax<0||row.y>viewport.height)continue;
-                WSlice(row,"bf_popout");WImage(new Rect(row.center.x-139.01f*k,row.center.y-45.53f*k,3*k,92.5f*k),"line");var item=DraftId(cat.key)!=null?Draft(cat.key):null;
-                Label(new Rect(row.center.x-294.66f*k,row.center.y-42.63f*k,148.79f*k,84.5f*k),cat.name,CText(32,TextAnchor.MiddleCenter,true),CharacterGold);
-                Label(new Rect(row.center.x-119.69f*k,row.center.y-45*k,304*k,90*k),item?.name??cat.hint,WardrobeNameText(item!=null?28:24,TextAnchor.MiddleLeft),item!=null?CharacterGold:new Color(.72f,.7f,.66f));
-                var icon=new Rect(row.center.x+201.315f*k,row.center.y-47.555f*k,94.95f*k,94.95f*k);if(item!=null)DressImage(icon,item.icon,ScaleMode.ScaleAndCrop);else WImage(icon,cat.icon,ScaleMode.ScaleToFit);
-                if(cat.key==dressCategory)WSlice(new Rect(row.center.x+(11.79f-326.235f)*k,row.center.y+(.52f-66.065f)*k,652.47f*k,132.13f*k),"choose");
-                if(Hit(row,"dress-category-"+cat.key))SelectDressCategory(cat.key);
+            if(shell){
+                ui.Draw("");ui.Draw("mask");ui.Draw("bound");
+                ui.Draw("btn_tab/btn_char",alternate:1);ui.Draw("btn_tab/btn_deco",alternate:0);
+                RoomText("btn_tab/btn_char/Text","角色",42,CharacterGold);RoomText("btn_tab/btn_deco/Text","装扮",42,new Color(.2f,.1f,.04f));
+                if(Hit(ui.Rect("btn_tab/btn_char"),"dress-role")){StopDressPreview();SetDormPage(DormView.Select);}
             }
-            dressSliceClip=Rect.zero;targetOffset=offset;GUI.EndGroup();
-            var rail=new Rect(x+754,DressViewTop+12,6.4f,DressViewHeight-24);CImage(rail,"ss_slidebar");CImage(new Rect(rail.center.x-17,rail.y+dressScroll.y/(total-viewport.height)*(rail.height-34),34,34),"ss_slidebtn");
-            var pane=new Rect(x+797,DormPanelTop+39,816,DormPanelHeight-73);WSlice(pane,"bf_popout");
-            DrawWardrobeItems(pane,ref dressItemScroll,dressItemDrag,"dress-item-","dress-eye",false);
+            var presets=ui.Rect("page_deco/Scroll View/Viewport");
+            if(inRoom)DrawWardrobePresetList(presets,ref roomPresetScroll,roomPresetDrag,"room-preset-");
+            else DrawWardrobePresetList(presets,ref dormPresetScroll,dormPresetDrag,"dress-preset-");
+            DrawWardrobePresetName(ui.Rect("page_deco/btn_edit_name"));
+            DrawWardrobePresetUse(ui.Rect("page_deco/btn_use"),inRoom?"room-preset-use":"dress-preset-use",inRoom);
+            DrawWardrobeCategories(inRoom);
+            var pane=ui.Rect("page_deco/PagePreview");ui.Draw("page_deco/PagePreview");
+            if(inRoom)DrawWardrobeItems(pane,ref roomItemScroll,roomItemDrag,"room-item-","room-item-preview",true);
+            else DrawWardrobeItems(pane,ref dressItemScroll,dressItemDrag,"dress-item-","dress-eye",false);
+#if UNITY_EDITOR
+            ReviewWardrobeUi.presets=presets;ReviewWardrobeUi.categories=ui.Rect("page_deco/ContainerEffect/Viewport");
+#endif
+        }
+        void DrawWardrobeCategories(bool inRoom){
+            var ui=roomDressLayout;var view=ui.Rect("page_deco/ContainerEffect/Viewport");
+            if(inRoom)RoomScroll(view,dressCategories.Length*DressPitch,ref roomCategoryScroll,roomCategoryDrag,offset=>DrawWardrobeCategoryRows(view,offset,true));
+            else RoomScroll(view,dressCategories.Length*DressPitch,ref dressScroll,dressDrag,offset=>DrawWardrobeCategoryRows(view,offset,false));
+        }
+        void DrawWardrobeCategoryRows(Rect view,Vector2 offset,bool inRoom){
+            var ui=roomDressLayout;const string root="page_deco/ContainerEffect/Viewport/Content/slot0/bg";
+            for(int i=0;i<dressCategories.Length;i++){
+                var category=dressCategories[i];var delta=offset+new Vector2(0,i*DressPitch);var row=ui.Rect(root,delta);if(row.yMax<0||row.y>view.height)continue;
+                ui.Draw(root,delta);ui.Draw(root+"/line",delta);RoomText(root+"/title",category.name,32,CharacterGold,delta);
+                var item=Draft(category.key);Label(ui.Rect(root+"/desc",delta),item?.name??category.hint,WardrobeNameText(27,TextAnchor.MiddleLeft),CharacterGold);
+                DressImage(ui.Rect(root+"/icon",delta),item?.icon??"Majsoul/Wardrobe/UI/"+category.icon);
+                if(category.key==dressCategory)ui.Draw(root+"/chosen",delta);
+                if(Hit(row,(inRoom?"room-category-":"dress-category-")+category.key)){
+                    StopDressPreview();dressCategory=category.key;dressEye=false;
+                    if(inRoom){roomItemScroll=Vector2.zero;roomItemDrag.Reset();}else{dressItemScroll=Vector2.zero;dressItemDrag.Reset();}
+                }
+            }
         }
         string dressPresetNotice;float dressPresetNoticeAt=-10;
         void DressPresetNotice(string text){dressPresetNotice=text;dressPresetNoticeAt=Now;}
-        void DrawDressPresets(float x){
-            DrawWardrobePresetList(new Rect(x-DressPresetGap-DressPresetColumn,DormPanelTop+22,DressPresetColumn,DormPanelHeight-44),ref dormPresetScroll,dormPresetDrag,"dress-preset-");
-            DrawWardrobePresetName(new Rect(x+51,DormPanelTop+30,712,60));WImage(new Rect(x+51,DressViewTop-10,712,2),"line");
-            DrawWardrobePresetUse(new Rect(x+401-110,DressViewTop+DressViewHeight+14,220,62),"dress-preset-use",false);
-        }
         void DressItemRail(Rect view,float content,ref Vector2 scroll){
             float max=Mathf.Max(0,content-view.height);if(max<=0)return;var rail=new Rect(view.xMax+7,view.y+6,6.4f,view.height-12);var hit=new Rect(rail.x-17,rail.y-8,40,rail.height+16);var ev=Event.current;int control=GUIUtility.GetControlID("dress-item-rail".GetHashCode(),FocusType.Passive);
             float top=rail.y+Mathf.Clamp01(scroll.y/max)*(rail.height-34);

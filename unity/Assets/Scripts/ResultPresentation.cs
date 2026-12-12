@@ -11,13 +11,26 @@ namespace YunJian.Riichi
     {
         public enum Action { None, Ready, Next, Home }
         readonly NativeUiEffect limitFire=new NativeUiEffect();
+        readonly ResultCelebration celebration=new ResultCelebration();
+        float rankFinalAge;
         public int LimitFireLayers=>limitFire.LayerCount;
-        public void ClearEffects()=>limitFire.Dispose();
+        public void ClearEffects(){limitFire.Dispose();celebration.Release();}
         readonly Dictionary<string,Texture2D> art=new Dictionary<string,Texture2D>();
         string key; int winner; bool scores,drawStage,finalPage,rankPage; Action rankExit=Action.Ready; float started, skipped;
         public bool ShowingFinal=>finalPage;
         public bool ShowingRank=>rankPage;
+        public float FinalElapsedAge=>finalPage?Age+(rankPage?rankFinalAge:0):-1;
 #if UNITY_EDITOR
+        public int ReviewFinalSeat=>celebration.Seat;
+        public int ReviewFinalSkin=>celebration.Skin;
+        public Spine.TrackEntry[] ReviewFinalTracks=>celebration.Tracks;
+        public float ReviewCelebrateStart=>celebration.StartedAt;
+        public int ReviewCelebrateSounds=>celebration.SoundCount;
+        public float ReviewCelebrateSoundAt=>celebration.LastSoundAt;
+        public string ReviewCelebrateAnimator=>celebration.AnimatorState;
+        public bool ReviewCelebrateVisual=>celebration.HasVisual;
+        public bool ReviewCelebrateReady=>celebration.Ready;
+        public void ReviewEnterRank(RoomView view)=>BeginRank(view,Action.Ready);
         public int EquippedAvatarFramesDrawn {get;private set;}
         public sealed class ScoreCardReview {public int seat,slot;public Rect rect;}
         public readonly List<ScoreCardReview> ReviewScoreCards=new List<ScoreCardReview>();
@@ -32,35 +45,54 @@ namespace YunJian.Riichi
         public bool ShowingScores => scores;
         public bool ShowingDraw => drawStage;
         public int WinnerIndex => winner;
+        internal Func<float> ReadOnlyClock;
+        float Now => ReadOnlyClock?.Invoke() ?? Time.unscaledTime;
         public bool Freeze; public float FrozenAge;
-        float Age => Freeze?FrozenAge:Time.unscaledTime-started+skipped;
+        float Age => Freeze?FrozenAge:Now-started+skipped;
         public float ElapsedAge=>Age;
         public int SkipSerial {get;private set;}
-        public void Reset(){limitFire.Dispose();key=null;winner=0;scores=false;drawStage=false;finalPage=false;rankPage=false;skipped=0;Freeze=false;}
+        public void Reset(){limitFire.Dispose();celebration.Dispose();key=null;winner=0;scores=false;drawStage=false;finalPage=false;rankPage=false;skipped=0;Freeze=false;}
         public void Observe(RoomView v)
         {
             string next=v.audioRoom+":"+v.matchSeq+":"+v.handSeq+":"+v.round+":"+v.honba+":"+v.result?.title+":"+string.Join(",",v.result?.delta??new int[0]);
-            if(next==key)return;
-            limitFire.Dispose();key=next;winner=0;drawStage=v.result!=null && v.result.draw && ((!v.result.abort && (v.result.drawDetails?.Length??0)>0) || v.result.abort);
-            finalPage=false;rankPage=false;scores=!drawStage && (v.result?.details==null || v.result.details.Length==0);started=Time.unscaledTime;skipped=0;
+            if(next==key){if(!finalPage&&v.result?.matchOver==true)celebration.Warm(v);return;}
+            limitFire.Dispose();celebration.Dispose();key=next;winner=0;drawStage=v.result!=null && v.result.draw && ((!v.result.abort && (v.result.drawDetails?.Length??0)>0) || v.result.abort);
+            finalPage=false;rankPage=false;scores=!drawStage && (v.result?.details==null || v.result.details.Length==0);started=Now;skipped=0;
+            if(v.result?.matchOver==true)celebration.Warm(v);
         }
         float RevealEnd(WinDetail d) => SettlementAudio.Sequence(d).end;
         public void Advance(RoomView v)
         {
             limitFire.Dispose();
             if(finalPage){BeginRank(v,Action.Ready);return;}
-            if(drawStage){drawStage=false;scores=true;started=Time.unscaledTime;skipped=0;FrozenAge=0;return;}
-            if(scores){if(Age<ScoreEnd(v.n)){if(Freeze)FrozenAge=ScoreEnd(v.n)+.1f;else skipped+=ScoreEnd(v.n)+.1f-Age;SkipSerial++;}else if(v.result.matchOver){finalPage=true;started=Time.unscaledTime;skipped=0;FrozenAge=0;}return;}
+            if(drawStage){drawStage=false;scores=true;started=Now;skipped=0;FrozenAge=0;return;}
+            if(scores){if(Age<ScoreEnd(v.n)){if(Freeze)FrozenAge=ScoreEnd(v.n)+.1f;else skipped+=ScoreEnd(v.n)+.1f-Age;SkipSerial++;}else if(v.result.matchOver){finalPage=true;started=Now;skipped=0;FrozenAge=0;}return;}
             var d=v.result.details[winner];
             if(Age<RevealEnd(d)){if(Freeze)FrozenAge=RevealEnd(d);else skipped+=RevealEnd(d)-Age;SkipSerial++;return;}
             if(++winner>=v.result.details.Length){scores=true;winner=v.result.details.Length-1;}
-            started=Time.unscaledTime;skipped=0;FrozenAge=0;
+            started=Now;skipped=0;FrozenAge=0;
         }
         // Auto-play uses the same pages and timing as a human. Run once per
         // Update, after table effects and settlement audio, never per GUI pass.
         public int ScoreConfirmRemaining(RoomView v)=>Mathf.Max(0,3-Mathf.FloorToInt(Age-ScoreEnd(v.n)));
         public int YakuConfirmRemaining(RoomView v)=>Mathf.Max(0,3-Mathf.FloorToInt(Age-RevealEnd(v.result.details[winner])));
         public Action TickAuto(RoomView v)=>Tick(v,true);
+        public void ObserveReadOnlySnapshot(RoomView view)
+        {
+            Observe(view);
+            drawStage = false;
+            scores = true;
+            finalPage = view.result.matchOver;
+            Freeze = true;
+            FrozenAge = finalPage ? ResultCelebration.Delay(view.n) + 2 : ScoreEnd(view.n) + .1f;
+        }
+        public void TickReadOnly(RoomView v)
+        {
+            if(finalPage)return;
+            if(drawStage){if(Age>=Mathf.Max(1.7f,SettlementAudio.DrawDuration(v)))Advance(v);return;}
+            if(!scores){if(Age>=RevealEnd(v.result.details[winner]))Advance(v);return;}
+            if(v.result.matchOver&&Age>=ScoreEnd(v.n))Advance(v);
+        }
         public Action Tick(RoomView v,bool autoPlay)
         {
             Observe(v);
@@ -284,8 +316,8 @@ namespace YunJian.Riichi
             GUI.color=old;
             if(age<.7f || v.result.abort)return;
             foreach(var d in v.result.drawDetails){
-                int relative=(d.seat-v.you+v.n)%v.n;
-                Vector2 c=center+(relative==0?new Vector2(0,160):relative==v.n-1?new Vector2(-322,60):relative==1&&v.n==4?new Vector2(322,60):new Vector2(0,-114));
+                int physical=TableRenderer.PhysicalSeat(d.seat,v.you);
+                Vector2 c=center+(physical==0?new Vector2(0,160):physical==1?new Vector2(322,60):physical==2?new Vector2(0,-114):new Vector2(-322,60));
                 if(!d.tenpai){TableIndicators.Image("noting",new Rect(c.x-93,c.y-22,186,44));continue;}
                 var waits=(d.waits??new string[0]).Select(t=>new WaitDetail{tile=t,ron=true}).ToArray();
                 if(waits.Length==0){TableIndicators.Image("show_tingpai",new Rect(c.x-88,c.y-22,176,44));continue;}
@@ -307,13 +339,13 @@ namespace YunJian.Riichi
         public static float RankAt(int players,int rank)=>2.7f+(players-rank)*.36f;
         public static float ScoreEnd(int players)=>RankAt(players,1)+.6f;
         public bool RankVisible(RoomView v,int seat)=>Age<2.45f || Age>=RankAt(v.n,Rank(v,seat,false));
-        void Arrow(int from,int to,int n,float alpha)
+        void Arrow(int from,int to,float alpha)
         {
 #if UNITY_EDITOR
-            ReviewScoreArrows.Add(new Vector2Int(NativeReviewLayout.ScoreSlot(from,n),NativeReviewLayout.ScoreSlot(to,n)));
+            ReviewScoreArrows.Add(new Vector2Int(from,to));
 #endif
             var matrix=GUI.matrix;var old=GUI.color;GUI.color=new Color(1,1,1,alpha);
-            var source=NativeReviewLayout.Arrow(NativeReviewLayout.ScoreSlot(from,n),NativeReviewLayout.ScoreSlot(to,n));var center=NativeReviewLayout.ArrowCenter(source);var q=new Quaternion(source.rotation[0],source.rotation[1],source.rotation[2],source.rotation[3]);
+            var source=NativeReviewLayout.Arrow(from,to);var center=NativeReviewLayout.ArrowCenter(source);var q=new Quaternion(source.rotation[0],source.rotation[1],source.rotation[2],source.rotation[3]);
             GUI.matrix=matrix*Matrix4x4.TRS(new Vector3(center.x,center.y,0),Quaternion.Euler(0,0,-q.eulerAngles.z),new Vector3(source.scale[0],source.scale[1],1));
             Image(source.size[0]>100?"scorechangearrow_1":"scorechangearrow_0",new Rect(-source.size[0]/3,-source.size[1]/3,source.size[0]*2/3,source.size[1]*2/3));
             GUI.matrix=matrix;GUI.color=old;
@@ -333,17 +365,17 @@ namespace YunJian.Riichi
             roundText.normal.textColor=gold;GUI.Label(new Rect(425,30,430,44),"东南西北"[Mathf.Clamp(v.round/v.n,0,3)]+(v.round%v.n+1).ToString()+"局  "+v.honba+"本场",roundText);
             if(Age>.3f){
                 if(v.result.draw)foreach(int from in Enumerable.Range(0,v.n).Where(i=>v.result.delta[i]<0))foreach(int to in Enumerable.Range(0,v.n).Where(i=>v.result.delta[i]>0)){
-                    Arrow((from-v.you+v.n)%v.n,(to-v.you+v.n)%v.n,v.n,Mathf.Clamp01((Age-.3f)/.3f));
+                    Arrow(TableRenderer.PhysicalSeat(from,v.you),TableRenderer.PhysicalSeat(to,v.you),Mathf.Clamp01((Age-.3f)/.3f));
                 }
                 var details=v.result.details??new WinDetail[0];
                 foreach(var d in details)foreach(int seat in Enumerable.Range(0,v.n).Where(i=>d.score?.delta?.Length==v.n?d.score.delta[i]<0:d.ron?i==d.from:v.result.delta[i]<0)){
-                    if(seat!=d.seat)Arrow((seat-v.you+v.n)%v.n,(d.seat-v.you+v.n)%v.n,v.n,Mathf.Clamp01((Age-.3f)/.3f));
+                    if(seat!=d.seat)Arrow(TableRenderer.PhysicalSeat(seat,v.you),TableRenderer.PhysicalSeat(d.seat,v.you),Mathf.Clamp01((Age-.3f)/.3f));
                 }
             }
             for(int seat=0;seat<v.n;seat++){
-                int relative=(seat-v.you+v.n)%v.n;Rect r=NativeReviewLayout.ScoreRect(relative,v.n);Vector2 c=r.center;
+                int physical=TableRenderer.PhysicalSeat(seat,v.you);Rect r=NativeReviewLayout.ScoreRect(physical);Vector2 c=r.center;
 #if UNITY_EDITOR
-                ReviewScoreCards.Add(new ScoreCardReview{seat=seat,slot=NativeReviewLayout.ScoreSlot(relative,v.n),rect=r});
+                ReviewScoreCards.Add(new ScoreCardReview{seat=seat,slot=physical,rect=r});
 #endif
                 var cardMatrix=GUI.matrix;
                 Image("scorechange_bg",r);
@@ -379,9 +411,9 @@ namespace YunJian.Riichi
             GUI.Label(r,value,style);
         }
         void Final(RoomView v,TableRenderer table,TableEffects effects){
+            celebration.Draw(v,FinalElapsedAge,table.gameObject);
             var heading=new GUIStyle(roundText){fontSize=36,normal={textColor=white},padding=new RectOffset()};
             GUI.Label(new Rect(470.7f,23.333f,313.274f,69.333f),"终局",heading);
-            CharacterFraming.DrawScene(new Rect(-15,80,600,755),v.players[v.you],"B2");
             if(finalLayout==null)finalLayout=JsonUtility.FromJson<FinalLayout>(Resources.Load<TextAsset>("Majsoul/Settlement/Final/gameend-layout").text);
             var seats=Enumerable.Range(0,v.n).OrderBy(i=>Rank(v,i,false)).ToArray();
             for(int rank=0;rank<seats.Length;rank++){
@@ -408,12 +440,12 @@ namespace YunJian.Riichi
                 int start=v.result.rules!=null&&v.result.rules.start>0?v.result.rules.start:v.n==3?35000:25000;float soten=(v.players[seat].score-start)/1000f;
                 FinalValue(card,"val",(soten>=0?"+":"")+soten.ToString("0.0"),soten>=0?rewardColor:lossColor);
                 // Rank points are known only for this device's own seat.
-                var change=seat==v.you&&PlayerRecord.LastMatchKey==(v.audioRoom??"")+":"+v.matchSeq?PlayerRecord.LastChange:null;
+                var change=!v.spectator&&seat==v.you&&PlayerRecord.LastMatchKey==(v.audioRoom??"")+":"+v.matchSeq?PlayerRecord.LastChange:null;
                 if(change!=null){Image("PT",FinalRect(card,"img_g1"));FinalValue(card,"img_g1/val",RankRules.Delta(change),change.delta>=0?rewardColor:lossColor);}
-                if(seat==v.you)Image("myself",self);
+                if(!v.spectator&&seat==v.you)Image("myself",self);
                 GUI.matrix=matrix;
             }
-            FinalRankBand(v);
+            if(!v.spectator)FinalRankBand(v);
         }
         public static Rect FinalRankRect=>new Rect(590,634,284,52);
         void FinalRankBand(RoomView v){
@@ -433,11 +465,12 @@ namespace YunJian.Riichi
         }
         [Serializable] sealed class RankPageLayout {public FinalItem[] items;}
         RankPageLayout rankLayout;
+        bool rankOwnIllustration;
         RankChange RankChangeFor(RoomView v)=>PlayerRecord.LastMatchKey==(v.audioRoom??"")+":"+v.matchSeq?PlayerRecord.LastChange:null;
         Action BeginRank(RoomView v,Action exit){
             if(RankChangeFor(v)==null)return exit;
             if(rankPage)return Action.None;
-            rankExit=exit;rankPage=true;started=Time.unscaledTime;skipped=0;FrozenAge=0;SkipSerial++;
+            rankFinalAge=Age;rankOwnIllustration=false;rankExit=exit;rankPage=true;started=Now;skipped=0;FrozenAge=0;SkipSerial++;
             return Action.None;
         }
         public float RankAnimationEnd(RoomView v){
@@ -460,12 +493,23 @@ namespace YunJian.Riichi
             var r=rankLayout.items.First(i=>i.name==name).rect;return new Rect(r[0],r[1],r[2],r[3]);
         }
         void RankImage(string name,Rect r){var t=Resources.Load<Texture2D>("Majsoul/Settlement/RankCalc/"+name);if(t!=null)GUI.DrawTexture(r,t,ScaleMode.StretchToFill);}
-        void DrawRank(RoomView v){
+        void DrawRank(RoomView v,TableRenderer table){
             var c=RankChangeFor(v);if(c==null)return;
+            // UI_GameEnd:_closeRankList fades the illustration out over 0.15 s,
+            // switches it to the local player's skin at 0.3 s (DoAnim('idle')
+            // unless the winner is this player, whose timeline continues) and
+            // fades it back in over 0.15 s.
+            var illustColor=GUI.color;
+            GUI.color=new Color(1,1,1,illustColor.a*(Age<.15f?1-Age/.15f:Age<.3f?0:Mathf.Clamp01((Age-.3f)/.15f)));
+            if(Age<.3f||ResultCelebration.FirstSeat(v)==v.you)celebration.Draw(v,FinalElapsedAge,table.gameObject);
+            else{
+                if(!rankOwnIllustration){rankOwnIllustration=true;celebration.Release();}
+                CharacterFraming.DrawScene(new Rect(-15,80,600,755),v.players[v.you],"B2");
+            }
+            GUI.color=illustColor;
             var heading=new GUIStyle(roundText){fontSize=36,normal={textColor=white},padding=new RectOffset()};
             GUI.Label(new Rect(470.7f,23.333f,313.274f,69.333f),"终局",heading);
-            var color=GUI.color;GUI.color=new Color(1,1,1,Mathf.Clamp01(Age/.2f));
-            CharacterFraming.DrawScene(new Rect(-15,80,600,755),v.players[v.you],"B2");
+            var color=GUI.color;
             float entrance=Mathf.Clamp01((Age-.25f)/.2f);GUI.color=new Color(1,1,1,entrance);
             var state=RankDisplayState(v,Age);RankImage("rank_bg",RankRect("rank/bg"));
             var badge=RankRules.Badge(state.level,v.n);if(badge!=null)GUI.DrawTexture(RankRect("rank/icon_old"),badge,ScaleMode.ScaleToFit);
@@ -508,14 +552,21 @@ namespace YunJian.Riichi
         }
         public Rect WaitingRect=>new Rect(765,648,342,50);
         void Waiting(){Label(WaitingRect,"已确认，等待其他玩家",22,white,TextAnchor.MiddleRight);}
-        public Action Draw(RoomView v,TableRenderer table,TableEffects effects,Font gameFont,Func<Rect,string,bool> button)
+        public Action Draw(RoomView v,TableRenderer table,TableEffects effects,Font gameFont,Func<Rect,string,bool> button,bool readOnly=false)
         {
 #if UNITY_EDITOR
             EquippedAvatarFramesDrawn=0;
 #endif
             Observe(v);if(text==null){font=gameFont;text=new GUIStyle(GUI.skin.label){font=font,wordWrap=false,clipping=TextClipping.Clip};number=new GUIStyle(text){font=Resources.Load<Font>("Majsoul/Settlement/score-font"),fontSize=31,alignment=TextAnchor.MiddleLeft};
                 roundText=new GUIStyle(text){font=Resources.Load<Font>("Majsoul/Settlement/round-font-chs"),fontSize=31,alignment=TextAnchor.MiddleCenter};}
-            if(rankPage){DrawRank(v);if(Age>=RankAnimationEnd(v)&&FinalButton(FinalNextRect,"确认",true,button))return rankExit;}
+            if(readOnly){
+                if(finalPage)Final(v,table,effects);
+                else if(drawStage)DrawRound(v,table);
+                else if(scores)Scores(v,table);
+                else Details(v,table,effects);
+                return Action.None;
+            }
+            if(rankPage){DrawRank(v,table);if(Age>=RankAnimationEnd(v)&&FinalButton(FinalNextRect,"确认",true,button))return rankExit;}
             else if(finalPage){
                 Final(v,table,effects);
                 int remaining=Mathf.Max(0,9-Mathf.FloorToInt(Age));

@@ -21,10 +21,12 @@ namespace YunJian.Riichi {
             // Preserve the imported Sprite canvas instead of stretching it.
             if(aspects.TryGetValue(id,out float aspect)&&Mathf.Abs(rect.width/rect.height-aspect)>.004f)rect.height=rect.width/aspect;return rect;
         }
-        static string ScenePath(int id,string scene,int index=0){var pose=Get(id).placements.FirstOrDefault(p=>p.scene==scene&&p.index==index);return "Skins/"+id+(pose?.reverseArt==true?"/reverse-full":"/full");}
-        public static Texture2D SceneTexture(int id,string scene,int index=0,bool asynchronous=false){string path=ScenePath(id,scene,index);return asynchronous?CharacterRoster.DisplayTexture(path):CharacterRoster.Texture(path);}
+        internal static string ScenePath(int id,string scene,int index=0){var pose=Get(id).placements.FirstOrDefault(p=>p.scene==scene&&p.index==index);return "Skins/"+id+(pose?.reverseArt==true?"/reverse-full":"/full");}
+        public static Texture2D SceneTexture(int id,string scene,int index=0,bool asynchronous=false){string path=ScenePath(id,scene,index);return asynchronous?CharacterRoster.DisplayTexture(path,true):CharacterRoster.Texture(path);}
         public static string CardPath(int id)=>Get(id).placements.All(p=>p.scene!="F0")&&Metadata(id)?.hasWaitingroom==true?"Skins/"+id+"/waitingroom":ScenePath(id,"F0");
-        public static IEnumerable<string> AppearancePaths(int id)=>new[]{"Skins/"+id+"/full","Skins/"+id+"/bighead","Skins/"+id+"/smallhead",CardPath(id),ScenePath(id,"I0"),ScenePath(id,"J0"),ScenePath(id,"K0"),ScenePath(id,"B1"),ScenePath(id,"B2")}.Distinct();
+        internal static Texture CardTexture(int id,int priority=2)=>CharacterPackService.DisplayCard(CardPath(id),priority,false);
+        internal static void WarmCard(int id)=>CharacterPackService.DisplayCard(CardPath(id),0,true);
+        public static IEnumerable<string> AppearancePaths(int id)=>new[]{"Skins/"+id+"/full","Skins/"+id+"/bighead","Skins/"+id+"/smallhead",CardPath(id),ScenePath(id,"I0"),ScenePath(id,"J0"),ScenePath(id,"K0"),ScenePath(id,"L0"),ScenePath(id,"B1"),ScenePath(id,"B2")}.Distinct();
         static Skin Get(int id){if(bank==null)bank=JsonUtility.FromJson<Bank>(Resources.Load<TextAsset>("Majsoul/Characters/framing").text);return bank.skins.FirstOrDefault(s=>s.id==id)??bank.skins.First(s=>s.id==400101);}
         public static Rect NativeLocal(int id,string scene,int index,Rect reference,out bool flip){
             var skin=Get(id);var pose=skin.placements.FirstOrDefault(p=>p.scene==scene&&p.index==index);
@@ -63,16 +65,21 @@ namespace YunJian.Riichi {
             var skin=CharacterRoster.Skin(player?.character,player?.skin??0);var rect=FrameRect(skin.id,scene,reference,out bool flip);var t=SceneTexture(skin.id,scene);
             if(t!=null)GUI.DrawTextureWithTexCoords(rect,t,new Rect(flip?1:0,0,flip?-1:1,1));
         }
-        public static void DrawSkinCard(Rect area,int id,bool asynchronous=false){
+        public static bool DrawSkinCard(Rect area,int id,bool asynchronous=false,int priority=2){
+            var texture=asynchronous?CardTexture(id,priority):CharacterRoster.Texture(CardPath(id));
+            if(texture==null)return false;
+            DrawSkinCard(area,id,texture);
+            return true;
+        }
+        internal static void DrawSkinCard(Rect area,int id,Texture texture){
             var skin=Get(id);var pose=skin.placements.FirstOrDefault(p=>p.scene=="F0");
             if(pose==null&&Metadata(id)?.hasWaitingroom==true){
                 // UI_Character_Skin._setLoadedTexture binds the dedicated
                 // waitingroom image directly to its original rectangle for
                 // legacy outfits; it does not zoom that pre-cropped image.
-                string path="Skins/"+id+"/waitingroom";var waiting=asynchronous?CharacterRoster.DisplayTexture(path):CharacterRoster.Texture(path);
-                if(waiting!=null){GUI.BeginGroup(area);GUI.DrawTexture(new Rect(0,0,area.width,area.width*waiting.height/waiting.width),waiting);GUI.EndGroup();}return;
+                GUI.BeginGroup(area);GUI.DrawTexture(new Rect(0,0,area.width,area.width*texture.height/texture.width),texture);GUI.EndGroup();return;
             }
-            GUI.BeginGroup(area);var texture=SceneTexture(id,"F0",0,asynchronous);if(texture==null){GUI.EndGroup();return;}
+            GUI.BeginGroup(area);
             if(pose!=null){var p=pose.rect;float u=area.width/228;var r=Canvas(id,new Rect(p[0]*u,-p[1]*u,p[2]*u,p[3]*u));if(pose.flip)r.x-=r.width;GUI.DrawTextureWithTexCoords(r,texture,new Rect(pose.flip?1:0,0,pose.flip?-1:1,1));}
             else{var basis=Get(400101).placements.First(p=>p.scene=="F0").rect;var r=NativeLocal(id,"F0",0,new Rect(basis[0],basis[1],basis[2],basis[3]),out bool flip);float u=area.width/228;r=new Rect((r.x-(flip?r.width:0))*u,-r.y*u,r.width*u,r.height*u);GUI.DrawTextureWithTexCoords(r,texture,new Rect(flip?1:0,0,flip?-1:1,1));}
             GUI.EndGroup();

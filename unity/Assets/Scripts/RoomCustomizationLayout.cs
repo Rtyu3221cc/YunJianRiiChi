@@ -29,9 +29,10 @@ namespace YunJian.Riichi {
         public Rect Frame {get;private set;}
         public Rect Clip;
         public RoomCustomizationLayout(){nodes=data.nodes.ToDictionary(n=>n.path);images=data.images.ToDictionary(n=>n.key);}
+        public static Rect WardrobeFrame(float screenWidth)=>new Rect(screenWidth/2+900.7f-1581,146.8f,1581,889.6f);
         public void Place(float screenWidth,bool wardrobe){
             float width=wardrobe?data.wardrobeWidth:data.characterWidth;
-            Frame=new Rect(screenWidth/2+900.7f-width,146.8f,width,889.6f);rects.Clear();scales.Clear();rects[""]=Frame;scales[""]=Vector2.one;
+            Frame=wardrobe?WardrobeFrame(screenWidth):new Rect(screenWidth/2+900.7f-width,146.8f,width,889.6f);rects.Clear();scales.Clear();rects[""]=Frame;scales[""]=Vector2.one;
             foreach(var n in data.nodes.Skip(1)){
                 var p=rects[n.parent];var s=scales[n.parent];float w=(p.width*(n.anchorMax[0]-n.anchorMin[0])+n.size[0]*s.x)*n.scale[0],h=(p.height*(n.anchorMax[1]-n.anchorMin[1])+n.size[1]*s.y)*n.scale[1];
                 float ax=Mathf.Lerp(n.anchorMin[0],n.anchorMax[0],n.pivot[0]),ay=Mathf.Lerp(n.anchorMin[1],n.anchorMax[1],n.pivot[1]);

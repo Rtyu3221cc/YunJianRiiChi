@@ -24,7 +24,7 @@ namespace YunJian.Riichi
             // scene_mj babei_n carries the same rotation as that seat's river anchor hai_n,
             // so each North faces its owner like a discard; position is the APK anchor.
             var layout=Load(folder,"effects");foreach(var p in layout.players)p.nuki=3;client.ShowValidationFixture(layout);yield return null;
-            for(int seat=0;seat<layout.n;seat++){var tile=table.NorthTarget(seat,1);var expected=NativeReviewLayout.NorthLocal(NativeReviewLayout.Physical(table.RelativeSeat(seat),layout.n),0,table.SeatAngle(seat));Check(Quaternion.Angle(tile.localRotation,Quaternion.identity)<.01f && Vector3.Distance(tile.localPosition,expected)<.001f,"North anchor/yaw differs from APK babei/hai");}
+            for(int seat=0;seat<layout.n;seat++){var tile=table.NorthTarget(seat,1);var expected=NativeReviewLayout.NorthLocal((seat-layout.you+4)%4,0,table.SeatAngle(seat));Check(Quaternion.Angle(tile.localRotation,Quaternion.identity)<.01f && Vector3.Distance(tile.localPosition,expected)<.001f,"North anchor/yaw differs from APK babei/hai");}
             ScreenCapture.CaptureScreenshot(Path.Combine(folder,"review-0523-north.png"));yield return new WaitForSecondsRealtime(.1f);
             // The source effect keeps its world-up root. Its vertical billboard
             // handles the camera-facing flame separately from horizontal rings.

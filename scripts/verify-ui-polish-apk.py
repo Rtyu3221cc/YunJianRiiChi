@@ -8,7 +8,7 @@ badging=subprocess.check_output([str(R/'tools/sdk/android-15/aapt2.exe'),'dump',
 assert f"versionName='{version}'"in badging and f"versionCode='{code}'"in badging
 with ZipFile(apk)as z:
     meta=z.read('assets/bin/Data/Managed/Metadata/global-metadata.dat')
-    for s in ['DrawWardrobeItems','DrawWardrobePresetList','DrawWardrobePresetName','DrawWardrobePresetUse','VerticalCharacterLabel','ScoreSlot','Physical']:
+    for s in ['DrawWardrobeItems','DrawWardrobePresetList','DrawWardrobePresetName','DrawWardrobePresetUse','VerticalCharacterLabel','PhysicalSeat','ScoreRect']:  # 2026-12-04 seven fixes: ScoreSlot/Physical became TableRenderer.PhysicalSeat
         assert s.encode()in meta,'Missing shared UI runtime '+s;checks.append(s)
     for s in ['UiPolishR15Review','UiPolishR15Capture','ReviewScoreCards','ReviewScoreArrows','ReviewVerticalNames','ReviewWardrobeUi','Release0645Build','roomPresetRename','roomPresetName']:
         assert s.encode()not in meta,'Old rename control or editor probe included '+s

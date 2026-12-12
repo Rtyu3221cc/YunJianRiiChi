@@ -24,7 +24,7 @@ namespace YunJian.Riichi {
    }
    // All native ron/tsumo seat slots: no corner portrait popup.
    foreach(string kind in new[]{"ron","tsumo"})foreach(int seat in new[]{0,1,2}){
-    view=Load(folder,"win-3-"+kind+"-"+seat+"-0");client.ShowValidationFixture(view);fx.ValidationFreeze=true;fx.ValidationTime=.3f;fx.ValidationPlay(seat,kind);yield return null;yield return null;yield return Shot(folder,"05-"+kind+"-seat-"+seat);var a=NativeAnnouncements.WinRect(kind,seat,3,1280,720,.01f);var b=NativeAnnouncements.WinRect(kind,seat,3,1280,720,.25f);Check(a.width>b.width*2,"Native 3-to-1 win scale missing");fx.Reset();fx.ValidationFreeze=false;
+    view=Load(folder,"win-3-"+kind+"-"+seat+"-0");client.ShowValidationFixture(view);fx.ValidationFreeze=true;fx.ValidationTime=.3f;fx.ValidationPlay(seat,kind);yield return null;yield return null;yield return Shot(folder,"05-"+kind+"-seat-"+seat);var a=NativeAnnouncements.WinRect(kind,TableRenderer.PhysicalSeat(seat,view.you),1280,720,.01f);var b=NativeAnnouncements.WinRect(kind,TableRenderer.PhysicalSeat(seat,view.you),1280,720,.25f);Check(a.width>b.width*2,"Native 3-to-1 win scale missing");fx.Reset();fx.ValidationFreeze=false;
    }
    // Intro uses the whole effect viewport, allowing the native size curve to shrink.
    view=Load(folder,"preview-4");view.matchSeq=535;view.audioRoom="intro-0535";view.matchStartedAt=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();foreach(var player in view.players)player.river=new RiverTile[0];client.ShowValidationFixture(view);client.ValidationApplyState(view);client.ValidationIntro.Freeze=true;

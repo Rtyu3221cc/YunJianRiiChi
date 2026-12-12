@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a628763ec6dfafebde62423fa6fadf5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::YunJian.Riichi.SkinEntranceAsset
+  effectRoot: {fileID: 0}
+  order:
+    layers: []
+    segments: []
+  skeletonScale: 0
+  referencePixelsPerUnit: 0
+  skeletonOrigin: {x: 0, y: 0}
+  mask: {fileID: 0}
+  maskCenter: {x: 0, y: 0}
+  maskSize: {x: 0, y: 0}
+  emissionCompression: 0
+  cameraNear: 0
+  cameraFar: 0
+  cameraZ: 0
+  audio:
+  - path: YJ_SE_400107/greeting.mp3
+    eventName: greeting
+    clip: {fileID: 8300000, guid: f2d85525cbb494acec05bdcc7ecdbfe7, type: 3}
+  - path: YJ_SE_400107/celebrate.mp3
+    eventName: celebrate
+    clip: {fileID: 8300000, guid: 276f67431d67937e63cd8024821ad3ed, type: 3}

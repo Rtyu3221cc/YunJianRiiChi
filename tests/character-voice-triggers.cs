@@ -3,8 +3,8 @@ using System.Linq;
 using YunJian.Riichi;
 // Only JSON parsing and unused DTO dependencies are stubbed. Trigger decisions
 // compile from the production source and run without a Unity license/device.
-namespace UnityEngine {public static class JsonUtility {public static T FromJson<T>(string text)=>default(T);}}
-namespace YunJian.Riichi {public class WardrobeLoadout {} public class CharacterChoice {}}
+namespace UnityEngine {public static class JsonUtility {public static T FromJson<T>(string text)=>default(T);public static string ToJson(object value)=>"";}}
+namespace YunJian.Riichi {public class WardrobeLoadout {} public class CharacterChoice {} public class PublicOpponentCard {} public class TitleCounter {}}
 static class CharacterVoiceTriggerTests {
     static int checks;
     static void Check(bool condition,string message){checks++;if(!condition)throw new Exception(message);}
@@ -32,8 +32,15 @@ static class CharacterVoiceTriggerTests {
         v.audioSeq=10;t.Observe(v,true);Check(t.Discard(v,Discard(9,"s0"))==null,"reconnect skips presented history");
         v.waitDetails=new[]{new WaitDetail{ronHan=8}};v.players[0].river=new[]{new RiverTile{tile="p5"},new RiverTile{tile="p8"}};t=Playing(v);Check(t.Discard(v,Discard(1))==null,"old presentation cannot use latest private waits");
         v=View("play",1);Check(CharacterVoiceTriggers.IsDora(v,"s0"),"red dora");v.indicators=new[]{"z4","z7","p9"};Check(CharacterVoiceTriggers.IsDora(v,"z1")&&CharacterVoiceTriggers.IsDora(v,"z5")&&CharacterVoiceTriggers.IsDora(v,"p1"),"wind dragon and number wrap");Check(!CharacterVoiceTriggers.IsDora(v,"z2"),"non dora");v.n=3;v.indicators=new[]{"m1"};Check(CharacterVoiceTriggers.IsDora(v,"m9"),"sanma 1m indicator");v.indicators=new[]{"m9"};Check(CharacterVoiceTriggers.IsDora(v,"m1"),"sanma 9m indicator");
-        v.result=new ResultView{details=new[]{new WinDetail{seat=1,ron=true,score=new ScoreDetail{fanshu=5}}}};Check(CharacterVoiceTriggers.TopKey(v,1)=="game_top_ron","ron top variant");v.result.details[0].score.fanshu=8;Check(CharacterVoiceTriggers.TopKey(v,1)=="game_top_big","baiman top variant");Check(CharacterVoiceTriggers.TopKey(v,0)=="game_top","winner without last hand win uses generic");
-        v.result.details[0].score=null;v.result.details[0].ron=false;Check(CharacterVoiceTriggers.TopKey(v,1)=="game_top","null score generic");
+        v.n=4;v.players[1].score=49999;v.result=new ResultView{details=new[]{new WinDetail{seat=1,ron=true,score=new ScoreDetail{fanshu=8}}}};
+        Check(CharacterVoiceTriggers.TopKey(v,1)=="game_top_ron","ron variant below four-player threshold");
+        v.players[1].score=50000;Check(CharacterVoiceTriggers.TopKey(v,1)=="game_top_big","four-player threshold inclusive");
+        v.n=3;Check(CharacterVoiceTriggers.TopKey(v,1)=="game_top_ron","three-player threshold is higher");
+        v.players[1].score=70000;Check(CharacterVoiceTriggers.TopKey(v,1)=="game_top_big","three-player threshold inclusive");
+        Check(CharacterVoiceTriggers.TopKey(v,1,key=>key!="game_top_big")=="game_top_ron","missing big variant falls through to ron");
+        Check(CharacterVoiceTriggers.TopKey(v,1,_=>false)=="game_top","missing optional variants use generic");
+        Check(CharacterVoiceTriggers.TopKey(v,0)=="game_top","winner without last hand win uses generic");
+        v.players[1].score=69999;v.result.details[0].score=null;v.result.details[0].ron=false;Check(CharacterVoiceTriggers.TopKey(v,1)=="game_top","null score generic below threshold");
         Console.WriteLine("Character voice trigger checks passed: "+checks);
     }
 }

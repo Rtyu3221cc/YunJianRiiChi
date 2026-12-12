@@ -1,0 +1,2982 @@
+{
+ "schema": 1,
+ "nativeCharacterSkin": {
+  "bundle": "2_tszfz2@ez53j549b9n$asesa3_e55f81b4f010e71a78b4.majset",
+  "url": "https://game.maj-soul.com/assetbundles/DXT/2_tszfz2@ez53j549b9n$asesa3_e55f81b4f010e71a78b4.majset",
+  "bytes": 62892,
+  "manifestBytes": 62892,
+  "sha256": "d9d8148fa5accf9a06b23185c2730402cc873e5a59a5b96a85beddfcc4a7e61a",
+  "containerPath": "LuaByte/Lua/Excels/Data/character/skin.lua.bytes",
+  "pathID": "3831601135005291437"
+ },
+ "summary": {
+  "dynamicSkins": 73,
+  "withCelebrate": 73,
+  "withCelebrateIdle": 73,
+  "delayed": 38,
+  "withEffectRoot": 28,
+  "withEffectRootCelebrate": 17,
+  "withV1CelebrateAudio": 4,
+  "withCelebrateEventAudio": 51,
+  "v2Roles": [
+   "a37",
+   "ailisha",
+   "archer",
+   "bamuwei",
+   "beijianshahezi",
+   "chutao",
+   "erzhigonghua",
+   "fuji",
+   "huayubai",
+   "huayuqing",
+   "huiyeji",
+   "jianai",
+   "jiantongying",
+   "jiushi",
+   "ju",
+   "lanxing",
+   "lianggongxingshu",
+   "lifa",
+   "linlang",
+   "liyang",
+   "nanfenghua",
+   "qingluan",
+   "ruyuecaiyin",
+   "saber",
+   "senchuanlingzi",
+   "shinai",
+   "siqiqiansuili",
+   "tongren",
+   "xiangyuanwu",
+   "xiaoniaoyouchutian",
+   "yasina",
+   "yifu",
+   "you",
+   "yuanbanlin",
+   "yuanxiao",
+   "zekesi",
+   "zeniya"
+  ]
+ },
+ "skins": [
+  {
+   "skin": 400107,
+   "key": "yiji",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/400107/main",
+     "celebrate": {
+      "durationMs": 8267,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "YJ_SE_400107/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": true,
+   "missingEventAudio": {
+    "celebrate": "YJ_SE_400107/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 400305,
+   "key": "jianai",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/400305/main",
+     "celebrate": {
+      "durationMs": 16333,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "TTJN_SE_400305/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "TTJN_SE_400305/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 400306,
+   "key": "jianai",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/400306/main",
+     "celebrate": {
+      "durationMs": 7567,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "TTJN_SE_400306/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "TTJN_SE_400306/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 400406,
+   "key": "qianzhi",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/400406/main",
+     "celebrate": {
+      "durationMs": 8000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "SSQZ_SE_400406/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 400505,
+   "key": "xiangyuanwu",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/400505/main",
+     "celebrate": {
+      "durationMs": 6667,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 6667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "XYW_SE_400505/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 400506,
+   "key": "xiangyuanwu",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/400506/1",
+     "celebrate": {
+      "durationMs": 13000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/400506/2",
+     "celebrate": {
+      "durationMs": 13000,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/400506/3",
+     "celebrate": {
+      "durationMs": 13000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "xyw_se_400506/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "xiangyuanwu_wq_celebrate",
+    "xiangyuanwu_wq_idle"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "xiangyuanwu_wq_celebrate",
+     "xiangyuanwu_wq_idle"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "xyw_se_400506/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true,
+   "offsetDurationMs": {
+    "celebrate": 13000,
+    "celebrate_idle": 8000
+   }
+  },
+  {
+   "skin": 400508,
+   "key": "xiangyuanwu",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/400508/main",
+     "celebrate": {
+      "durationMs": 16667,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "XYW_SE_400508/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "XYW_SE_400508/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true,
+   "offsetDurationMs": {
+    "celebrate": 8666,
+    "celebrate_idle": 8000
+   }
+  },
+  {
+   "skin": 400706,
+   "key": "bamuwei",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/400706/main",
+     "celebrate": {
+      "durationMs": 11500,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "BMW_SE_400706/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 400709,
+   "key": "bamuwei",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/400709/1",
+     "celebrate": {
+      "durationMs": 14333,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 6000,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/400709/2",
+     "celebrate": {
+      "durationMs": 14333,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 6000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "BMW_SE_400709/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "BMW_SE_400709/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 400905,
+   "key": "zeniya",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/400905/main",
+     "celebrate": {
+      "durationMs": 9000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "ZNY_SE_400905/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 400907,
+   "key": "zeniya",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/400907/main",
+     "celebrate": {
+      "durationMs": 6800,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 4000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "ZNY_SE_400907/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "ZNY_SE_400907/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 400908,
+   "key": "zeniya",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/400908/spine_0"
+    },
+    {
+     "part": "Spine/400908/spine_1",
+     "celebrate": {
+      "durationMs": 10433,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "zny_se_400908/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [],
+   "v1": {
+    "root": true,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "zny_se_400908/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 401004,
+   "key": "kawei",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/401004/main",
+     "celebrate": {
+      "durationMs": 10667,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "KW_SE_401004/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 401105,
+   "key": "sigongxiasheng",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/401105/main",
+     "celebrate": {
+      "durationMs": 8833,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "SGXS_SE_401105/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 401305,
+   "key": "yizhilaikong",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/401305/main",
+     "celebrate": {
+      "durationMs": 16000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 10667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "YZLK_SE_401305/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 401709,
+   "key": "erzhigonghua",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/401709/main",
+     "celebrate": {
+      "durationMs": 5667,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 3333,
+      "eventMs": [
+       0
+      ]
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "ezgh_SE_401709/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "ezgh_SE_401709/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 401906,
+   "key": "xiaoniaoyouchutian",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/401906/1",
+     "celebrate": {
+      "durationMs": 10667,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/401906/2",
+     "celebrate": {
+      "durationMs": 10667,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/401906/3",
+     "celebrate": {
+      "durationMs": 10667,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "XNYCT_SE_401906/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "XNYCT_SE_401906/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 401907,
+   "key": "xiaoniaoyouchutian",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/401907/main",
+     "celebrate": {
+      "durationMs": 8000,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 6667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "XNYCT_SE_401907/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "XNYCT_SE_401907/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 402005,
+   "key": "wushilanyangcai",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/402005/main",
+     "celebrate": {
+      "durationMs": 6000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 6000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "WSLYC_SE_402005/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 402104,
+   "key": "lianggongxingshu",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/402104/main",
+     "celebrate": {
+      "durationMs": 8000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "LGXS_SE_402104/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 402106,
+   "key": "lianggongxingshu",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/402106/main",
+     "celebrate": {
+      "durationMs": 7000,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "LGXS_SE_402106/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "LGXS_SE_402106/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 402406,
+   "key": "beijianshahezi",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/402406/main",
+     "celebrate": {
+      "durationMs": 13333,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 13333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "BJSHZ_SE_402406/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "BJSHZ_SE_402406/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 402407,
+   "key": "beijianshahezi",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/402407/main",
+     "celebrate": {
+      "durationMs": 5633,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "BJSHZ_SE_402407/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "BJSHZ_SE_402407/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 402606,
+   "key": "chutao",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/402606/main",
+     "celebrate": {
+      "durationMs": 10000,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 6667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "CT_SE_402606/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "CT_SE_402606/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 402704,
+   "key": "yuejianshan",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/402704/main",
+     "celebrate": {
+      "durationMs": 6000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "YJS_SE_402704/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 402904,
+   "key": "huiyeji",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/402904/main",
+     "celebrate": {
+      "durationMs": 8333,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 4000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "HYJ_SE_402904/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 402907,
+   "key": "huiyeji",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/402907/main",
+     "celebrate": {
+      "durationMs": 8633,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "HYJ_SE_402907/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "HYJ_SE_402907/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 403004,
+   "key": "ruyuelian",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/403004/main",
+     "celebrate": {
+      "durationMs": 7000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 6667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "RYL_SE_403004/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 403204,
+   "key": "ailisha",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/403204/main",
+     "celebrate": {
+      "durationMs": 6667,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 6667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "ALS_SE_403204/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 403206,
+   "key": "ailisha",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/403206/2",
+     "celebrate": {
+      "durationMs": 13833,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "ALS_SE_403206/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "ALS_SE_403206/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 403304,
+   "key": "siqiqiansuili",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/403304/main",
+     "celebrate": {
+      "durationMs": 6667,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 13333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "SQQSL_SE_403304/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "SQQSL_SE_403304/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 403805,
+   "key": "fuji",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/403805/2",
+     "celebrate": {
+      "durationMs": 7333,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 7333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "FUJI_SE_403805/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [],
+   "v1": {
+    "root": true,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "FUJI_SE_403805/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 403807,
+   "key": "fuji",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/403807/main",
+     "celebrate": {
+      "durationMs": 7333,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 3000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "fj_se_403807/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "fj_se_403807/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 404503,
+   "key": "a37",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/404503/main",
+     "celebrate": {
+      "durationMs": 8100,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "A37_SE_404503/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 404505,
+   "key": "a37",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/404505/1",
+     "celebrate": {
+      "durationMs": 7333,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/404505/2",
+     "celebrate": {
+      "durationMs": 2633,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "A37_SE_404505/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [],
+   "v1": {
+    "root": true,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "A37_SE_404505/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true,
+   "offsetDurationMs": {
+    "celebrate": 7333,
+    "celebrate_idle": 5333
+   }
+  },
+  {
+   "skin": 404603,
+   "key": "jichuanxiang",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/404603/main",
+     "celebrate": {
+      "durationMs": 4000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 6667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "JCX_SE_404603/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 404704,
+   "key": "laien",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/404704/main",
+     "celebrate": {
+      "durationMs": 16000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "LN_SE_404704/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 404803,
+   "key": "senchuanlingzi",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/404803/main",
+     "celebrate": {
+      "durationMs": 6333,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "SCLZ_SE_404803/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 404805,
+   "key": "senchuanlingzi",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/404805/1",
+     "celebrate": {
+      "durationMs": 14167,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/404805/2",
+     "celebrate": {
+      "durationMs": 6667,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 0,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "LZ_SE_404805/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [],
+   "v1": {
+    "root": true,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "LZ_SE_404805/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 404806,
+   "key": "senchuanlingzi",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/404806/main",
+     "celebrate": {
+      "durationMs": 12700,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "SCLZ_SE_404806/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "SCLZ_SE_404806/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 405202,
+   "key": "xiyuansiyiyu",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/405202/main",
+     "celebrate": {
+      "durationMs": 8000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "XYSYY_SE_405202/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 405905,
+   "key": "you",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/405905/2",
+     "celebrate": {
+      "durationMs": 5600,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 2667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "Y_SE_405905/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [],
+   "v1": {
+    "root": true,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "Y_SE_405905/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true,
+   "offsetDurationMs": {
+    "celebrate": 5600,
+    "celebrate_idle": 2666
+   }
+  },
+  {
+   "skin": 405906,
+   "key": "you",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/405906/main",
+     "celebrate": {
+      "durationMs": 10000,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 2667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "Y_SE_405906/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "Y_SE_405906/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 406004,
+   "key": "zekesi",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/406004/main",
+     "celebrate": {
+      "durationMs": 7267,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 10667,
+      "eventMs": [
+       0
+      ]
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "ZKS_SE_406004/celebrate.mp3",
+    "celebrate_idle": "ZKS_SE_406004/celebrate_idle.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "ZKS_SE_406004/celebrate.mp3",
+    "celebrate_idle": "ZKS_SE_406004/celebrate_idle.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 406102,
+   "key": "beiyuanlili",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/406102/main",
+     "celebrate": {
+      "durationMs": 16000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 16000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "BYLL_SE_406102/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 406703,
+   "key": "qingluan",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/406703/main",
+     "celebrate": {
+      "durationMs": 16000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "QL_SE_406703/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 406704,
+   "key": "qingluan",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/406704/2",
+     "celebrate": {
+      "durationMs": 11167,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 6667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "QL_SE_406704/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "QL_SE_406704/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 406803,
+   "key": "ruyuecaiyin",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/406803/main",
+     "celebrate": {
+      "durationMs": 10000,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 3333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "RYCY_SE_406803/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 406804,
+   "key": "ruyuecaiyin",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/406804/main",
+     "celebrate": {
+      "durationMs": 7500,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": [
+       0
+      ]
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "RYCY_SE_406804/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "RYCY_SE_406804/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 407404,
+   "key": "lanxing",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/407404/1",
+     "celebrate": {
+      "durationMs": 6833,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 2667,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/407404/2",
+     "celebrate": {
+      "durationMs": 6833,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 2667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "LX_SE_407404/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate",
+    "greeting"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate",
+     "greeting"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "LX_SE_407404/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 407602,
+   "key": "dongchengxuanyin",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/407602/main",
+     "celebrate": {
+      "durationMs": 6667,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 6667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "DCXY_SE_407602/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": null,
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false
+  },
+  {
+   "skin": 408304,
+   "key": "yifu",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/408304/spine_0",
+     "celebrate": {
+      "durationMs": 10900,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 0,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/408304/spine_1",
+     "celebrate": {
+      "durationMs": 12567,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 3000,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/408304/spine_2",
+     "celebrate": {
+      "durationMs": 12567,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 3000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "yf_se_408304/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "sustain"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "sustain"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "yf_se_408304/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 408404,
+   "key": "linlang",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/408404/main",
+     "celebrate": {
+      "durationMs": 9000,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "LL_SE_408404/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "LL_SE_408404/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 409003,
+   "key": "jiushi",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/409003/1",
+     "celebrate": {
+      "durationMs": 12867,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/409003/2",
+     "celebrate": {
+      "durationMs": 12867,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "JS_SE_409003/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "JS_SE_409003/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 409203,
+   "key": "ju",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/409203/main",
+     "celebrate": {
+      "durationMs": 7600,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 2667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "j_se_409203/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "j_se_409203/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 409502,
+   "key": "nanfenghua",
+   "celebrateDelay": 1,
+   "tracks": [
+    {
+     "part": "Spine/409502/main",
+     "celebrate": {
+      "durationMs": 8000,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "NFH_SE_409502/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "NFH_SE_409502/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 409803,
+   "key": "huayuqing",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/409803/main",
+     "celebrate": {
+      "durationMs": 10600,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 3000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "HYQ_SE_409803/celebrate.mp3"
+   },
+   "effectRoot": false,
+   "effectRootStates": [],
+   "v1": {
+    "root": false,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "HYQ_SE_409803/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 409903,
+   "key": "huayubai",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/409903/main",
+     "celebrate": {
+      "durationMs": 9333,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 2667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "HYB_SE_409903/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [],
+   "v1": {
+    "root": true,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "HYB_SE_409903/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 40010703,
+   "key": "yuanxiao",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40010703/1",
+     "celebrate": {
+      "durationMs": 11333,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40010703/2",
+     "celebrate": {
+      "durationMs": 11333,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "YX_SE_40010703/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate",
+    "click",
+    "greeting",
+    "idle"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate",
+     "click",
+     "greeting",
+     "idle"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "YX_SE_40010703/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 40010803,
+   "key": "jiantongying",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40010803/1",
+     "celebrate": {
+      "durationMs": 7233,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40010803/2",
+     "celebrate": {
+      "durationMs": 16667,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40010803/3",
+     "celebrate": {
+      "durationMs": 8600,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 8000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "JTY_SE_40010803/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate",
+    "click",
+    "greeting",
+    "idle"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate",
+     "click",
+     "greeting",
+     "idle"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "JTY_SE_40010803/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 40010903,
+   "key": "yuanbanlin",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40010903/1",
+     "celebrate": {
+      "durationMs": 11767,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40010903/2",
+     "celebrate": {
+      "durationMs": 11767,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "YBL_SE_40010903/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate",
+    "click",
+    "greeting",
+    "idle"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate",
+     "click",
+     "greeting",
+     "idle"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "YBL_SE_40010903/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 40011003,
+   "key": "saber",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40011003/1",
+     "celebrate": {
+      "durationMs": 6933,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 2667,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40011003/2",
+     "celebrate": {
+      "durationMs": 6933,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 2667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "Saber_SE_40011003/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate",
+    "click",
+    "greeting",
+    "idle"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate",
+     "click",
+     "greeting",
+     "idle"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "Saber_SE_40011003/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 40011103,
+   "key": "archer",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40011103/1"
+    },
+    {
+     "part": "Spine/40011103/2",
+     "celebrate": {
+      "durationMs": 22400,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 16000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "Archer_SE_40011103/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate",
+    "click",
+    "greeting",
+    "idle"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate",
+     "click",
+     "greeting",
+     "idle"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "Archer_SE_40011103/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 40011202,
+   "key": "liyang",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40011202/1",
+     "celebrate": {
+      "durationMs": 6667,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 3333,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40011202/2",
+     "celebrate": {
+      "durationMs": 6667,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 3333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "LY_SE_40011202/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "LY_SE_40011202/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 40011203,
+   "key": "liyang",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40011203/1",
+     "celebrate": {
+      "durationMs": 9500,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 3333,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40011203/2",
+     "celebrate": {
+      "durationMs": 9500,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 3333,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40011203/3",
+     "celebrate": {
+      "durationMs": 8567,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 3333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "LY_SE_40011203/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate",
+    "greeting"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate",
+     "greeting"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "LY_SE_40011203/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 40012203,
+   "key": "tongren",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40012203/spine_0",
+     "celebrate": {
+      "durationMs": 9833,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 1667,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40012203/spine_1",
+     "celebrate": {
+      "durationMs": 9833,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 1667,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40012203/spine_2",
+     "celebrate": {
+      "durationMs": 9833,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 1667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "tr_se_40012203/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate",
+    "idle"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate",
+     "idle"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "tr_se_40012203/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 40012303,
+   "key": "yasina",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40012303/spine_0",
+     "celebrate": {
+      "durationMs": 11000,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 4000,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40012303/spine_1"
+    }
+   ],
+   "audio": {
+    "celebrate": "ysn_se_40012303/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate",
+    "greeting"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate",
+     "greeting"
+    ],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "ysn_se_40012303/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 40012403,
+   "key": "lifa",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40012403/main",
+     "celebrate": {
+      "durationMs": 9667,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 3000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "lf_se_40012403/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [],
+   "v1": {
+    "root": true,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "lf_se_40012403/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 40012503,
+   "key": "shinai",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40012503/spine_0",
+     "celebrate": {
+      "durationMs": 9333,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 4000,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40012503/spine_1",
+     "celebrate": {
+      "durationMs": 9333,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 4000,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40012503/spine_2",
+     "celebrate": {
+      "durationMs": 9333,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 4000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "sn_se_40012503/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [],
+   "v1": {
+    "root": true,
+    "states": [],
+    "audio": {}
+   },
+   "builtin": false,
+   "missingEventAudio": {
+    "celebrate": "sn_se_40012503/celebrate.mp3"
+   },
+   "missingEffectRoot": false,
+   "needsV2": true
+  },
+  {
+   "skin": 40012803,
+   "key": "fulilian",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40012803/1",
+     "celebrate": {
+      "durationMs": 10667,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40012803/2",
+     "celebrate": {
+      "durationMs": 10667,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "fll_se_40012803/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate",
+    "click",
+    "greeting",
+    "idle"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate",
+     "click",
+     "greeting",
+     "idle"
+    ],
+    "audio": {
+     "celebrate": "fll_se_40012803/celebrate.mp3"
+    }
+   },
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false,
+   "offsetDurationMs": {
+    "celebrate": 10666,
+    "celebrate_idle": 5333
+   }
+  },
+  {
+   "skin": 40012903,
+   "key": "feilun",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40012903/1",
+     "celebrate": {
+      "durationMs": 8500,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 2667,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40012903/2",
+     "celebrate": {
+      "durationMs": 8500,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 2667,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "fl_se_40012903/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate",
+    "click",
+    "greeting",
+    "idle"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate",
+     "click",
+     "greeting",
+     "idle"
+    ],
+    "audio": {
+     "celebrate": "fl_se_40012903/celebrate.mp3"
+    }
+   },
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false,
+   "offsetDurationMs": {
+    "celebrate": 8500,
+    "celebrate_idle": 2666
+   }
+  },
+  {
+   "skin": 40013003,
+   "key": "xiutaerke",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40013003/1",
+     "celebrate": {
+      "durationMs": 13367,
+      "eventMs": []
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    },
+    {
+     "part": "Spine/40013003/2",
+     "celebrate": {
+      "durationMs": 13367,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 5333,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "xtek_se_40013003/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [],
+   "v1": {
+    "root": true,
+    "states": [],
+    "audio": {
+     "celebrate": "xtek_se_40013003/celebrate.mp3"
+    }
+   },
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false,
+   "offsetDurationMs": {
+    "celebrate": 13366,
+    "celebrate_idle": 5333
+   }
+  },
+  {
+   "skin": 40013103,
+   "key": "youbeier",
+   "celebrateDelay": 0,
+   "tracks": [
+    {
+     "part": "Spine/40013103/2",
+     "celebrate": {
+      "durationMs": 8733,
+      "eventMs": [
+       0
+      ]
+     },
+     "celebrate_idle": {
+      "durationMs": 4000,
+      "eventMs": []
+     }
+    }
+   ],
+   "audio": {
+    "celebrate": "ybe_se_40013103/celebrate.mp3"
+   },
+   "effectRoot": true,
+   "effectRootStates": [
+    "celebrate",
+    "click",
+    "greeting",
+    "idle"
+   ],
+   "v1": {
+    "root": true,
+    "states": [
+     "celebrate",
+     "click",
+     "greeting",
+     "idle"
+    ],
+    "audio": {
+     "celebrate": "ybe_se_40013103/celebrate.mp3"
+    }
+   },
+   "builtin": false,
+   "missingEventAudio": {},
+   "missingEffectRoot": false,
+   "needsV2": false,
+   "offsetDurationMs": {
+    "celebrate": 4733,
+    "celebrate_idle": 4000
+   }
+  }
+ ]
+}

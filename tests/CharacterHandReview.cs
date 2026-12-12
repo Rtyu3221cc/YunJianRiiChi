@@ -68,7 +68,7 @@ namespace YunJian.Riichi.Editor {
             // The wardrobe's existing default-hand preview must use the same rig.
             for(int seat=0;seat<3;seat++){
                 var view=DressPreviewStates.Riichi("hand-review-three",new WardrobeLoadout{hand="hand-human"},"yasina",CharacterRoster.Find("yasina").defaultSkin,"三麻手型",seat);view.n=3;view.turn=(seat+1)%3;view.players=view.players.Take(3).ToArray();view.players[seat].character="yasina";client.ShowValidationFixture(view);yield return null;effects.SuppressShouts=true;effects.ValidationPlay(seat,"discard",DressPreviewStates.RiichiDiscard,true);effects.ValidationTime=.25f;yield return null;
-                int physical=NativeReviewLayout.Physical(table.RelativeSeat(seat),3);Check(effects.ValidationMotion.Contains("hand_yasina_"+(physical+1)),"three-player hand uses physical direction "+seat);yield return Shot("yasina-three-player-"+seat);effects.Reset();yield return null;
+                int physical=(seat-client.TableView.you+4)%4;Check(effects.ValidationMotion.Contains("hand_yasina_"+(physical+1)),"three-player hand uses physical direction "+seat);yield return Shot("yasina-three-player-"+seat);effects.Reset();yield return null;
             }
             client.BeginLobbyValidation("character-hand-preview");CharacterRoster.Use("yasina",CharacterRoster.Find("yasina").defaultSkin);client.Lobby.PreviewWardrobe("hand");CharacterRoster.Dorm=CharacterRoster.Find("yasina");client.Lobby.ValidationPress("dress-eye");for(int i=0;i<12;i++)yield return null;Check(UnityEngine.Object.FindObjectsByType<CharacterHandVisual>(FindObjectsSortMode.None).Any(r=>r.name=="Character default hand preview"),"wardrobe default-hand preview uses the character rig");yield return Shot("yasina-wardrobe-hand");
         }

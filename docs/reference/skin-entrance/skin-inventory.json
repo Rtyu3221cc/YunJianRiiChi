@@ -1,0 +1,4518 @@
+{
+ "schema": 1,
+ "generated": "2026-12-04 Tokyo",
+ "nativeManifest": "https://game.maj-soul.com/assetbundles/DXT/bundle_info_so.majset",
+ "webIndex": "https://game.maj-soul.com/1/resversion0.11.252.w.json",
+ "bundleNameRule": "bundle = '9717zttv' + enc(skinId) + folderCode + '_' + hash; enc digit d at 0-based position k = chr(ord('l')+k+d). 8-digit ids use folder codes 446w/446x (root, prefabs), 446@kgl$$-3 (anim), 446i$rdrjcobbd7 (material), 446ibqg$$-3 (mesh), 446pbvsusgaac6 (texture), 446x88@0.. (layer 1), 446y88@0.. (layer 2), 446z88@0 (layer 3); 6-digit ids use the same codes shifted two places (224...).",
+ "audioRule": "Spine event AudioPath -> Assets/MyAssets/audio/skin/<AudioPath> (case-sensitive; web index lists audio/skin/<AudioPath>).",
+ "summary": {
+  "dynamicSkins": 73,
+  "withGreeting": 73,
+  "withGreetingAudio": 50,
+  "withEffectRoot": 28,
+  "effectRootSkins": [
+   400506,
+   400508,
+   400908,
+   403206,
+   403805,
+   403807,
+   404505,
+   404805,
+   405905,
+   406704,
+   407404,
+   408304,
+   409903,
+   40010703,
+   40010803,
+   40010903,
+   40011003,
+   40011103,
+   40011202,
+   40011203,
+   40012203,
+   40012303,
+   40012403,
+   40012503,
+   40012803,
+   40012903,
+   40013003,
+   40013103
+  ],
+  "greetingAudioSkins": [
+   400107,
+   400305,
+   400306,
+   400506,
+   400508,
+   400709,
+   400907,
+   400908,
+   401709,
+   401906,
+   401907,
+   402106,
+   402406,
+   402407,
+   402606,
+   402907,
+   403206,
+   403304,
+   403805,
+   403807,
+   404505,
+   404805,
+   404806,
+   405905,
+   405906,
+   406004,
+   406704,
+   406804,
+   407404,
+   408304,
+   408404,
+   409003,
+   409203,
+   409502,
+   409803,
+   409903,
+   40010703,
+   40010803,
+   40010903,
+   40011003,
+   40011103,
+   40011202,
+   40011203,
+   40012203,
+   40012303,
+   40012403,
+   40012503,
+   40012803,
+   40013003,
+   40013103
+  ]
+ },
+ "skins": [
+  {
+   "skin": 400107,
+   "key": "yiji",
+   "name": "校园微风",
+   "layers": [
+    "Spine/400107/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/400107/main",
+     "duration": 7.0,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "YJ_SE_400107/greeting",
+       "audio": "YJ_SE_400107/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "YJ_SE_400107/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/YJ_SE_400107/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnppx",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnppx224u_bca294b8851d75c74199.majset",
+     "bytes": 17838332,
+     "folderCode": "224u"
+    }
+   ]
+  },
+  {
+   "skin": 400305,
+   "key": "jianai",
+   "name": "假日之滨",
+   "layers": [
+    "Spine/400305/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/400305/main",
+     "duration": 13.833,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "TTJN_SE_400305/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "TTJN_SE_400305/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/TTJN_SE_400305/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnrpv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnrpv224u_20cceb422231322b590c.majset",
+     "bytes": 462999,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmnrpv224v_a637dea66fcda8aec8bc.majset",
+     "bytes": 1264197,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 400306,
+   "key": "jianai",
+   "name": "惊鸿岁",
+   "layers": [
+    "Spine/400306/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/400306/main",
+     "duration": 8.667,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "TTJN_SE_400306/greeting",
+       "audio": "TTJN_SE_400306/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "TTJN_SE_400306/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/TTJN_SE_400306/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnrpw",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnrpw224u_7c1372865895b2133dfc.majset",
+     "bytes": 716050,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmnrpw224v_bd2f2839c4b89f0c5134.majset",
+     "bytes": 9777865,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 400406,
+   "key": "qianzhi",
+   "name": "天黑请闭眼",
+   "layers": [
+    "Spine/400406/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/400406/main",
+     "duration": 12.333,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnspw",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnspw224v_d572d126d3e9fe1d9db6.majset",
+     "bytes": 1427,
+     "folderCode": "224v"
+    },
+    {
+     "name": "9717zttvpmnspw224w668y_abe6507a760593c3267f.majset",
+     "bytes": 558905,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmnspw224w668z_860b509b1251b9ce7cdd.majset",
+     "bytes": 1179211,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 400505,
+   "key": "xiangyuanwu",
+   "name": "禁锢之地",
+   "layers": [
+    "Spine/400505/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/400505/main",
+     "duration": 6.667,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmntpv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmntpv224w_7eaeb4b32862e7c31237.majset",
+     "bytes": 1419,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmntpv224w668y_8716220c08d4e9989369.majset",
+     "bytes": 308403,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmntpv224w668z_125ba2d802db7edeef6f.majset",
+     "bytes": 1361835,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 400506,
+   "key": "xiangyuanwu",
+   "name": "温存韶光",
+   "layers": [
+    "Spine/400506/1",
+    "Spine/400506/2",
+    "Spine/400506/3"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/400506/1",
+     "duration": 15.333,
+     "events": []
+    },
+    {
+     "part": "Spine/400506/2",
+     "duration": 15.333,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "XYW_SE/240228_qh_xiangyuanwu_greeting.mp3"
+      }
+     ]
+    },
+    {
+     "part": "Spine/400506/3",
+     "duration": 0.0,
+     "events": []
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "XYW_SE/240228_qh_xiangyuanwu_greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/XYW_SE/240228_qh_xiangyuanwu_greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": {
+    "layers": [
+     "1",
+     "2",
+     "3"
+    ],
+    "isEffect": true,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmntpw",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmntpw224u_c5f884e3bf421e4e8742.majset",
+     "bytes": 45191,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmntpw224v668y_963321fb757f2f7e4280.majset",
+     "bytes": 377003,
+     "folderCode": "224v668y"
+    },
+    {
+     "name": "9717zttvpmntpw224w668y_359c6c1d4daaeb2e029c.majset",
+     "bytes": 865064,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmntpw224w668z_e4da2bb3159f6e620c04.majset",
+     "bytes": 3242872,
+     "folderCode": "224w668z"
+    },
+    {
+     "name": "9717zttvpmntpw224x668y_42dd3022711d1aa73a35.majset",
+     "bytes": 170348,
+     "folderCode": "224x668y"
+    },
+    {
+     "name": "9717zttvpmntpw2248iej99$1_2b670e84642d222501f1.majset",
+     "bytes": 12151,
+     "folderCode": "2248iej99$1"
+    },
+    {
+     "name": "9717zttvpmntpw224g9pbpham--b5_56cc1c66d5084954404d.majset",
+     "bytes": 5926,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmntpw224g-oe99$1_1fba34500d875de3b0c3.majset",
+     "bytes": 85205,
+     "folderCode": "224g-oe99$1"
+    },
+    {
+     "name": "9717zttvpmntpw224n-tqsqe__a4_38a92c07545664e7a8b7.majset",
+     "bytes": 617290,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 400508,
+   "key": "xiangyuanwu",
+   "name": "雪间春信",
+   "layers": [
+    "Spine/400508/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/400508/main",
+     "duration": 8.667,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "XYW_SE_400508/greeting",
+       "audio": "XYW_SE_400508/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "XYW_SE_400508/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/XYW_SE_400508/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": {
+    "layers": [
+     "1",
+     "2"
+    ],
+    "isEffect": true,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmntpy",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmntpy224u_975055cef256743b7981.majset",
+     "bytes": 59672,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmntpy224v668y_10a8b640e0a75e816b52.majset",
+     "bytes": 36696,
+     "folderCode": "224v668y"
+    },
+    {
+     "name": "9717zttvpmntpy224v668z_178d8f3acfdc7c3758d1.majset",
+     "bytes": 2639185,
+     "folderCode": "224v668z"
+    },
+    {
+     "name": "9717zttvpmntpy224w668y_659873623d861a244080.majset",
+     "bytes": 766111,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmntpy224w6680_e682b53b1b9e7b0d6039.majset",
+     "bytes": 564166,
+     "folderCode": "224w6680"
+    },
+    {
+     "name": "9717zttvpmntpy2248iej99$1_b372f74d0803691016f1.majset",
+     "bytes": 10440,
+     "folderCode": "2248iej99$1"
+    },
+    {
+     "name": "9717zttvpmntpy224g9pbpham--b5_cb128c49453fe5c57a9c.majset",
+     "bytes": 3685,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmntpy224g-oe99$1_358528f1ee51f287dc7d.majset",
+     "bytes": 82335,
+     "folderCode": "224g-oe99$1"
+    },
+    {
+     "name": "9717zttvpmntpy224n-tqsqe__a4_8ba7040be31aae2a05d9.majset",
+     "bytes": 28707,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 400706,
+   "key": "bamuwei",
+   "name": "悸动之夏",
+   "layers": [
+    "Spine/400706/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/400706/main",
+     "duration": 8.0,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnvpw",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnvpw224w_42b60b7473dc587bf62a.majset",
+     "bytes": 1427,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmnvpw224w668y_3c4568f5947a28ba4350.majset",
+     "bytes": 966188,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmnvpw224w668z_fb3d7b2fe54d826aef20.majset",
+     "bytes": 924936,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 400709,
+   "key": "bamuwei",
+   "name": "云踪侠影",
+   "layers": [
+    "Spine/400709/1",
+    "Spine/400709/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/400709/1",
+     "duration": 14.667,
+     "events": []
+    },
+    {
+     "part": "Spine/400709/2",
+     "duration": 14.667,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "BMW_SE_400709/greeting",
+       "audio": "BMW_SE_400709/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "BMW_SE_400709/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/BMW_SE_400709/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnvpz",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnvpz224v668y_37eb01ca3707d5a033d9.majset",
+     "bytes": 287998,
+     "folderCode": "224v668y"
+    },
+    {
+     "name": "9717zttvpmnvpz224v668z_ade26127dafa0947ea8b.majset",
+     "bytes": 1460208,
+     "folderCode": "224v668z"
+    },
+    {
+     "name": "9717zttvpmnvpz224w668y_be9a1b4b167bf2f9fc86.majset",
+     "bytes": 731011,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmnvpz224w668z_7db02883dac82b6164a9.majset",
+     "bytes": 1111265,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 400905,
+   "key": "zeniya",
+   "name": "绮春歌",
+   "layers": [
+    "Spine/400905/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/400905/main",
+     "duration": 14.667,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnxpv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnxpv224w_edd3df5aa73e5baa6e52.majset",
+     "bytes": 1425,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmnxpv224w668y_b05395d613596667054d.majset",
+     "bytes": 631628,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmnxpv224w668z_756a08f712cccde8a882.majset",
+     "bytes": 1477765,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 400907,
+   "key": "zeniya",
+   "name": "校园微风",
+   "layers": [
+    "Spine/400907/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/400907/main",
+     "duration": 5.267,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "ZNY_SE_400907/greeting",
+       "audio": "ZNY_SE_400907/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "ZNY_SE_400907/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/ZNY_SE_400907/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnxpx",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnxpx224u_61789793ce2a7612aca9.majset",
+     "bytes": 451779,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmnxpx224v_b8e4e181f65ad9fd0e9f.majset",
+     "bytes": 911923,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 400908,
+   "key": "zeniya",
+   "name": "共沐夜色",
+   "layers": [
+    "Spine/400908/spine_0",
+    "Spine/400908/spine_1"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/400908/spine_1",
+     "duration": 10.667,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "zny_se_400908/greeting",
+       "audio": "zny_se_400908/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "zny_se_400908/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/zny_se_400908/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnxpy",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnxpy224u_f2fd4fef8bf478839e1d.majset",
+     "bytes": 77966,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmnxpy224v668y_ce5214435856c747b4b8.majset",
+     "bytes": 41683,
+     "folderCode": "224v668y"
+    },
+    {
+     "name": "9717zttvpmnxpy224v668z_dfc17d7e17be47b0d987.majset",
+     "bytes": 3950448,
+     "folderCode": "224v668z"
+    },
+    {
+     "name": "9717zttvpmnxpy224w668y_c4c60a9618153f2fca96.majset",
+     "bytes": 2074809,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmnxpy2248iej99$1_5eec4bd8e4f0fb459bea.majset",
+     "bytes": 25911,
+     "folderCode": "2248iej99$1"
+    },
+    {
+     "name": "9717zttvpmnxpy224g9pbpham--b5_42caf56285382180817b.majset",
+     "bytes": 6445,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmnxpy224g-oe99$1_3e3e9937e52c6ed43780.majset",
+     "bytes": 76513,
+     "folderCode": "224g-oe99$1"
+    },
+    {
+     "name": "9717zttvpmnxpy224n-tqsqe__a4_9901a91ef2b3bbc86104.majset",
+     "bytes": 506064,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 401004,
+   "key": "kawei",
+   "name": "拂晓的G大调",
+   "layers": [
+    "Spine/401004/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/401004/main",
+     "duration": 5.333,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmoopu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmoopu224w_77dbb40e5b5e2fedb611.majset",
+     "bytes": 1408,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmoopu224w668y_59010566c128a2ff597c.majset",
+     "bytes": 3075681,
+     "folderCode": "224w668y"
+    }
+   ]
+  },
+  {
+   "skin": 401105,
+   "key": "sigongxiasheng",
+   "name": "悸动之夏",
+   "layers": [
+    "Spine/401105/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/401105/main",
+     "duration": 8.0,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmoppv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmoppv224w_fc3113815d4214fe29e5.majset",
+     "bytes": 1419,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmoppv224w668y_e0c5406eacbb1f25df5e.majset",
+     "bytes": 3150020,
+     "folderCode": "224w668y"
+    }
+   ]
+  },
+  {
+   "skin": 401305,
+   "key": "yizhilaikong",
+   "name": "绮春歌",
+   "layers": [
+    "Spine/401305/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/401305/main",
+     "duration": 16.667,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmorpv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmorpv224w_6b01052ccc1d20bba247.majset",
+     "bytes": 1424,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmorpv224w668y_3992bd328c97affe54f2.majset",
+     "bytes": 570668,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmorpv224w668z_cfe220b549501b18036e.majset",
+     "bytes": 602293,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 401709,
+   "key": "erzhigonghua",
+   "name": "冬日心愿簿",
+   "layers": [
+    "Spine/401709/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/401709/main",
+     "duration": 15.333,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "EZGH_SE_401709/greeting.mp3"
+      },
+      {
+       "t": 8.667,
+       "name": "idle",
+       "audio": "EZGH_SE_401709/idle.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "EZGH_SE_401709/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/EZGH_SE_401709/greeting.mp3"
+    },
+    {
+     "path": "EZGH_SE_401709/idle.mp3",
+     "web": false,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/EZGH_SE_401709/idle.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmovpz",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmovpz224w_5f2d46a40f9022f2c551.majset",
+     "bytes": 1410,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmovpz224w668y_ac60fb7d30c07c5107e5.majset",
+     "bytes": 401286,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmovpz224w668z_268778f116f64a793b7c.majset",
+     "bytes": 1633811,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 401906,
+   "key": "xiaoniaoyouchutian",
+   "name": "无拘乐趣",
+   "layers": [
+    "Spine/401906/1",
+    "Spine/401906/2",
+    "Spine/401906/3"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/401906/1",
+     "duration": 5.333,
+     "events": []
+    },
+    {
+     "part": "Spine/401906/2",
+     "duration": 5.333,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "XNYCT_SE_401906/greeting",
+       "audio": "XNYCT_SE_401906/greeting.mp3"
+      }
+     ]
+    },
+    {
+     "part": "Spine/401906/3",
+     "duration": 5.333,
+     "events": []
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "XNYCT_SE_401906/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/XNYCT_SE_401906/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmoxpw",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmoxpw224v668y_b0fc22abc651e8394f72.majset",
+     "bytes": 2600311,
+     "folderCode": "224v668y"
+    },
+    {
+     "name": "9717zttvpmoxpw224w668y_7109e7240f347da2c45d.majset",
+     "bytes": 2888191,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmoxpw224x668y_6d7767149bb74a14c593.majset",
+     "bytes": 4444989,
+     "folderCode": "224x668y"
+    }
+   ]
+  },
+  {
+   "skin": 401907,
+   "key": "xiaoniaoyouchutian",
+   "name": "圣谛遗章",
+   "layers": [
+    "Spine/401907/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/401907/main",
+     "duration": 10.333,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "XNYCT_SE_401907/greeting",
+       "audio": "XNYCT_SE_401907/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "XNYCT_SE_401907/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/XNYCT_SE_401907/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmoxpx",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmoxpx224u_6f9d56c5e3ef7cbf884c.majset",
+     "bytes": 1616436,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmoxpx224v_d06b3c836931f659effd.majset",
+     "bytes": 1490176,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 402005,
+   "key": "wushilanyangcai",
+   "name": "新岁添喜",
+   "layers": [
+    "Spine/402005/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/402005/main",
+     "duration": 6.0,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmpopv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmpopv224w_6855c4a86213791988be.majset",
+     "bytes": 1389,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmpopv224w668y_7d08b9afdebe04a12d78.majset",
+     "bytes": 505901,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmpopv224w668z_7b6771c4edd91d43f1db.majset",
+     "bytes": 2338896,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 402104,
+   "key": "lianggongxingshu",
+   "name": "花火之约",
+   "layers": [
+    "Spine/402104/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/402104/main",
+     "duration": 8.0,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmpppu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmpppu224x_983b3b85ce56d18b175b.majset",
+     "bytes": 1378,
+     "folderCode": "224x"
+    },
+    {
+     "name": "9717zttvpmpppu224w668y_085302c88773c7151182.majset",
+     "bytes": 380954,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmpppu224w668z_65bfc38c30942b716bf4.majset",
+     "bytes": 2002417,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 402106,
+   "key": "lianggongxingshu",
+   "name": "足尖独白",
+   "layers": [
+    "Spine/402106/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/402106/main",
+     "duration": 5.0,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "LGXS_SE_402106/greeting",
+       "audio": "LGXS_SE_402106/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "LGXS_SE_402106/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/LGXS_SE_402106/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmpppw",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmpppw224u_f2cce4aa69e7fbd3e239.majset",
+     "bytes": 3579736,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmpppw224v_c216fbbbd16dbafeb7a8.majset",
+     "bytes": 1163014,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 402406,
+   "key": "beijianshahezi",
+   "name": "心跳时速",
+   "layers": [
+    "Spine/402406/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/402406/main",
+     "duration": 13.333,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "BJSHZ_SE_402406/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "BJSHZ_SE_402406/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/BJSHZ_SE_402406/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmpspw",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmpspw224u_badc8fdc7618e29c773c.majset",
+     "bytes": 520767,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmpspw224v_c23121c3d9fc48914d16.majset",
+     "bytes": 13639041,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 402407,
+   "key": "beijianshahezi",
+   "name": "云泉意暖",
+   "layers": [
+    "Spine/402407/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/402407/main",
+     "duration": 8.0,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "BJSHZ_SE_402407/greeting",
+       "audio": "BJSHZ_SE_402407/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "BJSHZ_SE_402407/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/BJSHZ_SE_402407/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmpspx",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmpspx224u_1c46d1fcbd62e3e04397.majset",
+     "bytes": 762262,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmpspx224v_48dc9183b383742f242c.majset",
+     "bytes": 4311164,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 402606,
+   "key": "chutao",
+   "name": "夏风吹拂",
+   "layers": [
+    "Spine/402606/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/402606/main",
+     "duration": 5.9,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "CT_SE_402606/greeting",
+       "audio": "CT_SE_402606/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "CT_SE_402606/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/CT_SE_402606/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmpupw",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmpupw224x_942a2c639190ded4576c.majset",
+     "bytes": 1416,
+     "folderCode": "224x"
+    },
+    {
+     "name": "9717zttvpmpupw224w668y_04f62a31c9a41338318e.majset",
+     "bytes": 567678,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmpupw224w668z_a86c119c99ae575a161d.majset",
+     "bytes": 1021065,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 402704,
+   "key": "yuejianshan",
+   "name": "禁锢之地",
+   "layers": [
+    "Spine/402704/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/402704/main",
+     "duration": 11.5,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmpvpu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmpvpu224y_c92300d1e85dc56780aa.majset",
+     "bytes": 1429,
+     "folderCode": "224y"
+    },
+    {
+     "name": "9717zttvpmpvpu224w668y_716a1edc655b1a8078f0.majset",
+     "bytes": 619479,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmpvpu224w668z_3a280b6c745a9438b5f5.majset",
+     "bytes": 3078259,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 402904,
+   "key": "huiyeji",
+   "name": "择芳意",
+   "layers": [
+    "Spine/402904/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/402904/main",
+     "duration": 4.667,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmpxpu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmpxpu224w_3ff82cd84d636cadb972.majset",
+     "bytes": 1415,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmpxpu224w668y_e771f0ece295b95bd989.majset",
+     "bytes": 499191,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmpxpu224w668z_e7e75b4b1712ba8569f9.majset",
+     "bytes": 2399026,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 402907,
+   "key": "huiyeji",
+   "name": "摇曳心情",
+   "layers": [
+    "Spine/402907/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/402907/main",
+     "duration": 9.667,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "HYJ_SE_402907/greeting",
+       "audio": "HYJ_SE_402907/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "HYJ_SE_402907/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/HYJ_SE_402907/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmpxpx",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmpxpx224u_a67e224704480566977f.majset",
+     "bytes": 1033198,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmpxpx224v_887098bdbe1daca998a0.majset",
+     "bytes": 1204531,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 403004,
+   "key": "ruyuelian",
+   "name": "新岁景明",
+   "layers": [
+    "Spine/403004/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/403004/main",
+     "duration": 6.333,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmqopu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmqopu224w_61be74a14aa7bc8f12d6.majset",
+     "bytes": 1432,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmqopu224w668y_45127015be4ed25a51d7.majset",
+     "bytes": 467975,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmqopu224w668z_f65ae4c6a100f9c54dc1.majset",
+     "bytes": 507836,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 403204,
+   "key": "ailisha",
+   "name": "择芳意",
+   "layers": [
+    "Spine/403204/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/403204/main",
+     "duration": 6.667,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmqqpu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmqqpu224z_59ac42b5c161a592d5c9.majset",
+     "bytes": 1400,
+     "folderCode": "224z"
+    },
+    {
+     "name": "9717zttvpmqqpu224w668y_0042246f80e8d770b666.majset",
+     "bytes": 541448,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmqqpu224w668z_f79b1b0179c14137f357.majset",
+     "bytes": 417667,
+     "folderCode": "224w668z"
+    },
+    {
+     "name": "9717zttvpmqqpu224w6680_93492a93b1b661bf5579.majset",
+     "bytes": 1750157,
+     "folderCode": "224w6680"
+    },
+    {
+     "name": "9717zttvpmqqpu224w6681_4137ff92f92e9af62152.majset",
+     "bytes": 1896394,
+     "folderCode": "224w6681"
+    },
+    {
+     "name": "9717zttvpmqqpu224w6682_78abe0355ad76669b59f.majset",
+     "bytes": 2742073,
+     "folderCode": "224w6682"
+    }
+   ]
+  },
+  {
+   "skin": 403206,
+   "key": "ailisha",
+   "name": "心跳时速",
+   "layers": [
+    "Spine/403206/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/403206/2",
+     "duration": 13.333,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "ALS_SE_403206/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "ALS_SE_403206/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/ALS_SE_403206/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmqqpw",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmqqpw224u_5b32f8eba29c6c8109ab.majset",
+     "bytes": 48382,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmqqpw224w668y_c9e907cd2547b965df3d.majset",
+     "bytes": 2120402,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmqqpw224w668z_0dd045cb68a522e23cee.majset",
+     "bytes": 789523,
+     "folderCode": "224w668z"
+    },
+    {
+     "name": "9717zttvpmqqpw2248iej99$1_d763a159ace3f1b57e47.majset",
+     "bytes": 14892,
+     "folderCode": "2248iej99$1"
+    },
+    {
+     "name": "9717zttvpmqqpw224g9pbpham--b5_67f2312445135bc83d1b.majset",
+     "bytes": 3686,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmqqpw224g-oe99$1_e66e95cf1686fc7715e3.majset",
+     "bytes": 104297,
+     "folderCode": "224g-oe99$1"
+    },
+    {
+     "name": "9717zttvpmqqpw224n-tqsqe__a4_8ac8536b740dad765553.majset",
+     "bytes": 39130,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 403304,
+   "key": "siqiqiansuili",
+   "name": "玩转夏日",
+   "layers": [
+    "Spine/403304/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/403304/main",
+     "duration": 6.667,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "SQQSL_SE_403304/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "SQQSL_SE_403304/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/SQQSL_SE_403304/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmqrpu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmqrpu224u_183c65ba589c2c7fc387.majset",
+     "bytes": 375046,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmqrpu224v_d1ed104e7e544958b70e.majset",
+     "bytes": 4732860,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 403805,
+   "key": "fuji",
+   "name": "假日之滨",
+   "layers": [
+    "Spine/403805/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/403805/2",
+     "duration": 7.333,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "FUJI_SE_403805/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "FUJI_SE_403805/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/FUJI_SE_403805/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": true,
+   "nativeBundlePrefix": "9717zttvpmqwpv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmqwpv224u_445a84ccd646b846e79f.majset",
+     "bytes": 39730,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmqwpv224w668y_60d7a60d90ac5e46507d.majset",
+     "bytes": 579536,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmqwpv224w668z_7c983e49305e66f7ba5f.majset",
+     "bytes": 1403315,
+     "folderCode": "224w668z"
+    },
+    {
+     "name": "9717zttvpmqwpv2248iej99$1_0b73d002528c8e87b90e.majset",
+     "bytes": 12742,
+     "folderCode": "2248iej99$1"
+    },
+    {
+     "name": "9717zttvpmqwpv224g9pbpham--b5_5296af6f2cd963167752.majset",
+     "bytes": 4919,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmqwpv224g-oe99$1_523836ff2ba97e85ce01.majset",
+     "bytes": 84934,
+     "folderCode": "224g-oe99$1"
+    },
+    {
+     "name": "9717zttvpmqwpv224jmac_a$$-3_ef0e395aa3e21a40b359.majset",
+     "bytes": 37567,
+     "folderCode": "224jmac_a$$-3"
+    },
+    {
+     "name": "9717zttvpmqwpv224n-tqsqe__a4_bb25c2cf617b3411ef8d.majset",
+     "bytes": 424270,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 403807,
+   "key": "fuji",
+   "name": "缘结祈岁",
+   "layers": [
+    "Spine/403807/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/403807/main",
+     "duration": 8.433,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "fj_se_403807/greeting",
+       "audio": "fj_se_403807/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "fj_se_403807/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/fj_se_403807/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": true,
+   "nativeBundlePrefix": "9717zttvpmqwpx",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmqwpx224u_ca86e59dfe95775e9b44.majset",
+     "bytes": 82064,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmqwpx224w668y_3af1882ea8b41d68cb05.majset",
+     "bytes": 687814,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmqwpx224w668z_e4ccabf78f958d0d8fee.majset",
+     "bytes": 1631787,
+     "folderCode": "224w668z"
+    },
+    {
+     "name": "9717zttvpmqwpx2248iej99$1_37ec5c1ebe5a7cf8dcc1.majset",
+     "bytes": 11855,
+     "folderCode": "2248iej99$1"
+    },
+    {
+     "name": "9717zttvpmqwpx224g9pbpham--b5_c8ecd90dd1d05b414eea.majset",
+     "bytes": 6027,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmqwpx224g-oe99$1_5b3fd9e0a53e1dadadf0.majset",
+     "bytes": 74138,
+     "folderCode": "224g-oe99$1"
+    },
+    {
+     "name": "9717zttvpmqwpx224jmac_a$$-3_a4d5ccc73e76ef071a42.majset",
+     "bytes": 79662,
+     "folderCode": "224jmac_a$$-3"
+    },
+    {
+     "name": "9717zttvpmqwpx224n-tqsqe__a4_57e4825d4cdf086bf7dd.majset",
+     "bytes": 176819,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 404503,
+   "key": "a37",
+   "name": "花火之约",
+   "layers": [
+    "Spine/404503/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/404503/main",
+     "duration": 7.967,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmrtpt",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmrtpt224w_48ecfc97791692ed10a3.majset",
+     "bytes": 1396,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmrtpt224w668y_d2b6db64862f922e3b10.majset",
+     "bytes": 2205896,
+     "folderCode": "224w668y"
+    }
+   ]
+  },
+  {
+   "skin": 404505,
+   "key": "a37",
+   "name": "不寐之绊",
+   "layers": [
+    "Spine/404505/1",
+    "Spine/404505/2"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/404505/1",
+     "duration": 13.667,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "A37_SE_404505/greeting.mp3"
+      }
+     ]
+    },
+    {
+     "part": "Spine/404505/2",
+     "duration": 13.667,
+     "events": []
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "A37_SE_404505/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/A37_SE_404505/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": {
+    "layers": [
+     "1",
+     "2"
+    ],
+    "isEffect": true,
+    "isMask": false
+   },
+   "effectInExportRoot": true,
+   "nativeBundlePrefix": "9717zttvpmrtpv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmrtpv224u_0a50ad597ab410d7640b.majset",
+     "bytes": 33778,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmrtpv224v668y_5602ca70944a871d5f73.majset",
+     "bytes": 623601,
+     "folderCode": "224v668y"
+    },
+    {
+     "name": "9717zttvpmrtpv224v668z_f2815c7517138d2cbf58.majset",
+     "bytes": 1027472,
+     "folderCode": "224v668z"
+    },
+    {
+     "name": "9717zttvpmrtpv224w668y_be4b8a5447aac8b75dd0.majset",
+     "bytes": 44818,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmrtpv2248iej99$1_4f05fe0830968c267940.majset",
+     "bytes": 9988,
+     "folderCode": "2248iej99$1"
+    },
+    {
+     "name": "9717zttvpmrtpv224g9pbpham--b5_659ac1973f2f06770c88.majset",
+     "bytes": 4116,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmrtpv224g-oe99$1_2097b9e269f4cb6bef83.majset",
+     "bytes": 88312,
+     "folderCode": "224g-oe99$1"
+    },
+    {
+     "name": "9717zttvpmrtpv224n-tqsqe__a4_355fee170c649f324eda.majset",
+     "bytes": 93333,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 404603,
+   "key": "jichuanxiang",
+   "name": "新岁添喜",
+   "layers": [
+    "Spine/404603/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/404603/main",
+     "duration": 3.667,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmrupt",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmrupt224w_41d82e909c74a9fd042b.majset",
+     "bytes": 1429,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmrupt224w668y_30f95b681bed36fa431d.majset",
+     "bytes": 428579,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmrupt224w668z_58503e6090d8182c48f0.majset",
+     "bytes": 2159545,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 404704,
+   "key": "laien",
+   "name": "天黑请闭眼",
+   "layers": [
+    "Spine/404704/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/404704/main",
+     "duration": 8.5,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmrvpu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmrvpu224w_a1d49cfc0b86e1db941f.majset",
+     "bytes": 1430,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmrvpu224w668y_b00bb95a90ddf93b0ebc.majset",
+     "bytes": 578407,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmrvpu224w668z_d340b313e6b475345f9f.majset",
+     "bytes": 1977809,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 404803,
+   "key": "senchuanlingzi",
+   "name": "满分假期",
+   "layers": [
+    "Spine/404803/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/404803/main",
+     "duration": 13.333,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmrwpt",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmrwpt224w_305f19537ac07ddcd90d.majset",
+     "bytes": 1427,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmrwpt224w668y_746c8474b1f607850f5d.majset",
+     "bytes": 381281,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmrwpt224w668z_bf278a5e1874c8e4bec9.majset",
+     "bytes": 894732,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 404805,
+   "key": "senchuanlingzi",
+   "name": "不寐之绊",
+   "layers": [
+    "Spine/404805/1",
+    "Spine/404805/2"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/404805/1",
+     "duration": 15.667,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "LZ_SE_404805/greeting.mp3"
+      }
+     ]
+    },
+    {
+     "part": "Spine/404805/2",
+     "duration": 0.0,
+     "events": []
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "LZ_SE_404805/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/LZ_SE_404805/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmrwpv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmrwpv224u_7c66a0d4689a778df4b7.majset",
+     "bytes": 43541,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmrwpv224v668y_66399869c32806250864.majset",
+     "bytes": 741150,
+     "folderCode": "224v668y"
+    },
+    {
+     "name": "9717zttvpmrwpv224v668z_de0371e62c7a85a4240b.majset",
+     "bytes": 1103051,
+     "folderCode": "224v668z"
+    },
+    {
+     "name": "9717zttvpmrwpv224w668y_6a7941c75f037b301356.majset",
+     "bytes": 477033,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmrwpv2248iej99$1_3c4f2e1fd9ef43652edc.majset",
+     "bytes": 12897,
+     "folderCode": "2248iej99$1"
+    },
+    {
+     "name": "9717zttvpmrwpv224g9pbpham--b5_55983a16ae92bdef0de9.majset",
+     "bytes": 5873,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmrwpv224g-oe99$1_10ba9b439a0974b19b80.majset",
+     "bytes": 94601,
+     "folderCode": "224g-oe99$1"
+    },
+    {
+     "name": "9717zttvpmrwpv224n-tqsqe__a4_2d4fbe7a28297b923bec.majset",
+     "bytes": 285411,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 404806,
+   "key": "senchuanlingzi",
+   "name": "纯白乐章",
+   "layers": [
+    "Spine/404806/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/404806/main",
+     "duration": 10.233,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "SCLZ_SE_404806/greeting",
+       "audio": "SCLZ_SE_404806/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "SCLZ_SE_404806/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/SCLZ_SE_404806/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmrwpw",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmrwpw224u_5475947ea8cb3e2b21eb.majset",
+     "bytes": 701905,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmrwpw224v_f1805ffdd8044b40f12e.majset",
+     "bytes": 1473099,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 405202,
+   "key": "xiyuansiyiyu",
+   "name": "契约",
+   "layers": [
+    "Spine/405202/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/405202/main",
+     "duration": 8.0,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmsqps",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmsqps224w_1465ae48a0cf66e1f65f.majset",
+     "bytes": 1419,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmsqps224w668y_44ff8204628df58588c5.majset",
+     "bytes": 614476,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmsqps224w668z_8fc52db8df00aa1b94ca.majset",
+     "bytes": 732216,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 405905,
+   "key": "you",
+   "name": "玩转夏日",
+   "layers": [
+    "Spine/405905/2"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/405905/2",
+     "duration": 8.0,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "Y_SE_405905/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "Y_SE_405905/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/Y_SE_405905/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": true,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmsxpv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmsxpv224u_c843066c5a39ea0383fd.majset",
+     "bytes": 45392,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmsxpv224w668y_0fce36efc23c44c73e7a.majset",
+     "bytes": 1762809,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmsxpv224g9pbpham--b5_fa7d0537165892b50ec5.majset",
+     "bytes": 5845,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmsxpv224g-oe99$1_0a5b0c1dbd623e3bd9a1.majset",
+     "bytes": 90484,
+     "folderCode": "224g-oe99$1"
+    },
+    {
+     "name": "9717zttvpmsxpv224n-tqsqe__a4_9bfb905f5b2ceada1cdb.majset",
+     "bytes": 274763,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 405906,
+   "key": "you",
+   "name": "足尖独白",
+   "layers": [
+    "Spine/405906/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/405906/main",
+     "duration": 8.667,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "Y_SE_405906/greeting",
+       "audio": "Y_SE_405906/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "Y_SE_405906/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/Y_SE_405906/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmsxpw",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmsxpw224w_d5f51e8bf4432850972b.majset",
+     "bytes": 1410,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmsxpw224w668y_37b5bd83a0c9fcf7cdef.majset",
+     "bytes": 3691064,
+     "folderCode": "224w668y"
+    }
+   ]
+  },
+  {
+   "skin": 406004,
+   "key": "zekesi",
+   "name": "惊鸿岁",
+   "layers": [
+    "Spine/406004/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/406004/main",
+     "duration": 7.167,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "ZKS_SE_406004/greeting",
+       "audio": "ZKS_SE_406004/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "ZKS_SE_406004/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/ZKS_SE_406004/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmtopu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmtopu224u_2d9437bbc87b877c4e59.majset",
+     "bytes": 634792,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmtopu224v_c9e637bd46d697f8622f.majset",
+     "bytes": 3891136,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 406102,
+   "key": "beiyuanlili",
+   "name": "契约",
+   "layers": [
+    "Spine/406102/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/406102/main",
+     "duration": 16.0,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmtpps",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmtpps224x_fd0d08490b603ecdca2c.majset",
+     "bytes": 1415,
+     "folderCode": "224x"
+    },
+    {
+     "name": "9717zttvpmtpps224w668y_a42a901eeeaf32e6b1ed.majset",
+     "bytes": 1376228,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmtpps224w668z_74bb2873d0d168f5d979.majset",
+     "bytes": 1930387,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 406703,
+   "key": "qingluan",
+   "name": "贺今朝",
+   "layers": [
+    "Spine/406703/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/406703/main",
+     "duration": 8.5,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmtvpt",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmtvpt224w_281becf662d887f3124d.majset",
+     "bytes": 1397,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmtvpt224w668y_b570e348f420160d6b93.majset",
+     "bytes": 577442,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmtvpt224w668z_2d2bebd8fd9264ddbe2d.majset",
+     "bytes": 1894010,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 406704,
+   "key": "qingluan",
+   "name": "夏风吹拂",
+   "layers": [
+    "Spine/406704/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/406704/2",
+     "duration": 12.0,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "QL_SE_406704/greeting",
+       "audio": "QL_SE_406704/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "QL_SE_406704/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/QL_SE_406704/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmtvpu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmtvpu224u_c78d510e845cb3893bf5.majset",
+     "bytes": 32912,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmtvpu224w668y_1a4c834fde7413e92408.majset",
+     "bytes": 1148449,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmtvpu224w668z_dbba6404b44d27990a86.majset",
+     "bytes": 1209877,
+     "folderCode": "224w668z"
+    },
+    {
+     "name": "9717zttvpmtvpu224w6680_552b9b88fca4ffb2a555.majset",
+     "bytes": 883621,
+     "folderCode": "224w6680"
+    },
+    {
+     "name": "9717zttvpmtvpu2248iej99$1_6b7f2f7f0b9c15e93c47.majset",
+     "bytes": 9368,
+     "folderCode": "2248iej99$1"
+    },
+    {
+     "name": "9717zttvpmtvpu224g9pbpham--b5_c52b72123a987a340c55.majset",
+     "bytes": 3149,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmtvpu224n-tqsqe__a4_622fc3775922458e8faa.majset",
+     "bytes": 31395,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 406803,
+   "key": "ruyuecaiyin",
+   "name": "暖冬邂逅",
+   "layers": [
+    "Spine/406803/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/406803/main",
+     "duration": 10.0,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmtwpt",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmtwpt224w_94ee8074d8802c7b82f8.majset",
+     "bytes": 1420,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmtwpt224w668y_8161f73960999f3859a9.majset",
+     "bytes": 368123,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmtwpt224w668z_c9bbce901c91b572da0b.majset",
+     "bytes": 1353874,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 406804,
+   "key": "ruyuecaiyin",
+   "name": "云窗春几枝",
+   "layers": [
+    "Spine/406804/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/406804/main",
+     "duration": 10.0,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "RYCY_SE_406804/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "RYCY_SE_406804/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/RYCY_SE_406804/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmtwpu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmtwpu224w_8e3d401927dffbee5889.majset",
+     "bytes": 1410,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmtwpu224w668y_483b2a065b8df1da4f06.majset",
+     "bytes": 901923,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmtwpu224w668z_3b15125a1575fd9f46e0.majset",
+     "bytes": 3201933,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 407404,
+   "key": "lanxing",
+   "name": "摇曳心情",
+   "layers": [
+    "Spine/407404/1",
+    "Spine/407404/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/407404/1",
+     "duration": 9.833,
+     "events": []
+    },
+    {
+     "part": "Spine/407404/2",
+     "duration": 9.833,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "LX_SE_407404/greeting",
+       "audio": "LX_SE_407404/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "LX_SE_407404/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/LX_SE_407404/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmuspu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmuspu224u_b027f3aa86b07c5ef53d.majset",
+     "bytes": 73036,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmuspu224v_6b7ec1c5eff1d29dcc64.majset",
+     "bytes": 70163,
+     "folderCode": "224v"
+    },
+    {
+     "name": "9717zttvpmuspu224v668y_400b5c46e87369813526.majset",
+     "bytes": 93711,
+     "folderCode": "224v668y"
+    },
+    {
+     "name": "9717zttvpmuspu224v668z_667e4c6cfd562f54365c.majset",
+     "bytes": 1058573,
+     "folderCode": "224v668z"
+    },
+    {
+     "name": "9717zttvpmuspu224w668y_7b9223369c081d38c708.majset",
+     "bytes": 847538,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmuspu224w668z_3cf013f9593cab90aac3.majset",
+     "bytes": 901625,
+     "folderCode": "224w668z"
+    },
+    {
+     "name": "9717zttvpmuspu2248iej99$1_fefb6c4977a87fadbd96.majset",
+     "bytes": 17038,
+     "folderCode": "2248iej99$1"
+    },
+    {
+     "name": "9717zttvpmuspu224g9pbpham--b5_157c58935bdfb92eab39.majset",
+     "bytes": 6108,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmuspu224g-oe99$1_6c084b6661ae533a7d1e.majset",
+     "bytes": 70496,
+     "folderCode": "224g-oe99$1"
+    },
+    {
+     "name": "9717zttvpmuspu224n-tqsqe__a4_e71426bb65068088a955.majset",
+     "bytes": 199432,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 407602,
+   "key": "dongchengxuanyin",
+   "name": "契约",
+   "layers": [
+    "Spine/407602/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/407602/main",
+     "duration": 6.667,
+     "events": []
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": false,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": false,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmuups",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmuups224w_1771dea6cd8b7ed49a03.majset",
+     "bytes": 1399,
+     "folderCode": "224w"
+    },
+    {
+     "name": "9717zttvpmuups224w668y_fc58b808f35fd0f783f9.majset",
+     "bytes": 1270933,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmuups224w668z_5fa5c2112936cc861f29.majset",
+     "bytes": 3619949,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 408304,
+   "key": "yifu",
+   "name": "缘结祈岁",
+   "layers": [
+    "Spine/408304/spine_0",
+    "Spine/408304/spine_1",
+    "Spine/408304/spine_2"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/408304/spine_0",
+     "duration": 0.0,
+     "events": []
+    },
+    {
+     "part": "Spine/408304/spine_1",
+     "duration": 11.167,
+     "events": []
+    },
+    {
+     "part": "Spine/408304/spine_2",
+     "duration": 11.167,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "yf_se_408304/greeting",
+       "audio": "yf_se_408304/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "yf_se_408304/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/yf_se_408304/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": true,
+   "nativeBundlePrefix": "9717zttvpmvrpu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmvrpu224u_85e96f4b12d9f55af52e.majset",
+     "bytes": 60180,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmvrpu224v668y_593dca8fef984e07f70b.majset",
+     "bytes": 287508,
+     "folderCode": "224v668y"
+    },
+    {
+     "name": "9717zttvpmvrpu224w668y_e211b9e49331be8575f9.majset",
+     "bytes": 1371847,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmvrpu224x668y_2ac6dd391f7e35f8bf51.majset",
+     "bytes": 1250333,
+     "folderCode": "224x668y"
+    },
+    {
+     "name": "9717zttvpmvrpu224x668z_6d839ae5e4257991e6c1.majset",
+     "bytes": 1484036,
+     "folderCode": "224x668z"
+    },
+    {
+     "name": "9717zttvpmvrpu2248iej99$1_6c841305fce4d41b37c9.majset",
+     "bytes": 22283,
+     "folderCode": "2248iej99$1"
+    },
+    {
+     "name": "9717zttvpmvrpu224g9pbpham--b5_fd5063fc3c7d72855e21.majset",
+     "bytes": 4352,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmvrpu224g-oe99$1_4579afeadf0e3eb99039.majset",
+     "bytes": 197174,
+     "folderCode": "224g-oe99$1"
+    },
+    {
+     "name": "9717zttvpmvrpu224jmac_a$$-3_98e27689050378175c1d.majset",
+     "bytes": 58246,
+     "folderCode": "224jmac_a$$-3"
+    },
+    {
+     "name": "9717zttvpmvrpu224n-tqsqe__a4_e06d3bffd7cf61820150.majset",
+     "bytes": 80441,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 408404,
+   "key": "linlang",
+   "name": "纯白乐章",
+   "layers": [
+    "Spine/408404/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/408404/main",
+     "duration": 8.533,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "LL_SE_408404/greeting",
+       "audio": "LL_SE_408404/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "LL_SE_408404/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/LL_SE_408404/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmvspu",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmvspu224u_7c8952cd99bab62fc364.majset",
+     "bytes": 1215262,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmvspu224v_40b71d8187accd00fcdc.majset",
+     "bytes": 1416554,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 409003,
+   "key": "jiushi",
+   "name": "夏风吹拂",
+   "layers": [
+    "Spine/409003/1",
+    "Spine/409003/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/409003/1",
+     "duration": 6.333,
+     "events": []
+    },
+    {
+     "part": "Spine/409003/2",
+     "duration": 6.333,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "JS_SE_409003/greeting",
+       "audio": "JS_SE_409003/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "JS_SE_409003/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/JS_SE_409003/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmwopt",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmwopt224u_7f3a7e65495e024f0a53.majset",
+     "bytes": 1338,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmwopt224v668y_9b6c0657d0a147c8bcd5.majset",
+     "bytes": 126738,
+     "folderCode": "224v668y"
+    },
+    {
+     "name": "9717zttvpmwopt224v668z_a14b57e650882775c282.majset",
+     "bytes": 912351,
+     "folderCode": "224v668z"
+    },
+    {
+     "name": "9717zttvpmwopt224w668y_4c0614d7a0c747bd2272.majset",
+     "bytes": 814785,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmwopt224w668z_05ccdc1fdb404eb1b2af.majset",
+     "bytes": 929581,
+     "folderCode": "224w668z"
+    }
+   ]
+  },
+  {
+   "skin": 409203,
+   "key": "ju",
+   "name": "缘结祈岁",
+   "layers": [
+    "Spine/409203/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/409203/main",
+     "duration": 6.9,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "j_se_409203/greeting",
+       "audio": "j_se_409203/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "j_se_409203/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/j_se_409203/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmwqpt",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmwqpt224u_306204b54b4f00a4acc0.majset",
+     "bytes": 569954,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmwqpt224v_3721f927b8b3b74e5991.majset",
+     "bytes": 10820449,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 409502,
+   "key": "nanfenghua",
+   "name": "契约",
+   "layers": [
+    "Spine/409502/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/409502/main",
+     "duration": 14.333,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "NFH_SE_409502/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "NFH_SE_409502/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/NFH_SE_409502/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmwtps",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmwtps224u_db96f18821fa45d9f56e.majset",
+     "bytes": 1843278,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmwtps224v_e90398c7a3f63bd3cd88.majset",
+     "bytes": 3240041,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 409803,
+   "key": "huayuqing",
+   "name": "流连深蓝",
+   "layers": [
+    "Spine/409803/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/409803/main",
+     "duration": 10.3,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "HYQ_SE_409803/greeting",
+       "audio": "HYQ_SE_409803/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "HYQ_SE_409803/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/HYQ_SE_409803/greeting.mp3"
+    }
+   ],
+   "effectRoot": false,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmwwpt",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmwwpt224u_bbb0e40fc677d43bd308.majset",
+     "bytes": 1327572,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmwwpt224v_3da635a5aaa2ab1d554c.majset",
+     "bytes": 1002027,
+     "folderCode": "224v"
+    }
+   ]
+  },
+  {
+   "skin": 409903,
+   "key": "huayubai",
+   "name": "流连深蓝",
+   "layers": [
+    "Spine/409903/main"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/409903/main",
+     "duration": 8.167,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "HYB_SE_409903/greeting",
+       "audio": "HYB_SE_409903/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "HYB_SE_409903/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/HYB_SE_409903/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": true,
+   "nativeBundlePrefix": "9717zttvpmwxpt",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmwxpt224u_50c727199d9d189205d0.majset",
+     "bytes": 54221,
+     "folderCode": "224u"
+    },
+    {
+     "name": "9717zttvpmwxpt224w668y_4b243a2f557141309f0f.majset",
+     "bytes": 710032,
+     "folderCode": "224w668y"
+    },
+    {
+     "name": "9717zttvpmwxpt224w668z_76c6bbea765023f86725.majset",
+     "bytes": 1176226,
+     "folderCode": "224w668z"
+    },
+    {
+     "name": "9717zttvpmwxpt2248iej_sos--b5_95b1b89e4c45cdc85f8d.majset",
+     "bytes": 12714,
+     "folderCode": "2248iej_sos--b5"
+    },
+    {
+     "name": "9717zttvpmwxpt224g9pbpham--b5_5264f00684e997384a1c.majset",
+     "bytes": 5422,
+     "folderCode": "224g9pbpham--b5"
+    },
+    {
+     "name": "9717zttvpmwxpt224g-oe99$1_883bcf8b353f03faf595.majset",
+     "bytes": 79656,
+     "folderCode": "224g-oe99$1"
+    },
+    {
+     "name": "9717zttvpmwxpt224n-tqsqe__a4_44a4f2c955cf7ea9caab.majset",
+     "bytes": 378432,
+     "folderCode": "224n-tqsqe__a4"
+    }
+   ]
+  },
+  {
+   "skin": 40010703,
+   "key": "yuanxiao",
+   "name": "云踪侠影",
+   "layers": [
+    "Spine/40010703/1",
+    "Spine/40010703/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/40010703/1",
+     "duration": 10.0,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "YX_SE_40010703/greeting",
+       "audio": "YX_SE_40010703/greeting.mp3"
+      }
+     ]
+    },
+    {
+     "part": "Spine/40010703/2",
+     "duration": 10.0,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "YX_SE_40010703/greeting",
+       "audio": "YX_SE_40010703/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "YX_SE_40010703/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/YX_SE_40010703/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnppxrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnppxrv446w_6f94e7b883fdc05b25f3.majset",
+     "bytes": 77930,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnppxrv446x88@0_8f817fb503367297fe15.majset",
+     "bytes": 67071,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnppxrv446x88@1_82de2479695428fa4432.majset",
+     "bytes": 1324678,
+     "folderCode": "446x88@1"
+    },
+    {
+     "name": "9717zttvpmnppxrv446y88@0_54983683cd5f9f0bedab.majset",
+     "bytes": 1127677,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnppxrv446y88@1_223f5adc23259a30415a.majset",
+     "bytes": 996709,
+     "folderCode": "446y88@1"
+    },
+    {
+     "name": "9717zttvpmnppxrv446@kglauqubbd7_f169f7fc1cb614a4699f.majset",
+     "bytes": 14917,
+     "folderCode": "446@kglauqubbd7"
+    },
+    {
+     "name": "9717zttvpmnppxrv446i$rdrjcobbd7_585ad2c54cb49b1613c7.majset",
+     "bytes": 6944,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnppxrv446ibqg$$-3_41eaa2333ce1c80c4fd6.majset",
+     "bytes": 83395,
+     "folderCode": "446ibqg$$-3"
+    },
+    {
+     "name": "9717zttvpmnppxrv446pbvsusgaac6_f76d705a02bf1fa6d1ec.majset",
+     "bytes": 570872,
+     "folderCode": "446pbvsusgaac6"
+    }
+   ]
+  },
+  {
+   "skin": 40010803,
+   "key": "jiantongying",
+   "name": "命运之夜",
+   "layers": [
+    "Spine/40010803/1",
+    "Spine/40010803/2",
+    "Spine/40010803/3"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/40010803/1",
+     "duration": 7.967,
+     "events": []
+    },
+    {
+     "part": "Spine/40010803/2",
+     "duration": 12.0,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "JTY_SE_40010803/greeting",
+       "audio": "JTY_SE_40010803/greeting.mp3"
+      }
+     ]
+    },
+    {
+     "part": "Spine/40010803/3",
+     "duration": 12.0,
+     "events": []
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "JTY_SE_40010803/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/JTY_SE_40010803/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnppyrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnppyrv446w_ec05092909eb9cbc4a2a.majset",
+     "bytes": 72090,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnppyrv446x_d600e38da4dafcc4518a.majset",
+     "bytes": 68389,
+     "folderCode": "446x"
+    },
+    {
+     "name": "9717zttvpmnppyrv446x88@0_f8cfaff000b05617b190.majset",
+     "bytes": 403114,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnppyrv446y88@0_257ca8bdb9529bfe1aad.majset",
+     "bytes": 1530980,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnppyrv446y88@1_0cd14814b6177aef6116.majset",
+     "bytes": 1204086,
+     "folderCode": "446y88@1"
+    },
+    {
+     "name": "9717zttvpmnppyrv446z88@0_cdcff77fb9a8e1b948fc.majset",
+     "bytes": 2317233,
+     "folderCode": "446z88@0"
+    },
+    {
+     "name": "9717zttvpmnppyrv446@kgl$$-3_652ae23b6e328e5877d5.majset",
+     "bytes": 20900,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnppyrv446i$rdrjcobbd7_843c8ef4bf98ab6cbeaa.majset",
+     "bytes": 7293,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnppyrv446pbvsusgaac6_1e9df7379dca178852a7.majset",
+     "bytes": 1408090,
+     "folderCode": "446pbvsusgaac6"
+    }
+   ]
+  },
+  {
+   "skin": 40010903,
+   "key": "yuanbanlin",
+   "name": "命运之夜",
+   "layers": [
+    "Spine/40010903/1",
+    "Spine/40010903/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/40010903/1",
+     "duration": 5.0,
+     "events": []
+    },
+    {
+     "part": "Spine/40010903/2",
+     "duration": 5.0,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "YBL_SE_40010903/greeting",
+       "audio": "YBL_SE_40010903/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "YBL_SE_40010903/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/YBL_SE_40010903/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnppzrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnppzrv446w_d3c8860497f980c66682.majset",
+     "bytes": 532710,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnppzrv446x_9271aec283a05d8eadbb.majset",
+     "bytes": 74971,
+     "folderCode": "446x"
+    },
+    {
+     "name": "9717zttvpmnppzrv446x88@0_ddb3bacce7a4760d0786.majset",
+     "bytes": 48702,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnppzrv446x88@1_8d346bc71b1f40c38e17.majset",
+     "bytes": 1293285,
+     "folderCode": "446x88@1"
+    },
+    {
+     "name": "9717zttvpmnppzrv446y88@0_a71dc6209888929110f5.majset",
+     "bytes": 1101274,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnppzrv446y88@1_3e16e658c950383afebc.majset",
+     "bytes": 1157443,
+     "folderCode": "446y88@1"
+    },
+    {
+     "name": "9717zttvpmnppzrv446@kgl$$-3_5869794fcebffd82ab66.majset",
+     "bytes": 21944,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnppzrv446i$rdrjcobbd7_c3e5aa73e74a23e04702.majset",
+     "bytes": 9261,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnppzrv446ibqg$$-3_ff19b5f56b833e835ce8.majset",
+     "bytes": 81239,
+     "folderCode": "446ibqg$$-3"
+    }
+   ]
+  },
+  {
+   "skin": 40011003,
+   "key": "saber",
+   "name": "命运之夜",
+   "layers": [
+    "Spine/40011003/1",
+    "Spine/40011003/2"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/40011003/1",
+     "duration": 8.467,
+     "events": []
+    },
+    {
+     "part": "Spine/40011003/2",
+     "duration": 8.467,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "Saber_SE_40011003/greeting",
+       "audio": "Saber_SE_40011003/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "Saber_SE_40011003/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/Saber_SE_40011003/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnpqqrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnpqqrv446w_a03eb37cf9a9099af346.majset",
+     "bytes": 804972,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnpqqrv446x_158b5a42be66fad85506.majset",
+     "bytes": 158524,
+     "folderCode": "446x"
+    },
+    {
+     "name": "9717zttvpmnpqqrv446x88@0_fe88e504d085bcb49a63.majset",
+     "bytes": 171332,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnpqqrv446x88@1_d68ae16b9f9e03182ae3.majset",
+     "bytes": 1186347,
+     "folderCode": "446x88@1"
+    },
+    {
+     "name": "9717zttvpmnpqqrv446y88@0_d3d2ff60261e7bdeac02.majset",
+     "bytes": 1494801,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnpqqrv446y88@1_178a76e177aeba465036.majset",
+     "bytes": 1144914,
+     "folderCode": "446y88@1"
+    },
+    {
+     "name": "9717zttvpmnpqqrv446@kgl$$-3_5e7497c7d8f8d509fd29.majset",
+     "bytes": 54560,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnpqqrv446i$rdrjcobbd7_b676a5810be0d04c6881.majset",
+     "bytes": 17334,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnpqqrv446ibqg$$-3_bcf7c46259e28fe797bb.majset",
+     "bytes": 129360,
+     "folderCode": "446ibqg$$-3"
+    }
+   ]
+  },
+  {
+   "skin": 40011103,
+   "key": "archer",
+   "name": "命运之夜",
+   "layers": [
+    "Spine/40011103/1",
+    "Spine/40011103/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/40011103/2",
+     "duration": 20.233,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "Archer_SE_40011103/greeting",
+       "audio": "Archer_SE_40011103/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "Archer_SE_40011103/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/Archer_SE_40011103/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnpqrrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnpqrrv446w_3ce71599bfd7073a1efa.majset",
+     "bytes": 378235,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnpqrrv446x_cffffc858b4d41730995.majset",
+     "bytes": 124975,
+     "folderCode": "446x"
+    },
+    {
+     "name": "9717zttvpmnpqrrv446x88@0_5974bc08da26dd74217f.majset",
+     "bytes": 401576,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnpqrrv446y88@0_53ba639ed4d6293641a9.majset",
+     "bytes": 1146500,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnpqrrv446y88@1_8241db791712c7c7131b.majset",
+     "bytes": 1462511,
+     "folderCode": "446y88@1"
+    },
+    {
+     "name": "9717zttvpmnpqrrv446@kgl$$-3_d28f07817d7f31fd113a.majset",
+     "bytes": 42411,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnpqrrv446i$rdrjcobbd7_f9f0b70636bebf75868f.majset",
+     "bytes": 15286,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnpqrrv446ibqg$$-3_61a6d13d6e3e20eb0044.majset",
+     "bytes": 101218,
+     "folderCode": "446ibqg$$-3"
+    }
+   ]
+  },
+  {
+   "skin": 40011202,
+   "key": "liyang",
+   "name": "契约",
+   "layers": [
+    "Spine/40011202/1",
+    "Spine/40011202/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/40011202/1",
+     "duration": 10.0,
+     "events": []
+    },
+    {
+     "part": "Spine/40011202/2",
+     "duration": 10.0,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "greeting",
+       "audio": "greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "greeting.mp3",
+     "web": false,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnpqsru",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnpqsru446w_49fa38c618b119c9c9fa.majset",
+     "bytes": 59688,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnpqsru446x88@0_1ed38e2eee91859b134a.majset",
+     "bytes": 56285,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnpqsru446x88@1_742e3e26153c3787b33a.majset",
+     "bytes": 3212729,
+     "folderCode": "446x88@1"
+    },
+    {
+     "name": "9717zttvpmnpqsru446y88@0_67a25cb6b13f6bdf83b4.majset",
+     "bytes": 1503153,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnpqsru446y88@1_f6efcf8f15f2dda52cef.majset",
+     "bytes": 5160484,
+     "folderCode": "446y88@1"
+    },
+    {
+     "name": "9717zttvpmnpqsru446@kgl$$-3_d620f35498253b1cee93.majset",
+     "bytes": 13368,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnpqsru446i$rdrjcobbd7_43a85bde6f52da281d94.majset",
+     "bytes": 6507,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnpqsru446ibqg$$-3_aa4d25ea0d9b9915ba9b.majset",
+     "bytes": 80714,
+     "folderCode": "446ibqg$$-3"
+    },
+    {
+     "name": "9717zttvpmnpqsru446pbvsusgaac6_87dbf54013b3c21a977f.majset",
+     "bytes": 515922,
+     "folderCode": "446pbvsusgaac6"
+    }
+   ]
+  },
+  {
+   "skin": 40011203,
+   "key": "liyang",
+   "name": "绛夜缠仪",
+   "layers": [
+    "Spine/40011203/1",
+    "Spine/40011203/2",
+    "Spine/40011203/3"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/40011203/1",
+     "duration": 10.333,
+     "events": []
+    },
+    {
+     "part": "Spine/40011203/2",
+     "duration": 10.333,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "LY_SE_40011203/greeting",
+       "audio": "LY_SE_40011203/greeting.mp3"
+      }
+     ]
+    },
+    {
+     "part": "Spine/40011203/3",
+     "duration": 10.333,
+     "events": []
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "LY_SE_40011203/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/LY_SE_40011203/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnpqsrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnpqsrv446w_f386e427c67c784de464.majset",
+     "bytes": 83036,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnpqsrv446x_d2128b75ecf18a939813.majset",
+     "bytes": 80063,
+     "folderCode": "446x"
+    },
+    {
+     "name": "9717zttvpmnpqsrv446x88@0_a818b30df7966f5eb2bc.majset",
+     "bytes": 124859,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnpqsrv446x88@1_64f109aa869c759febae.majset",
+     "bytes": 9721215,
+     "folderCode": "446x88@1"
+    },
+    {
+     "name": "9717zttvpmnpqsrv446y88@0_7a6d6ca97b41a3538112.majset",
+     "bytes": 947385,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnpqsrv446y88@1_c0ba18fae65ff6bbfee0.majset",
+     "bytes": 8965293,
+     "folderCode": "446y88@1"
+    },
+    {
+     "name": "9717zttvpmnpqsrv446z88@0_9e6d632b813e48acdefa.majset",
+     "bytes": 1418354,
+     "folderCode": "446z88@0"
+    },
+    {
+     "name": "9717zttvpmnpqsrv446@kgl$$-3_ae0fc76c4d7fd8d562f8.majset",
+     "bytes": 94171,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnpqsrv446i$rdrjcobbd7_a99ad64cd8c398cf446c.majset",
+     "bytes": 6250,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnpqsrv446ibqg$$-3_728d6a25027eec650f39.majset",
+     "bytes": 192757,
+     "folderCode": "446ibqg$$-3"
+    },
+    {
+     "name": "9717zttvpmnpqsrv446pbvsusgaac6_5e477fcee73749581db1.majset",
+     "bytes": 1029024,
+     "folderCode": "446pbvsusgaac6"
+    }
+   ]
+  },
+  {
+   "skin": 40012203,
+   "key": "tongren",
+   "name": "绀碧之界",
+   "layers": [
+    "Spine/40012203/spine_0",
+    "Spine/40012203/spine_1",
+    "Spine/40012203/spine_2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/40012203/spine_0",
+     "duration": 6.8,
+     "events": []
+    },
+    {
+     "part": "Spine/40012203/spine_1",
+     "duration": 6.8,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "tr_se_40012203/greeting",
+       "audio": "tr_se_40012203/greeting.mp3"
+      }
+     ]
+    },
+    {
+     "part": "Spine/40012203/spine_2",
+     "duration": 6.8,
+     "events": []
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "tr_se_40012203/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/tr_se_40012203/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnprsrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnprsrv446w_50291bed853203cd9bee.majset",
+     "bytes": 101557,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnprsrv446x_f9d6a00362b8ffb1129f.majset",
+     "bytes": 99559,
+     "folderCode": "446x"
+    },
+    {
+     "name": "9717zttvpmnprsrv446x88@0_ffe8d71b88d072bf955f.majset",
+     "bytes": 1099872,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnprsrv446y88@0_e2f4ea891774f8e2136e.majset",
+     "bytes": 1855350,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnprsrv446y88@1_5e614b0202224f3c0302.majset",
+     "bytes": 1778987,
+     "folderCode": "446y88@1"
+    },
+    {
+     "name": "9717zttvpmnprsrv446z88@0_fa2ad55af988ef0abdde.majset",
+     "bytes": 1934882,
+     "folderCode": "446z88@0"
+    },
+    {
+     "name": "9717zttvpmnprsrv446@kgl$$-3_46e10f714cb27b3a7381.majset",
+     "bytes": 21817,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnprsrv446i$rdrjcobbd7_7c81eba8f8a83750f8b1.majset",
+     "bytes": 14290,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnprsrv446ibqg$$-3_2ede5676bb5966d9b626.majset",
+     "bytes": 165624,
+     "folderCode": "446ibqg$$-3"
+    },
+    {
+     "name": "9717zttvpmnprsrv446pbvsusgaac6_825dcfb4df4d43f04cc8.majset",
+     "bytes": 1254969,
+     "folderCode": "446pbvsusgaac6"
+    }
+   ]
+  },
+  {
+   "skin": 40012303,
+   "key": "yasina",
+   "name": "绀碧之界",
+   "layers": [
+    "Spine/40012303/spine_0",
+    "Spine/40012303/spine_1"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/40012303/spine_0",
+     "duration": 15.967,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "ysn_se_40012303/greeting",
+       "audio": "ysn_se_40012303/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "ysn_se_40012303/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/ysn_se_40012303/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnprtrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnprtrv446w_8193d517d3eaf72188e8.majset",
+     "bytes": 95232,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnprtrv446x_09dd067bfeaf28da3fc3.majset",
+     "bytes": 92417,
+     "folderCode": "446x"
+    },
+    {
+     "name": "9717zttvpmnprtrv446x88@0_1fb8b4a9252acbbe41a9.majset",
+     "bytes": 2632737,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnprtrv446x88@1_37318a46c2b045e86cc7.majset",
+     "bytes": 4912915,
+     "folderCode": "446x88@1"
+    },
+    {
+     "name": "9717zttvpmnprtrv446y88@0_a0a4bd61def1f198e125.majset",
+     "bytes": 582994,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnprtrv446@kgl$$-3_eddb333bee4d1a239325.majset",
+     "bytes": 22142,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnprtrv446i$rdrjcobbd7_e63e8e4725c6a19a12c7.majset",
+     "bytes": 9887,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnprtrv446ibqg$$-3_8d1ddd0976d27cbc8e85.majset",
+     "bytes": 87947,
+     "folderCode": "446ibqg$$-3"
+    },
+    {
+     "name": "9717zttvpmnprtrv446pbvsusgaac6_81f7b65feefaffe02d1b.majset",
+     "bytes": 748356,
+     "folderCode": "446pbvsusgaac6"
+    }
+   ]
+  },
+  {
+   "skin": 40012403,
+   "key": "lifa",
+   "name": "绀碧之界",
+   "layers": [
+    "Spine/40012403/main"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/40012403/main",
+     "duration": 8.333,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "lf_se_40012403/greeting",
+       "audio": "lf_se_40012403/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "lf_se_40012403/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/lf_se_40012403/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnprurv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnprurv446w_1e95249c32b65b5562b1.majset",
+     "bytes": 74178,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnprurv446x_61ca8182370010037bd6.majset",
+     "bytes": 70626,
+     "folderCode": "446x"
+    },
+    {
+     "name": "9717zttvpmnprurv446y88@0_f38102391fabafe35d67.majset",
+     "bytes": 1181765,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnprurv446y88@1_a9a61f36acb69881c4f7.majset",
+     "bytes": 2633022,
+     "folderCode": "446y88@1"
+    },
+    {
+     "name": "9717zttvpmnprurv446@kgl$$-3_9f58aa6097ab91b3a327.majset",
+     "bytes": 21072,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnprurv446i$rdrjcobbd7_9f7d906a866734a97cb5.majset",
+     "bytes": 9394,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnprurv446ibqg$$-3_bd11bd3f352e3ef7f261.majset",
+     "bytes": 70069,
+     "folderCode": "446ibqg$$-3"
+    },
+    {
+     "name": "9717zttvpmnprurv446pbvsusgaac6_600b064000e6a342fee7.majset",
+     "bytes": 955033,
+     "folderCode": "446pbvsusgaac6"
+    }
+   ]
+  },
+  {
+   "skin": 40012503,
+   "key": "shinai",
+   "name": "绀碧之界",
+   "layers": [
+    "Spine/40012503/spine_0",
+    "Spine/40012503/spine_1",
+    "Spine/40012503/spine_2"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/40012503/spine_0",
+     "duration": 4.633,
+     "events": []
+    },
+    {
+     "part": "Spine/40012503/spine_1",
+     "duration": 5.733,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "sn_se_40012503/greeting",
+       "audio": "sn_se_40012503/greeting.mp3"
+      }
+     ]
+    },
+    {
+     "part": "Spine/40012503/spine_2",
+     "duration": 5.733,
+     "events": []
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "sn_se_40012503/greeting.mp3",
+     "web": true,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/sn_se_40012503/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": null,
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnprvrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnprvrv446w_3b90338341aca9437927.majset",
+     "bytes": 75576,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnprvrv446x_7e7c256e1838cfbca227.majset",
+     "bytes": 73297,
+     "folderCode": "446x"
+    },
+    {
+     "name": "9717zttvpmnprvrv446x88@0_5b4de4d055b3c0c0153b.majset",
+     "bytes": 2134876,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnprvrv446y88@0_852033370b9e90f8afda.majset",
+     "bytes": 1220120,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnprvrv446y88@1_fd9227c228dde7befac9.majset",
+     "bytes": 3843321,
+     "folderCode": "446y88@1"
+    },
+    {
+     "name": "9717zttvpmnprvrv446z88@0_7652b1c16ad1d3d4b34f.majset",
+     "bytes": 1397595,
+     "folderCode": "446z88@0"
+    },
+    {
+     "name": "9717zttvpmnprvrv446@kgl$$-3_9a3f7544f6c5687e2e83.majset",
+     "bytes": 71865,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnprvrv446i$rdrjcobbd7_8f6f5da053d25c3205b9.majset",
+     "bytes": 6725,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnprvrv446pbvsusgaac6_55562468268237f21ed2.majset",
+     "bytes": 82433,
+     "folderCode": "446pbvsusgaac6"
+    }
+   ]
+  },
+  {
+   "skin": 40012803,
+   "key": "fulilian",
+   "name": "于遥远之地",
+   "layers": [
+    "Spine/40012803/1",
+    "Spine/40012803/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/40012803/1",
+     "duration": 5.333,
+     "events": []
+    },
+    {
+     "part": "Spine/40012803/2",
+     "duration": 5.333,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "fll_se_40012803/greeting",
+       "audio": "fll_se_40012803/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "fll_se_40012803/greeting.mp3",
+     "web": false,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/fll_se_40012803/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": {
+    "layers": [
+     "1",
+     "2"
+    ],
+    "isEffect": true,
+    "isMask": true
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnpryrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnpryrv446w_d582a4598022a443a1ee.majset",
+     "bytes": 98339,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnpryrv446x88@0_a5c14747cd443b280f40.majset",
+     "bytes": 1729677,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnpryrv446y88@0_3b7655f32c1014ed136b.majset",
+     "bytes": 3946995,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnpryrv446@kgl$$-3_cef0ece5c35a420bcfef.majset",
+     "bytes": 40392,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnpryrv446i$rdrjcobbd7_ec8948481933e6c2324c.majset",
+     "bytes": 9765,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnpryrv446ibqg$$-3_ab9070b71212357f705c.majset",
+     "bytes": 97941,
+     "folderCode": "446ibqg$$-3"
+    },
+    {
+     "name": "9717zttvpmnpryrv446pbvsusgaac6_5ae403a7e10074cf63ba.majset",
+     "bytes": 585374,
+     "folderCode": "446pbvsusgaac6"
+    }
+   ]
+  },
+  {
+   "skin": 40012903,
+   "key": "feilun",
+   "name": "于遥远之地",
+   "layers": [
+    "Spine/40012903/1",
+    "Spine/40012903/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/40012903/1",
+     "duration": 5.833,
+     "events": []
+    },
+    {
+     "part": "Spine/40012903/2",
+     "duration": 5.833,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "fl_se_40012903/greeting",
+       "audio": ""
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [],
+   "effectRoot": true,
+   "info": {
+    "layers": [
+     "1",
+     "2"
+    ],
+    "isEffect": true,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnprzrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnprzrv446w_7f4a541141feef4b89c1.majset",
+     "bytes": 132350,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnprzrv446x88@0_3360e6c8f3e169636084.majset",
+     "bytes": 795837,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnprzrv446y88@0_b08607aaf6de0e22c39b.majset",
+     "bytes": 4425209,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnprzrv446@kgl$$-3_cbf23506d307f937c3c2.majset",
+     "bytes": 53795,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnprzrv446i$rdrjcobbd7_ad72b86109d9e42b65db.majset",
+     "bytes": 12786,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnprzrv446ibqg$$-3_8414bce9cca48399bec7.majset",
+     "bytes": 106358,
+     "folderCode": "446ibqg$$-3"
+    },
+    {
+     "name": "9717zttvpmnprzrv446pbvsusgaac6_9115f73f540d601af9b4.majset",
+     "bytes": 1244817,
+     "folderCode": "446pbvsusgaac6"
+    }
+   ]
+  },
+  {
+   "skin": 40013003,
+   "key": "xiutaerke",
+   "name": "于遥远之地",
+   "layers": [
+    "Spine/40013003/1",
+    "Spine/40013003/2"
+   ],
+   "clipping": false,
+   "greeting": [
+    {
+     "part": "Spine/40013003/1",
+     "duration": 6.967,
+     "events": []
+    },
+    {
+     "part": "Spine/40013003/2",
+     "duration": 6.967,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "x_se_40013003/greeting",
+       "audio": "x_se_40013003/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "x_se_40013003/greeting.mp3",
+     "web": false,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/x_se_40013003/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": {
+    "layers": [
+     "1",
+     "2"
+    ],
+    "isEffect": true,
+    "isMask": false
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnpsqrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnpsqrv446w_b4510bb75c60427ace33.majset",
+     "bytes": 34670,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnpsqrv446x88@0_8c30ad0771ea15875246.majset",
+     "bytes": 4232775,
+     "folderCode": "446x88@0"
+    },
+    {
+     "name": "9717zttvpmnpsqrv446y88@0_c83b5019f2f303a3b2e4.majset",
+     "bytes": 1989910,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnpsqrv446i$rdrjcobbd7_ff30f7fb8f2be6182692.majset",
+     "bytes": 3940,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnpsqrv446ibqg$$-3_1e419b7deb4dd559647a.majset",
+     "bytes": 84961,
+     "folderCode": "446ibqg$$-3"
+    },
+    {
+     "name": "9717zttvpmnpsqrv446pbvsusgaac6_6f202b279cd1b6e91d8d.majset",
+     "bytes": 73315,
+     "folderCode": "446pbvsusgaac6"
+    }
+   ]
+  },
+  {
+   "skin": 40013103,
+   "key": "youbeier",
+   "name": "于遥远之地",
+   "layers": [
+    "Spine/40013103/2"
+   ],
+   "clipping": true,
+   "greeting": [
+    {
+     "part": "Spine/40013103/2",
+     "duration": 4.7,
+     "events": [
+      {
+       "t": 0.0,
+       "name": "ybe_se_40013103/greeting",
+       "audio": "ybe_se_40013103/greeting.mp3"
+      }
+     ]
+    }
+   ],
+   "greetingAudio": [
+    {
+     "path": "ybe_se_40013103/greeting.mp3",
+     "web": false,
+     "nativeUrl": "https://game.maj-soul.com/assetbundles/DXT/Assets/MyAssets/audio/skin/ybe_se_40013103/greeting.mp3"
+    }
+   ],
+   "effectRoot": true,
+   "info": {
+    "layers": [
+     "2"
+    ],
+    "isEffect": true,
+    "isMask": true
+   },
+   "effectInExportRoot": false,
+   "nativeBundlePrefix": "9717zttvpmnpsrrv",
+   "nativeBundles": [
+    {
+     "name": "9717zttvpmnpsrrv446w_f1fa438e5740b8b888c2.majset",
+     "bytes": 136058,
+     "folderCode": "446w"
+    },
+    {
+     "name": "9717zttvpmnpsrrv446y88@0_ecace2b99113ee9cbe32.majset",
+     "bytes": 4636735,
+     "folderCode": "446y88@0"
+    },
+    {
+     "name": "9717zttvpmnpsrrv446@kgl$$-3_ad028d29a5fa1b296643.majset",
+     "bytes": 23054,
+     "folderCode": "446@kgl$$-3"
+    },
+    {
+     "name": "9717zttvpmnpsrrv446i$rdrjcobbd7_4811f8ceb6798313c831.majset",
+     "bytes": 11496,
+     "folderCode": "446i$rdrjcobbd7"
+    },
+    {
+     "name": "9717zttvpmnpsrrv446ibqg$$-3_81ec780420eb4cce009b.majset",
+     "bytes": 95337,
+     "folderCode": "446ibqg$$-3"
+    },
+    {
+     "name": "9717zttvpmnpsrrv446pbvsusgaac6_8cb4a5d32507f6e02608.majset",
+     "bytes": 1385742,
+     "folderCode": "446pbvsusgaac6"
+    }
+   ]
+  }
+ ]
+}

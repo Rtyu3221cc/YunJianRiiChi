@@ -21,7 +21,7 @@ namespace YunJian.Riichi
             if(seconds<=0)return 0;if(seconds>=Duration)return 1;
             float t=seconds/Duration;return 1-(1-t)*(1-t);
         }
-        // relative: 0 self, 1 right, n-1 left, otherwise across.
-        public static float SeatDelay(int relative,int players)=>relative==0?0:relative==1||relative==players-1?SideDelay:AcrossDelay;
+        // The opposite chair uses the across delay; left and right share the side delay.
+        public static float SeatDelay(int physical)=>physical==0?0:physical==2?AcrossDelay:SideDelay;
     }
 }

@@ -46,14 +46,18 @@ namespace YunJian.Riichi {
                 var thumb=CharacterPackService.Thumbnail(p.key);if(thumb!=null)GUI.DrawTexture(new Rect(14,y+13,88,88),thumb,ScaleMode.ScaleToFit);
                 bool installed=CharacterPackService.Installed(p.key);
                 // Only these row labels move down by the requested five design pixels.
-                Label(p.name,125,y+34,standalone?36:32,Gold);
-                string state=p.builtin?"内置基础 · 不可删除":installed?(CharacterPackService.Ready(p.key)?"已安装":"校验加载中"):service.DownloadKey==p.key?service.Stage+"  "+Mathf.RoundToInt(service.Progress*100)+"%":service.Queued(p.key)?"等待下载":service.Results.TryGetValue(p.key,out var outcome)?outcome:"未下载";
+                ResourceDownloadUi.NameLabel(p.name,125,y+34,standalone?36:32,Gold);
+                bool transferring=service.DownloadKey==p.key,retry=service.EntranceRetry(p.key);
+                string state=ResourceState(service,p,installed);
                 Label(state+(!p.builtin?" · "+Size(p.bytes):""),125,y+81,standalone?28:25,Muted);
                 float actionWidth=standalone?260:220;var action=new Rect(rowWidth-25-actionWidth,y+28,actionWidth,58);
                 if(!p.builtin){
-                    if(selectMode&&!installed){var box=new Rect(action.x-65,y+37,40,40);Image("checkbox2",box);if(selected.Contains(p.key))Image("check_green",box);if(Button(action,selected.Contains(p.key)?"已选择":"选择","resource-select-"+p.key,false,buttonSize)){if(!selected.Add(p.key))selected.Remove(p.key);}}
-                    else if(installed){if(Button(action,"删除","resource-delete-"+p.key,false,buttonSize)&&!CharacterPackService.Delete(p.key,out notice))notice=notice??"删除失败";}
-                    else if(service.DownloadKey==p.key){if(Button(action,"取消下载","resource-cancel-"+p.key,false,buttonSize))service.Cancel();}
+                    if(transferring){if(Button(action,"取消下载","resource-cancel-"+p.key,false,buttonSize))service.Cancel();}
+                    else if(selectMode&&!installed){var box=new Rect(action.x-65,y+37,40,40);Image("checkbox2",box);if(selected.Contains(p.key))Image("check_green",box);if(Button(action,selected.Contains(p.key)?"已选择":"选择","resource-select-"+p.key,false,buttonSize)){if(!selected.Add(p.key))selected.Remove(p.key);}}
+                    else if(installed){
+                        if(retry&&Button(new Rect(action.x-actionWidth-16,action.y,actionWidth,action.height),"重试附件","resource-entrance-"+p.key,false,buttonSize))Ask(p.key,!standalone);
+                        if(Button(action,"删除","resource-delete-"+p.key,false,buttonSize)&&!CharacterPackService.Delete(p.key,out notice))notice=notice??"删除失败";
+                    }
                     else if(Button(action,"下载","resource-download-"+p.key,true,buttonSize))Ask(p.key,!standalone);
                 }
             }
@@ -69,20 +73,44 @@ namespace YunJian.Riichi {
             if(startup||prompt!=null||deleteAll){ScreenShade(new Color(0,0,0,.62f));bool single=prompt!=null&&!startup&&!deleteAll;Slice("official-panel-bg",single?new Rect(400,220,1120,640):new Rect(430,260,1060,560),30,30,30,30);Slice("official-panel-frame",single?new Rect(380,200,1160,680):new Rect(410,240,1100,600),90,90,90,90);
                 if(startup){Label("下载角色资源",960,327,46,Gold,1,TextAnchor.MiddleCenter);long all=CharacterPackService.All.Where(p=>p.available&&!p.builtin&&!CharacterPackService.Installed(p.key)).Sum(p=>p.bytes),rec=CharacterPackService.All.Where(p=>p.available&&p.recommended&&!p.builtin&&!CharacterPackService.Installed(p.key)).Sum(p=>p.bytes);Label("一姬与二阶堂美树已内置，可直接离线游玩。",960,425,30,Text,0,TextAnchor.MiddleCenter);Label("全部可用资源："+Size(all)+"\n热门角色：目前可下载 "+Size(rec),960,525,29,Muted,0,TextAnchor.MiddleCenter,940,100,true);if(Button(new Rect(485,682,290,70),"全部下载","startup-all",true)){DismissStartup();Open();AskGroup(false);}if(Button(new Rect(815,682,290,70),"部分下载","startup-recommended")){DismissStartup();Open();AskGroup(true);}if(Button(new Rect(1145,682,290,70),"暂不下载","startup-skip"))DismissStartup();}
                 else if(deleteAll){Label("删除可选角色资源",960,335,44,Gold,1,TextAnchor.MiddleCenter);Label("保留一姬与二阶堂美树。\n被删除角色将从出战、随机列表和星标中移除。\n对局或传输中使用的资源会保留。",960,490,30,Text,0,TextAnchor.MiddleCenter,920,160,true);if(Button(new Rect(620,690,290,65),"取消","delete-all-cancel"))deleteAll=false;if(Button(new Rect(1010,690,290,65),"确认删除","delete-all-confirm",true)){CharacterPackService.DeleteAll();notice=CharacterPackService.All.Any(p=>!p.builtin&&CharacterPackService.Installed(p.key))?"正在使用的资源已保留，其余可选资源已删除。":"已清除可选资源，一姬与二阶堂美树保留。";deleteAll=false;}}
-                else{var p=CharacterPackService.Find(prompt);if(p==null){prompt=null;}else{Label("下载角色资源",960,305,44,Gold,1,TextAnchor.MiddleCenter);var thumb=CharacterPackService.Thumbnail(p.key);if(thumb!=null)GUI.DrawTexture(new Rect(530,390,150,150),thumb,ScaleMode.ScaleToFit);Label(p.name,730,425,34,Gold,0,TextAnchor.MiddleLeft,690,70);var estimate=ResourceDownloadUi.Characters(new[]{p.key});Label(p.available?"需要下载 "+ResourceDownloadUi.Size(estimate.remainingBytes)+" · 完成后可离线使用":"该角色资源尚未发布",730,510,28,Muted,0,TextAnchor.MiddleLeft,690,90,true);Label(ResourceDownloadUi.NetworkText,960,620,28,ResourceDownloadUi.Network==NetworkReachability.ReachableViaCarrierDataNetwork?Gold:Muted,0,TextAnchor.MiddleCenter,980,60,true);
-                    if(Button(new Rect(470,700,300,84),"取消","resource-prompt-cancel",false,36)){prompt=null;equip=null;}
-                    bool en=GUI.enabled;GUI.enabled&=p.available;if(Button(new Rect(810,700,300,84),"下载","resource-prompt-download",true,36)){CharacterPackService.Instance.Download(p.key);prompt=null;equip=null;if(promptInSettings)Focus(p.key);else Open(p.key);}
-                    GUI.enabled&=equip!=null;if(Button(new Rect(1150,700,300,84),"下载并选用","resource-prompt-equip",true,36)){pending=p.key;pendingEquip=equip;CharacterPackService.Instance.Download(p.key);prompt=null;equip=null;}GUI.enabled=en;}}
+                else{var p=CharacterPackService.Find(prompt);if(p==null){prompt=null;}else{Label("下载角色资源",960,305,44,Gold,1,TextAnchor.MiddleCenter);var thumb=CharacterPackService.Thumbnail(p.key);if(thumb!=null)GUI.DrawTexture(new Rect(530,390,150,150),thumb,ScaleMode.ScaleToFit);ResourceDownloadUi.NameLabel(p.name,730,425,34,Gold,TextAnchor.MiddleLeft,690,70);var estimate=ResourceDownloadUi.Characters(new[]{p.key});Label(p.available?"需要下载 "+ResourceDownloadUi.Size(estimate.remainingBytes)+" · 完成后可离线使用":"该角色资源尚未发布",730,510,28,Muted,0,TextAnchor.MiddleLeft,690,90,true);Label(ResourceDownloadUi.NetworkText,960,620,28,ResourceDownloadUi.Network==NetworkReachability.ReachableViaCarrierDataNetwork?Gold:Muted,0,TextAnchor.MiddleCenter,980,60,true);
+                    if(Button(new Rect(600,700,300,84),"取消","resource-prompt-cancel",false,36)){prompt=null;equip=null;}
+                    bool en=GUI.enabled;
+                    GUI.enabled&=p.available;
+                    if(Button(new Rect(1020,700,300,84),"下载","resource-prompt-download",true,36)){
+                        var select=equip;
+                        if(select!=null){pending=p.key;pendingEquip=select;}
+                        CharacterPackService.Instance.Download(p.key);
+                        prompt=null;equip=null;
+                        if(select==null){
+                            if(promptInSettings)Focus(p.key);else Open(p.key);
+                        }
+                    }
+                    GUI.enabled=en;
+                }}
             }
             batch.Draw((r,label,id,primary)=>Button(r,label,id,primary),Control,"resource-batch");
             GUI.matrix=matrix;GUI.color=color;
         }
 #if UNITY_EDITOR
+        public static string ReviewResourceState(string key){
+            var pack=CharacterPackService.Find(key);
+            return ResourceState(CharacterPackService.Instance,pack,CharacterPackService.Installed(key));
+        }
         public float ReviewScrollOffset=>scroll.Offset;
         public string ReviewFocusKey=>focusKey;
         public Rect ReviewListBounds{get;private set;}
         public void ReviewFocus(string key)=>Focus(key);
 #endif
+        static string ResourceState(CharacterPackService service,CharacterPackRecord pack,bool installed){
+            if(pack.builtin)return "内置基础 · 不可删除";
+            var entrance=installed?service.EntranceStatus(pack.key):null;
+            if(service.DownloadKey==pack.key)return (entrance??service.Stage)+"  "+Mathf.RoundToInt(service.Progress*100)+"%";
+            if(entrance!=null)return entrance;
+            if(service.Queued(pack.key))return "等待下载";
+            if(installed)return CharacterPackService.Ready(pack.key)?"已安装":"校验加载中";
+            return service.Results.TryGetValue(pack.key,out var outcome)?outcome:"未下载";
+        }
         void DismissStartup(){startup=false;CharacterPackService.MarkStartupSeen();}
     }
 }

@@ -61,15 +61,6 @@ namespace YunJian.Riichi {
         public static void Touch(string path){var p=ForAddress(path);if(p!=null&&bundles.ContainsKey(p.key))touched[p.key]=Time.frameCount;}
         public static string FilePath(WardrobePackRecord p){ValidateKey(p.key);if(!Hash(p.sha256))throw new InvalidDataException("装扮资源指纹无效");return Path.Combine(Root,p.key,p.sha256+".bundle");}
         public static string HashFile(string path){using(var s=File.OpenRead(path))using(var hash=SHA256.Create())return BitConverter.ToString(hash.ComputeHash(s)).Replace("-","").ToLowerInvariant();}
-        static long FreeBytes(){
-            try{
-#if UNITY_ANDROID && !UNITY_EDITOR
-                using(var stat=new AndroidJavaObject("android.os.StatFs",Root))return stat.Call<long>("getAvailableBytes");
-#else
-                return new DriveInfo(Path.GetPathRoot(Root)).AvailableFreeSpace;
-#endif
-            }catch(Exception){return long.MaxValue;}
-        }
         public static string[] Closure(string key){Ensure();if(closures.TryGetValue(key,out var cached))return cached;var result=new List<string>();var visiting=new HashSet<string>();var done=new HashSet<string>();Action<string> visit=null;visit=k=>{if(done.Contains(k))return;if(!visiting.Add(k))throw new InvalidDataException("装扮依赖循环");var p=Find(k)??throw new InvalidDataException("缺少装扮依赖");foreach(string d in p.dependencies)visit(d);visiting.Remove(k);done.Add(k);result.Add(k);};visit(key);return closures[key]=result.ToArray();}
         static bool Preview=>CharacterRoster.PreviewOnly&&!RespectPreviewAvailability;
         public static bool RawInstalled(WardrobePackRecord p){
@@ -111,7 +102,7 @@ namespace YunJian.Riichi {
         static AssetBundle Load(string key){
             if(bundles.TryGetValue(key,out var existing)&&existing!=null){touched[key]=Time.frameCount;return existing;}
             var p=Find(key);if(!RawInstalled(p))return null;foreach(string d in p.dependencies)if(!Find(d).builtin&&Load(d)==null)return null;
-            var b=bundleLoads.TryGetValue(key,out var loading)?loading.assetBundle:AssetBundle.LoadFromFile(FilePath(p));bundleLoads.Remove(key);if(!ValidContent(p,b)){b?.Unload(true);File.Delete(FilePath(p)+".ok");installedMemo.Clear();return null;}bundles[key]=b;touched[key]=Time.frameCount;return b;
+            var b=bundleLoads.TryGetValue(key,out var loading)?loading.assetBundle:AssetBundle.LoadFromFile(FilePath(p));bundleLoads.Remove(key);if(!ValidContent(p,b)){b?.Unload(true);try{File.Delete(FilePath(p)+".ok");}catch(IOException){}installedMemo.Clear();return null;}bundles[key]=b;touched[key]=Time.frameCount;return b;
         }
         public static T Asset<T>(string path)where T:UnityEngine.Object {
             Ensure();if(!addresses.TryGetValue(path,out var row)||Find(row.pack).builtin)return Resources.Load<T>(path);
@@ -131,7 +122,7 @@ namespace YunJian.Riichi {
             int done=0;
             try{foreach(string key in keys){
                 var p=Find(key);progress?.Invoke(done,keys.Length,p.name);if(!RawInstalled(p)||bundles.ContainsKey(key)){done++;continue;}
-                if(!bundleLoads.TryGetValue(key,out var op))bundleLoads[key]=op=AssetBundle.LoadFromFileAsync(FilePath(p));yield return op;bundleLoads.Remove(key);if(!ValidContent(p,op.assetBundle)){op.assetBundle?.Unload(true);File.Delete(FilePath(p)+".ok");installedMemo.Clear();done++;continue;}bundles[key]=op.assetBundle;touched[key]=Time.frameCount;
+                if(!bundleLoads.TryGetValue(key,out var op))bundleLoads[key]=op=AssetBundle.LoadFromFileAsync(FilePath(p));yield return op;bundleLoads.Remove(key);if(!ValidContent(p,op.assetBundle)){op.assetBundle?.Unload(true);try{File.Delete(FilePath(p)+".ok");}catch(IOException){}installedMemo.Clear();done++;continue;}bundles[key]=op.assetBundle;touched[key]=Time.frameCount;
                 // Request every asset of the pack at once; one frame per asset made
                 // large effect packs take seconds before a match could start.
                 var loads=p.assets.Select(address=>(address,request:op.assetBundle.LoadAssetAsync(address.ToLowerInvariant()))).ToArray();
@@ -177,7 +168,7 @@ namespace YunJian.Riichi {
             for(int attempt=0;attempt<2;attempt++){
                 if(!File.Exists(part)&&File.Exists(final)&&!File.Exists(final+".ok"))File.Move(final,part);
                 long start=File.Exists(part)?new FileInfo(part).Length:0;if(start>p.bytes){File.Delete(part);start=0;}
-                if(FreeBytes()<p.bytes-start+1048576){Error="存储空间不足，请清理装扮资源";yield break;}
+                if(ResourceStorage.FreeBytes(Path.GetDirectoryName(final))<p.bytes-start+1048576){Error="存储空间不足，请清理装扮资源";yield break;}
                 if(start<p.bytes){request=UnityWebRequest.Get(url);request.downloadHandler=new DownloadHandlerFile(part,start>0){removeFileOnAbort=false};request.timeout=300;request.redirectLimit=10;if(start>0)request.SetRequestHeader("Range","bytes="+start+"-");Stage="下载中";var op=request.SendWebRequest();while(!op.isDone){Progress=Mathf.Clamp01((start+(long)request.downloadedBytes)/(float)p.bytes);if(cancel)request.Abort();yield return null;}bool ok=request.result==UnityWebRequest.Result.Success;long code=request.responseCode;string error=request.error;request.Dispose();request=null;if(cancel)yield break;if(!ok){Error="下载失败："+error;yield break;}if(start>0&&code==200){File.Delete(part);continue;}}
                 if(!File.Exists(part)||new FileInfo(part).Length!=p.bytes){Error="资源大小不符，请重试";yield break;}Stage="校验资源";Progress=1;var hash=Task.Run(()=>HashFile(part));while(!hash.IsCompleted)yield return null;if(cancel)yield break;if(hash.IsFaulted||hash.Result!=p.sha256){File.Delete(part);Error="资源校验失败，未安装";yield break;}
                 if(Pinned(p.key)){Error="装扮正在使用，请稍后安装";yield break;}Release(p.key);
@@ -194,7 +185,21 @@ namespace YunJian.Riichi {
         }
         public static void DeleteAll(){foreach(var p in All.Where(x=>!x.builtin&&!x.hidden))DeletePack(p.key,out _);bool removed;do{removed=false;foreach(var p in All.Where(x=>!x.builtin&&x.hidden&&RawInstalled(x)))if(DeletePack(p.key,out _))removed=true;}while(removed);}
         void Awake(){if(Instance!=null&&Instance!=this){Destroy(this);return;}Instance=this;Ensure();System.IO.Directory.CreateDirectory(Root);StartCoroutine(ValidateInstalled());}
-        IEnumerator ValidateInstalled(){foreach(var p in All.Where(x=>!x.builtin&&RawInstalled(x)).ToArray()){var hash=Task.Run(()=>HashFile(FilePath(p)));while(!hash.IsCompleted)yield return null;if(hash.IsFaulted||hash.Result!=p.sha256){if(!Pinned(p.key))Release(p.key);File.Delete(FilePath(p)+".ok");Notify();}else verified.Add(p.key);yield return null;}}
+        IEnumerator ValidateInstalled(){
+            if(Preview)yield break;
+            foreach(var p in All.Where(x=>!x.builtin&&RawInstalled(x)).ToArray()){
+                string path=FilePath(p);
+                var hash=Task.Run(()=>HashFile(path));
+                while(!hash.IsCompleted)yield return null;
+                if(hash.Status!=TaskStatus.RanToCompletion||hash.Result!=p.sha256){
+                    if(!Pinned(p.key))Release(p.key);
+                    try{if(File.Exists(path+".ok"))File.Delete(path+".ok");}
+                    catch(DirectoryNotFoundException){}
+                    Notify();
+                }else verified.Add(p.key);
+                yield return null;
+            }
+        }
         void LateUpdate(){Trim();}
         void OnDestroy(){request?.Abort();request?.Dispose();foreach(var keys in timedPins.Values)foreach(string key in keys)Unpin(key);timedPins.Clear();if(Instance==this)Instance=null;}
 #if UNITY_EDITOR

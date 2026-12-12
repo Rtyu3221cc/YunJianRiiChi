@@ -23,6 +23,9 @@ test('both platform directories include every new character and preserve every p
   for(const key of keys){const p=now.packs.find(p=>p.key===key);assert.ok(p?.available&&p.bytes>0);assert.deepEqual(p.skins,roles.find(r=>r.key===key).skins.map(s=>s.id));}
   assert.deepEqual(new Set(now.packs.map(p=>p.key)),new Set(roles.map(r=>r.key)));
   const before=read(`docs/reference/november-2026/previous-characters-${platform}.json`);
-  for(const p of before.packs){const next=now.packs.find(n=>n.key===p.key);assert.ok(next);if(p.available&&p.skins.length===next.skins.length)for(const field of ['version','bytes','sha256','url','file'])assert.equal(next[field],p[field],p.key+' '+field);}
+  for(const p of before.packs){const next=now.packs.find(n=>n.key===p.key);assert.ok(next);if(!p.available||p.skins.length!==next.skins.length)continue;
+   // A later pack version must be a new immutable file (e.g. Saber v2); published files are never overwritten.
+   if(next.version>p.version){assert.notEqual(next.file,p.file,p.key+' file');assert.notEqual(next.url,p.url,p.key+' url');assert.notEqual(next.sha256,p.sha256,p.key+' sha256');assert.ok(next.url.endsWith('/'+next.file),p.key+' url/file');continue;}
+   for(const field of ['version','bytes','sha256','url','file'])assert.equal(next[field],p[field],p.key+' '+field);}
  }
 });

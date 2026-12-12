@@ -12,7 +12,7 @@ namespace YunJian.Riichi {
     // scene origin and tile origin remain independent, in authored units.
     public sealed class NativeWinPlayback:MonoBehaviour {
         NativeParticleEffect native;NativeWinContract plan;Transform root,space,target,move,rot,ani,aniTsumo,stationary,fly,flyPosition,flyMove,legacyPai,riichiMaque;
-        TableRenderer table;PublicSound sound;NativeWinningTileQueue queue;NativeWinTileModel rig;NativeParticleEffect extra;GameObject extraRoot;float rigEnd=1.9f;int relative;
+        TableRenderer table;PublicSound sound;NativeWinningTileQueue queue;NativeWinTileModel rig;NativeParticleEffect extra;GameObject extraRoot;float rigEnd=1.9f;int physical;
         bool uprightRiichi,riichiPoseCaptured;
         Vector3 riichiStart,riichiLanding;
         Quaternion riichiRotation;
@@ -42,7 +42,7 @@ namespace YunJian.Riichi {
         public void Bind(Transform tile,PublicSound item){
             bool first=target==null;
             native.SynchronizeSourceSpace();
-            sound=item;if(table!=null&&item!=null)relative=table.RelativeSeat(item.kind=="ron"?item.from:item.seat);
+            sound=item;if(table!=null&&item!=null)physical=table.PhysicalSeat(item.kind=="ron"?item.from:item.seat);
             target=tile;queue?.Bind(tile);if(tile==null||sound==null)return;
             if(plan.riichi&&!riichiPoseCaptured){
                 riichiPoseCaptured=true;
@@ -108,9 +108,9 @@ namespace YunJian.Riichi {
                     }
                 }
             }else{
-                if(plan.sourceKey=="ron_hl")root.localRotation=Quaternion.Euler(0,relative*90,0);
-                if(plan.sourceKey=="ron_saki"){var p=root.Find("pai_container");if(p!=null)p.localRotation=Quaternion.Euler(0,new[]{0,-90,180,90}[relative%4],0);}
-                if(plan.sourceKey=="ron_kuangdu"){var p=root.Find("pai_container");if(p!=null)p.localRotation=Quaternion.Euler(0,(sound?.kind=="tsumo"?new[]{0,-90,180,90}:new[]{-90,180,90,0})[relative%4]-(sound?.kind=="tsumo"?0:target?.localEulerAngles.y??0),0);}
+                if(plan.sourceKey=="ron_hl")root.localRotation=Quaternion.Euler(0,physical*90,0);
+                if(plan.sourceKey=="ron_saki"){var p=root.Find("pai_container");if(p!=null)p.localRotation=Quaternion.Euler(0,new[]{0,-90,180,90}[physical],0);}
+                if(plan.sourceKey=="ron_kuangdu"){var p=root.Find("pai_container");if(p!=null)p.localRotation=Quaternion.Euler(0,(sound?.kind=="tsumo"?new[]{0,-90,180,90}:new[]{-90,180,90,0})[physical]-(sound?.kind=="tsumo"?0:target?.localEulerAngles.y??0),0);}
                 if(plan.sourceKey=="ron_24chunjie"&&target!=null){var p=root.Find("guang_alpha/guangkuang");if(p!=null){p.position=target.position/TableTileGeometry.SourceUnits+target.rotation*new Vector3(0,-.0012f,.0085f);p.rotation=target.rotation;}}
             }
             if(!string.IsNullOrEmpty(plan.auxiliary)&&age>=plan.auxiliaryAt&&age<plan.auxiliaryAt+plan.auxiliaryLifetime){

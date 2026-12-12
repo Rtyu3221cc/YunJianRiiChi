@@ -144,9 +144,9 @@ namespace YunJian.Riichi
         // the stick placement and the meld motion play at their own baked length.
         bool PlainDiscard => current != null && current.kind == "discard" && !current.riichi;
         bool IsDeclaration=>current?.kind=="discard"&&current.riichi;
-        SourceHandAction DeclarationPlan=>IsDeclaration?SourcePlaybackContracts.Declaration(DeclarationHand,WardrobeRuntime.Item(table.Client.State,current.seat,"riichiEffect")):null;
+        SourceHandAction DeclarationPlan=>IsDeclaration?SourcePlaybackContracts.Declaration(DeclarationHand,WardrobeRuntime.Item(table.Client.TableView,current.seat,"riichiEffect")):null;
         bool SidewaysDeclaration=>IsDeclaration&&DeclarationPlan.action=="LiQiPai";
-        WardrobeItem DeclarationHand=>WardrobeRuntime.Item(table.Client.State,current.seat,"hand");
+        WardrobeItem DeclarationHand=>WardrobeRuntime.Item(table.Client.TableView,current.seat,"hand");
         float DeclarationSpeed=>DeclarationPlan?.speed??1;
         float ClipLength => current?.kind=="kan"?.45f:(PlainDiscard || clip == null || clip.data.duration <= 0) ? .62f : clip.data.duration/(tsumoPlan?.speed??nativeHandPlan?.speed??DeclarationSpeed);
         // The carried object stops moving when the real river tile / stick / meld takes over.
@@ -181,10 +181,12 @@ namespace YunJian.Riichi
         }
         public void Accept(RoomView view)
         {
-            riichiVisual.Observe(view,room!=view.audioRoom||Time.unscaledTime-last>=8);
+            // Offline actions are intentionally delivered even after a long pause.
+            bool stale = !view.replay && Time.unscaledTime-last >= 8;
+            riichiVisual.Observe(view,room!=view.audioRoom||stale);
             if (string.IsNullOrEmpty(view.audioRoom)) { Reset(); return; }
             if (room != view.audioRoom) { Reset(); room = view.audioRoom; cursor = view.audioSeq; return; }
-            bool stale = Time.unscaledTime-last >= 8; last = Time.unscaledTime;
+            last = Time.unscaledTime;
             var fresh = (view.audioEvents ?? new PublicSound[0]).Where(e => e.id > cursor).OrderBy(e => e.id).ToArray();
             cursor = Math.Max(cursor, view.audioSeq);
             if (stale) { Finish(); FinishCall(); EndNorthEffects(); EndWinEffects();winCutIn.Reset();cutIns.Clear();winningBursts.Clear();firedBursts.Clear(); ClearQueuedHands(); callEvents.Clear(); return; }
@@ -238,14 +240,14 @@ namespace YunJian.Riichi
         string handStyle,activeMotionResource;
         void LoadClip(string stem)
         {
-            var choice=WardrobeRuntime.Item(table.Client.State,current.seat,"hand");
+            var choice=WardrobeRuntime.Item(table.Client.TableView,current.seat,"hand");
             nativeHandPlan=null;
             tsumoPlan=current.kind=="tsumo"?SourcePlaybackContracts.HandAction(choice,"Zimo"):null;
             if(IsDeclaration)stem=DeclarationPlan.action=="Dapai"?NormalClip:RiichiClip;
             if(!string.IsNullOrEmpty(choice.nativeHand)){
                 string action=stem==NormalClip?"Dapai":stem==RiichiClip?"LiQiPai":stem==StickClip?"LiZhi":stem==TsumoClip?"Zimo":"Fulu";
                 if(!PlainDiscard&&!IsDeclaration&&current.kind!="tsumo")nativeHandPlan=CharacterHands.Action(choice,action);
-                var state=table.Client.State;int physical=NativeReviewLayout.Physical(table.RelativeSeat(current.seat),state.n);var native=CharacterHands.Clip(choice,physical,action);
+                int physical=table.PhysicalSeat(current.seat);var native=CharacterHands.Clip(choice,physical,action);
                 clip=new Clip{native=native,data=new HandData{frames=native.frames,fps=native.fps,duration=native.duration,landTime=native.landTime,tilePoints=native.tilePoints,tileRotations=native.tileRotations}};activeMotionResource=native.prefab+"-"+action;return;
             }
             stem=WardrobeRuntime.Motion(choice,stem);
@@ -474,18 +476,18 @@ namespace YunJian.Riichi
         void SpawnWin(PublicSound item,float now)
         {
             if(string.IsNullOrEmpty(item.tile))return;
-            string key=table.Client.State.handSeq+":"+item.seat+":"+item.from+":"+item.winSource+":"+item.tile;
+            string key=table.Client.TableView.handSeq+":"+item.seat+":"+item.from+":"+item.winSource+":"+item.tile;
             if(!winningBursts.Add(key))return;
             var effect=new GameObject("Original winning tile effect "+key).AddComponent<WinTileEffect>();effect.transform.SetParent(transform,false);
-            var choice=WardrobeRuntime.Item(table.Client.State,item.seat,"winEffect");
+            var choice=WardrobeRuntime.Item(table.Client.TableView,item.seat,"winEffect");
             effect.Initialize(table.WinningPoint(item),table.SeatAngle(item.kind=="ron"?item.from:item.seat),now+.10f,(uint)(item.id+1),choice.effect,choice.effectScale>0?choice.effectScale:1);effect.SoundCue=choice.cue;
             effect.WinningEvent=item;effect.BindWinningTile(table.WinningTarget(item));
             // ActionHule waits 2+RonDelay for ron; tsumo waits 2.8+RonDelay
             // from the hand's start. Prefab destruction (six seconds) is separate.
-            float hold=effect.PlaybackDuration;if(effect.SourceResultDelay.HasValue){float lead=2;if(item.kind=="tsumo"){var hand=WardrobeRuntime.Item(table.Client.State,item.seat,"hand");lead=2.8f-SourcePlaybackContracts.HandAction(hand,"Zimo").release-.1f;}hold=Mathf.Max(0,lead)+effect.SourceResultDelay.Value;}winResultReadyAt=Mathf.Max(winResultReadyAt,effect.StartedAt+hold);
+            float hold=effect.PlaybackDuration;if(effect.SourceResultDelay.HasValue){float lead=2;if(item.kind=="tsumo"){var hand=WardrobeRuntime.Item(table.Client.TableView,item.seat,"hand");lead=2.8f-SourcePlaybackContracts.HandAction(hand,"Zimo").release-.1f;}hold=Mathf.Max(0,lead)+effect.SourceResultDelay.Value;}winResultReadyAt=Mathf.Max(winResultReadyAt,effect.StartedAt+hold);
             winEffects.Add(effect);SpawnedWinEffects++;
             if(!SuppressShouts&&yakumanCinematic==null){
-                var detail=YakumanCinematic.Select(table.Client.State,item.seat);
+                var detail=YakumanCinematic.Select(table.Client.TableView,item.seat);
                 if(detail!=null){var action=new PublicSound{seat=detail.seat,from=detail.from,tile=detail.tile,kind=detail.ron?"ron":"tsumo",winSource=detail.winSource};yakumanCinematic=new YakumanCinematic();yakumanCinematic.Play(table,detail,action);yakumanStartedAt=effect.StartedAt+2+(effect.SourceResultDelay??0);winResultReadyAt=Mathf.Max(winResultReadyAt,yakumanStartedAt+YakumanCinematic.Duration);}
             }
         }
@@ -606,7 +608,7 @@ namespace YunJian.Riichi
             if(cutIns.Count>0 && CallAge>=1.05f && !winCutIn.Active && (cutIns.Peek().kind!="ron" || !WinEffectPlaying && yakumanCinematic==null && (ValidationFreeze?ValidationTime:Time.unscaledTime)>=winResultReadyAt)){
                 if(cutIns.Peek().kind=="ron")EndWinEffects();
                 var w=cutIns.Dequeue();
-                var view=GetComponent<RiichiClient>().State;bool banner=WinCutIn.Eligible(view,w.seat);
+                var view=GetComponent<RiichiClient>().TableView;bool banner=WinCutIn.Eligible(view,w.seat);
                 var players=view?.players;
                 if(banner){winCutIn.Play(players!=null&&w.seat<players.Length?players[w.seat]:null);GetComponent<GameAudio>()?.Cue("cutin");}
                 float at=ValidationFreeze?0:Time.unscaledTime;
@@ -658,19 +660,19 @@ namespace YunJian.Riichi
         {
             switch(kind) {case "chi":return "shout_chi";case "pon":return "shout_peng";case "kan":return "shout_gang";case "nuki":return "shout_babei";case "riichi":case "double-riichi":return "shout_lizhi";case "ron":return "show_rong";case "tsumo":return "show_zimo";default:return null;}
         }
-        public void DrawCall(float width,float height,int n)
+        public void DrawCall(float width,float height)
         {
             if(yakumanCinematic?.Fullscreen==true){yakumanCinematic.Draw();return;}
             if(winCutIn.Active){winCutIn.Draw();return;}
             if (call==null) return;
             if(IsWin(call)){
-                if(winShouts.Count==0)NativeAnnouncements.DrawWin(call.kind,table.RelativeSeat(call.seat),n,width,height,CallAge);
-                else for(int i=0;i<winShouts.Count;i++)NativeAnnouncements.DrawWin(winShouts[i].kind,table.RelativeSeat(winShouts[i].seat),n,width,height,CallAge,i==0);
+                if(winShouts.Count==0)NativeAnnouncements.DrawWin(call.kind,table.PhysicalSeat(call.seat),width,height,CallAge);
+                else for(int i=0;i<winShouts.Count;i++)NativeAnnouncements.DrawWin(winShouts[i].kind,table.PhysicalSeat(winShouts[i].seat),width,height,CallAge,i==0);
                 return;}
             string name=CallArt(call.kind);if(name==null)return;
             float time=CallAge;
-            var players=GetComponent<RiichiClient>().State?.players;
-            nativeCallouts.Draw(name,table.RelativeSeat(call.seat),n,width,height,time,players!=null&&call.seat<players.Length?players[call.seat]:null);
+            var players=GetComponent<RiichiClient>().TableView?.players;
+            nativeCallouts.Draw(name,table.PhysicalSeat(call.seat),width,height,time,players!=null&&call.seat<players.Length?players[call.seat]:null);
         }
 #if UNITY_EDITOR
         public void ValidationPlay(int seat,string kind,string tile=null,bool riichi=false,int riverIndex=0)

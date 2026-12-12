@@ -12,7 +12,8 @@ namespace YunJian.Riichi
         [Serializable] class Borders { public Border[] entries; }
         static readonly Dictionary<string, Texture2D> art = new Dictionary<string, Texture2D>();
         static Borders borders;
-        static Font brush, body, desc;
+        internal const int ResourceNameFont = 3;
+        static Font brush, body, desc, resourceNames;
         static readonly Dictionary<string, GUIStyle> styles = new Dictionary<string, GUIStyle>();
         public static readonly Color Gold = new Color(.9294f, .698f, .4353f), Text = new Color(.8314f, .8118f, .8118f), Muted = new Color(.5529f, .6f, .7333f);
         public static Texture2D Art(string name) { if (!art.TryGetValue(name, out var t)) art[name] = t = Resources.Load<Texture2D>("Majsoul/Settings/Sprites/" + name); return t; }
@@ -31,20 +32,29 @@ namespace YunJian.Riichi
                 if (borders == null) borders = JsonUtility.FromJson<Borders>(Resources.Load<TextAsset>("Majsoul/Settings/art").text);
                 border = borders.entries.FirstOrDefault(b => b.name == name)?.border ?? new float[4];
             }
-            if (border.Length != 4 || border.All(v => v == 0)) { Image(name, r); return; }
+            Slice(t, r, border);
+        }
+        internal static void Slice(Texture2D t, Rect r, float[] border, bool flip = false) {
+            if (t == null || Event.current.type != EventType.Repaint) return;
+            if (border.Length != 4 || border.All(v => v == 0)) { GUI.DrawTexture(r, t); return; }
             float l = Mathf.Min(border[0], r.width / 2), b = Mathf.Min(border[1], r.height / 2), rr = Mathf.Min(border[2], r.width / 2), top = Mathf.Min(border[3], r.height / 2);
-            float[] x = { r.x, r.x + l, r.xMax - rr, r.xMax }, y = { r.y, r.y + top, r.yMax - b, r.yMax }, u = { 0, border[0] / t.width, 1 - border[2] / t.width, 1 }, v = { 0, border[3] / t.height, 1 - border[1] / t.height, 1 };
+            float[] x = { r.x, r.x + (flip ? rr : l), r.xMax - (flip ? l : rr), r.xMax }, y = { r.y, r.y + top, r.yMax - b, r.yMax }, u = { 0, border[0] / t.width, 1 - border[2] / t.width, 1 }, v = { 0, border[3] / t.height, 1 - border[1] / t.height, 1 };
             // Unity rounds each GUI quad separately. Share physical pixel edges
             // so a fractional phone scale cannot open dark seams between slices.
             var matrix = GUI.matrix;
             for (int i = 0; i < 4; i++) { x[i] = Pixel(x[i], matrix.m00, matrix.m03); y[i] = Pixel(y[i], matrix.m11, matrix.m13); }
             for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++)
-                if (u[i + 1] > u[i] && v[j + 1] > v[j]) GUI.DrawTextureWithTexCoords(Rect.MinMaxRect(x[i], y[j], x[i + 1], y[j + 1]), t, new Rect(u[i], 1 - v[j + 1], u[i + 1] - u[i], v[j + 1] - v[j]));
+                if (u[i + 1] > u[i] && v[j + 1] > v[j]) {
+                    int left = flip ? 2 - i : i;
+                    GUI.DrawTextureWithTexCoords(Rect.MinMaxRect(x[left], y[j], x[left + 1], y[j + 1]), t,
+                        new Rect(flip ? u[i + 1] : u[i], 1 - v[j + 1], (u[i + 1] - u[i]) * (flip ? -1 : 1), v[j + 1] - v[j]));
+                }
         }
         public static void Label(string value, float x, float y, int size = 34, Color? color = null, int font = 0, TextAnchor anchor = TextAnchor.MiddleLeft, float width = 1500, float height = 80, bool wrap = false) {
             if (brush == null) { brush = Resources.Load<Font>("Majsoul/Lobby/Fonts/brush"); body = Resources.Load<Font>("Majsoul/Settings/body"); desc = Resources.Load<Font>("Majsoul/Settings/description"); }
+            if (font == ResourceNameFont && resourceNames == null) resourceNames = Resources.Load<Font>("Majsoul/Font/resource-names");
             string key = font + ":" + size + ":" + anchor + ":" + wrap;
-            if (!styles.TryGetValue(key, out var s)) styles[key] = s = new GUIStyle { font = font == 1 ? brush : font == 2 ? desc : body, fontSize = size, alignment = anchor, clipping = TextClipping.Overflow, wordWrap = wrap, richText = false, padding = new RectOffset(0, 0, 0, 0) };
+            if (!styles.TryGetValue(key, out var s)) styles[key] = s = new GUIStyle { font = font == ResourceNameFont ? resourceNames : font == 1 ? brush : font == 2 ? desc : body, fontSize = size, alignment = anchor, clipping = TextClipping.Overflow, wordWrap = wrap, richText = false, padding = new RectOffset(0, 0, 0, 0) };
             s.normal.textColor = color ?? Text;
             float left = anchor == TextAnchor.MiddleCenter ? x - width / 2 : anchor == TextAnchor.MiddleRight ? x - width : x;
             bool enabled = GUI.enabled; GUI.enabled = true; GUI.Label(new Rect(left, y - height / 2, width, height), value, s); GUI.enabled = enabled;
@@ -56,19 +66,20 @@ namespace YunJian.Riichi
         public static bool DismissedPointer {
             get {if(dismissedFrame<0)return false;if(Time.frameCount==dismissedFrame||Input.GetMouseButton(0)||Input.GetMouseButtonUp(0))return true;dismissedFrame=-1;return false;}
         }
-        public static bool DismissOutside(Rect bounds,Action close){
+        public static bool DismissOutside(Rect bounds,Action close)=>DismissOutside(bounds.Contains,close);
+        internal static bool DismissOutside(Func<Vector2,bool> contains,Action close){
             var e=Event.current;bool review=false;Vector2 point=e?.mousePosition??Vector2.zero;
 #if UNITY_EDITOR
             review=ReviewOutsidePoint.HasValue;if(review)point=GUI.matrix.inverse.MultiplyPoint3x4(ReviewOutsidePoint.Value);
 #endif
-            if(!GUI.enabled||e==null||(review?e.type!=EventType.Repaint:e.type!=EventType.MouseDown||e.button!=0)||bounds.Contains(point))return false;
+            if(!GUI.enabled||e==null||(review?e.type!=EventType.Repaint:e.type!=EventType.MouseDown||e.button!=0)||contains(point))return false;
 #if UNITY_EDITOR
             if(review)ReviewOutsidePoint=null;
 #endif
             dismissedFrame=Time.frameCount;GUIUtility.hotControl=0;close();if(!review)e.Use();return true;
         }
         public static bool Hit(Rect r) => !DismissedPointer&&GUI.Button(r, GUIContent.none, GUIStyle.none);
-        static float Pixel(float value, float scale, float offset) => Mathf.Abs(scale) < .0001f ? value : (Mathf.Round(value * scale + offset) - offset) / scale;
+        internal static float Pixel(float value, float scale, float offset) => Mathf.Abs(scale) < .0001f ? value : (Mathf.Round(value * scale + offset) - offset) / scale;
         public static float BackOut(float t) { t = Mathf.Clamp01(t) - 1; return 1 + 2.70158f * t * t * t + 1.70158f * t * t; }
         public static void Popup(float width, float began) {
             float p = Mathf.Clamp01((Time.unscaledTime - began) / .15f), scale = .6f + .4f * BackOut(p);

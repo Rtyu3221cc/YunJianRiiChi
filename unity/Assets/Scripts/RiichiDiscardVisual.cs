@@ -39,7 +39,7 @@ namespace YunJian.Riichi
             var point=sceneOrigin?SourcePlaybackContracts.TileModelOrigin(carried):Point(carried);
             bool native=!string.IsNullOrEmpty(choice.nativeEffect);
             float scale=ground?1:TableTileGeometry.WorldWidth(carried)/((native?TableTileGeometry.SourceWidth:SourcePlaybackContracts.TileWidth)*TableTileGeometry.SourceUnits);
-            int sourceView=((int)Mathf.Round(Mathf.Repeat(-table.SeatAngle(action.seat),360)/90))%4;
+            int sourceView=table.PhysicalSeat(action.seat);
             effect.InitializeTable(choice.effect,point,Quaternion.identity,now,(uint)(action.id+71),false,scale,sourceView);
             if(sceneOrigin){effect.ConfigureRiichi(binding.action=="Dapai");effect.WinningEvent=action;effect.BindWinningTile(carried);}
             else effect.BindLegacyRiichi(binding.action=="LiQiPai");

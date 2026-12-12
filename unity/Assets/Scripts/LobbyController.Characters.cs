@@ -28,7 +28,7 @@ namespace YunJian.Riichi {
         GUIStyle CharacterNameText(int size,TextAnchor align=TextAnchor.MiddleCenter)=>NText("character-name-display",size,align,true);
         bool CButton(Rect r,string label,string id,bool blue=true){CSlice(r,blue?"button":"button_light");Label(r,label,CText(36,TextAnchor.MiddleCenter,true),blue?CharacterGold:new Color(.2f,.1f,.05f));return Hit(r,id);}
 #if UNITY_EDITOR
-        public void PreviewDorm(string role="weilai",int skin=0,string page="select"){CharacterRoster.Dorm=CharacterRoster.Find(role);if(skin!=0)CharacterRoster.Equip(role,skin);OpenDorm();dormView=page=="info"?DormView.Info:page=="skins"?DormView.Skins:page=="appreciate"?DormView.Appreciate:DormView.Select;skinIndex=Array.FindIndex(CurrentCharacter.skins,s=>s.id==CurrentOutfit.id);characterTransition=Now-1;ReviewSkinIndex(skinIndex,false);ReviewSettleDorm();}
+        public void PreviewDorm(string role="weilai",int skin=0,string page="select"){OpenDorm();CharacterRoster.Dorm=CharacterRoster.Find(role);if(skin!=0)CharacterRoster.Equip(role,skin);dormView=page=="info"?DormView.Info:page=="skins"?DormView.Skins:page=="appreciate"?DormView.Appreciate:DormView.Select;skinIndex=Array.FindIndex(CurrentCharacter.skins,s=>s.id==CurrentOutfit.id);characterTransition=Now-1;ReviewSkinIndex(skinIndex,false);ReviewSettleDorm();}
         public void PreviewRandom(){OpenRoleSelection();randomTab=true;rolePreview="weilai";skinExpanded=true;roleStarted=Now-1;}
         public void PreviewRole(string role){OpenRoleSelection();rolePreview=role;skinExpanded=true;roleStarted=Now-1;}
         public void PreviewSkin(int index){ReviewSkinIndex(index,false);characterTransition=Now-1;}

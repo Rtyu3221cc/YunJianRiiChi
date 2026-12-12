@@ -10,7 +10,7 @@ setup=(A/"Editor/ProjectSetup.cs").read_text("utf8");version=re.search(r'Release
 def guid(p):return re.search(r'(?m)^guid: ([a-f0-9]{32})$',Path(str(p)+'.meta').read_text('utf8'))[1]
 with ZipFile(apk)as z:
  names=set(z.namelist());meta=z.read('assets/bin/Data/Managed/Metadata/global-metadata.dat')
- for marker in ['DrawRoomCustomization','OpenRoomCustomization','RoomCustomizationLayout','RoleBorder','urgentDisplayQueue','VisualVersion','WarmSelectedIllustrations','homeDisplayedSkin','DrawTitleRect']:
+ for marker in ['DrawRoomCustomization','OpenRoomCustomization','RoomCustomizationLayout','RoleBorder','RestoreLoadingPriority','VisualVersion','WarmSelectedIllustrations','homeDisplayedSkin','DrawTitleRect']:
   assert marker.encode()in meta,'Missing R12 runtime '+marker;checks.append(marker)
  for marker in ['RoomFeedbackR12Capture','RoomFeedbackR12Review','Release0643Build','ReviewDisplayOrder','ValidationCaptureRequests','ReviewHudRows']:
   assert marker.encode()not in meta,'Editor fixture leaked '+marker

@@ -20,7 +20,73 @@ namespace YunJian.Riichi
         const string SessionKey="riichi.currentSession";
         string savedSessionJson="";
         bool resumingConnection;
-        public bool AutoPlaying=>State!=null&&State.you>=0&&State.you<State.players.Length&&State.players[State.you].auto;
+        bool? pendingAutoPlay;
+        bool autoPlaySending;
+        int statePollRevision;
+        public bool AutoPlaying=>pendingAutoPlay??(State!=null&&State.you>=0&&State.you<State.players.Length&&State.players[State.you].auto);
+        bool CanToggleAutoPlay=>active&&(State?.phase=="play"||State?.phase=="reaction");
+        bool StatePollCurrent(int revision)=>revision==statePollRevision;
+
+        void ResetAutoPlay()
+        {
+            pendingAutoPlay=null;
+            autoPlaySending=false;
+            statePollRevision++;
+        }
+
+        void ToggleAutoPlay()
+        {
+            if(!CanToggleAutoPlay)return;
+            pendingAutoPlay=!AutoPlaying;
+            CancelHandDrag(false);
+            ClearSelection();
+            RiichiMode=false;
+            FlushAutoPlay();
+        }
+
+        void FlushAutoPlay()
+        {
+            if(!pendingAutoPlay.HasValue||autoPlaySending)return;
+            if(!CanToggleAutoPlay){pendingAutoPlay=null;return;}
+            // A reconnect (resume) can also change auto-play. Serialize it like any other command.
+            if(busy&&(!requestIsPoll||requestOperation=="resume"))return;
+            autoPlaySending=true;
+            // A state poll already in flight may carry the old auto flag or a stale network error.
+            statePollRevision++;
+            StartCoroutine(SendAutoPlay(pendingAutoPlay.Value,generation,State.audioRoom));
+        }
+
+        IEnumerator SendAutoPlay(bool enabled,int gen,string room)
+        {
+            var request=new RequestBody{op="autoPlay",enabled=enabled,token=token,room=room};
+            RoomReply reply=null;
+#if UNITY_EDITOR
+            if(ValidationAutoPlayTransport!=null)
+                yield return ValidationAutoPlayTransport(request,r=>reply=r);
+            else
+#endif
+                yield return SessionRequest(endpoint,request,r=>reply=r);
+            if(gen!=generation)yield break;
+            autoPlaySending=false;
+            if(pendingAutoPlay==enabled)pendingAutoPlay=null;
+            if(!active||State?.audioRoom!=room)yield break;
+            if(reply?.ok==true&&reply.state?.audioRoom==room){
+                message="";
+                resumingConnection=false;
+                ApplyRoomState(reply.state);
+            }else if(reply?.networkError==true){
+                message="连接中断，正在重连："+reply.error;
+            }else{
+                lobby.ShowMediumNotice("连接提示",reply?.error??"无效响应");
+            }
+            FlushAutoPlay();
+        }
+#if UNITY_EDITOR
+        public Func<RequestBody,Action<RoomReply>,IEnumerator> ValidationAutoPlayTransport;
+        public void ValidationToggleAutoPlay()=>ToggleAutoPlay();
+        public int ValidationStatePollRevision=>statePollRevision;
+        public bool ValidationStatePollCurrent(int revision)=>StatePollCurrent(revision);
+#endif
         public string PendingSessionDescription {
             get {
                 var s=savedSession;if(s==null)return "当前无进行中的牌局";
@@ -43,18 +109,22 @@ namespace YunJian.Riichi
         {return ValidEndpoint(address)&&!string.IsNullOrEmpty(credential)?new SavedSession{endpoint=address,token=credential,pin="",room="",phase="unknown",host=new Uri(address).IsLoopback}:null;}
         void CacheSession(RoomView view,string address,string credential)
         {
-            if(view==null||view.phase=="empty"||view.phase=="join"||string.IsNullOrEmpty(credential))return;
+            if(IsReplaying||view==null||view.phase=="empty"||view.phase=="join"||string.IsNullOrEmpty(credential))return;
+            ReviewCountReplayRecord();
             savedSession=new SavedSession{endpoint=address,token=credential,pin=view.pin,room=view.audioRoom,category=view.lobby?.category??"friend",phase=view.phase,round=view.round,n=view.n,host=view.host};
             string json=JsonUtility.ToJson(savedSession);
             if(!validationSession&&json!=savedSessionJson){savedSessionJson=json;PlayerPrefs.SetString(SessionKey,json);PlayerPrefs.Save();}
         }
         void ForgetSession()
         {
+            if(IsReplaying)return;
+            ReviewCountReplayRecord();
             if(savedSession!=null&&!validationSession)PlayerPrefs.DeleteKey("riichi.token:"+savedSession.endpoint);
             savedSession=null;savedSessionJson="";token="";resumingConnection=false;if(!validationSession){PlayerPrefs.DeleteKey(SessionKey);PlayerPrefs.Save();}
         }
         void ApplyRoomState(RoomView view,bool returning=false)
         {
+            if(IsReplaying || view.replay)return;
             // JsonUtility can materialize JSON null classes as empty objects.
             if(view.resourceSetup!=null&&(view.resourceSetup.revision<=0||view.resourceSetup.choices==null||view.resourceSetup.players==null))view.resourceSetup=null;
             view.resourcePeers=view.resourcePeers??new ResourcePeer[0];foreach(var peer in view.resourcePeers)peer.hashes=peer.hashes??new string[0];
@@ -68,22 +138,35 @@ namespace YunJian.Riichi
             if(State.phase=="empty"||State.phase=="join"){active=false;page="home";table.Clear();return;}
             active=true;if(returning)page="home";
             // The host restarts the match once every seat confirms the final page, so record now.
-            if(State.phase=="result"&&State.result?.matchOver==true&&State.result.standings?.Length>0){string recorded=PlayerRecord.LastMatchKey;PlayerRecord.Record(State);if(PlayerRecord.LastMatchKey!=recorded)PublishRankProfile();}
+            if(State.phase=="result"&&State.result?.matchOver==true&&State.result.standings?.Length>0){
+                ReviewCountReplayRecord();
+                RecentOpponents.Record(State);
+                string recorded=PlayerRecord.LastMatchKey;
+                PlayerRecord.Record(State);
+                if(PlayerRecord.LastMatchKey!=recorded)PublishRankProfile();
+            }
             if(!State.options.Any(x=>x.kind=="riichi"))RiichiMode=false;
             RebindSelection();if(changed)table.Render(State);effects.Accept(State);
             if(choosingKind!=null&&!State.options.Any(x=>x.kind==choosingKind))choosingKind=null;
             CacheSession(State,endpoint,token);
-            if(returning&&State.phase!="lobby")introduction.Reenter(State);
+            ClaimFinishedPaipu(State);
+            if(returning){
+                PublishRankProfile();
+                if(State.phase!="lobby")introduction.Reenter(State);
+            }
         }
         // Session requests inspect credentials without activating the table.
         // Busy is owned by the surrounding operation, excluding background polls.
         IEnumerator SessionRequest(string address,RequestBody request,Action<RoomReply> done)
         {
+            if(IsReplaying)yield break;
             if(!ValidEndpoint(address)){done(new RoomReply{networkError=true,error="无效的局域网地址"});yield break;}
             request.id=Guid.NewGuid().ToString("N");request.version=State?.version??-1;
+            if(!string.IsNullOrEmpty(request.room)&&request.room==State?.audioRoom)request.recentOpponentsAck=RecentOpponents.Acknowledgement(State);
             using(var web=new UnityWebRequest(address+"/api","POST")){
-                web.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(request)));web.downloadHandler=new DownloadHandlerBuffer();
+                web.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(request.ToWireJson()));web.downloadHandler=new DownloadHandlerBuffer();
                 web.SetRequestHeader("Content-Type","application/json");web.timeout=5;web.redirectLimit=0;
+                ReviewCountReplayNetwork();
                 yield return web.SendWebRequest();
                 if(web.result!=UnityWebRequest.Result.Success){done(new RoomReply{networkError=true,error=web.error});yield break;}
                 RoomReply reply;try{reply=RoomReply.Parse(web.downloadHandler.text);}catch{reply=null;}
@@ -106,7 +189,7 @@ namespace YunJian.Riichi
             }
             done(reply);
         }
-        public void InspectSession(string category=null){if(!Busy)StartCoroutine(InspectSessionRoutine(category));}
+        public void InspectSession(string category=null){if(!Busy&&!IsReplaying)StartCoroutine(InspectSessionRoutine(category));}
         IEnumerator InspectSessionRoutine(string category)
         {
             Busy=true;generation++;
@@ -122,7 +205,7 @@ namespace YunJian.Riichi
                 else lobby.ShowMediumNotice("牌局","当前无进行中的牌局");
             }finally{Busy=false;}
         }
-        public void ResumeSession(){if(!Busy)StartCoroutine(ResumeSessionRoutine());}
+        public void ResumeSession(){if(!Busy&&!IsReplaying)StartCoroutine(ResumeSessionRoutine());}
         IEnumerator ResumeSessionRoutine()
         {
             Busy=true;generation++;
@@ -137,7 +220,7 @@ namespace YunJian.Riichi
                 effects.Reset();resultDisplay.Reset();ApplyRoomState(reply.state,true);nextPoll=Time.unscaledTime+.65f;
             }finally{Busy=false;}
         }
-        public void EndCurrentMatch(string continueCategory=null){if(!Busy)StartCoroutine(EndMatchRoutine(continueCategory));}
+        public void EndCurrentMatch(string continueCategory=null){if(!Busy&&!IsReplaying)StartCoroutine(EndMatchRoutine(continueCategory));}
         IEnumerator EndMatchRoutine(string continueCategory)
         {
             Busy=true;generation++;
@@ -160,15 +243,13 @@ namespace YunJian.Riichi
         }
         void DrawAutoPlay(float width,float height)
         {
-            if(State.phase!="play"&&State.phase!="reaction")return;
+            if(!CanToggleAutoPlay)return;
             var bounds=new Rect(23,height-79,64,64);
             var icon=new Rect(bounds.x+6,bounds.y,52,48);GUI.DrawTexture(icon,Skin(AutoPlaying?"ob_ting_on_btn":"ob_ting_off_btn"),ScaleMode.ScaleToFit);
             NativeUiChrome.CaptionBar(new Rect(bounds.x,bounds.y+44,64,16));
             var caption=new GUIStyle(centered){font=Resources.Load<Font>("Majsoul/Lobby/Fonts/advanced"),fontSize=13,fontStyle=FontStyle.Normal};caption.normal.textColor=new Color(.69804f,.73333f,.80784f);GUI.Label(new Rect(bounds.x,bounds.y+41,64,22),"AI接管",caption);
             var a=GUI.matrix.MultiplyPoint3x4(bounds.position);var b=GUI.matrix.MultiplyPoint3x4(new Vector3(bounds.xMax,bounds.yMax,0));uiButtons.Add(Rect.MinMaxRect(a.x,a.y,b.x,b.y));
-            bool enabled=GUI.enabled;GUI.enabled&=!Busy;
-            if(GUI.Button(bounds,new GUIContent("",AutoPlaying?"点击收回操作":"点击启用AI接管"),GUIStyle.none)){ClearSelection();RiichiMode=false;StartCoroutine(Send(new RequestBody{op="autoPlay",enabled=!AutoPlaying}));}
-            GUI.enabled=enabled;
+            if(GUI.Button(bounds,new GUIContent("",AutoPlaying?"点击收回操作":"点击启用AI接管"),GUIStyle.none))ToggleAutoPlay();
         }
 #if UNITY_EDITOR
         public void DesignPreviewPendingSession(RoomView fixture)

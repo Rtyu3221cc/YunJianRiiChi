@@ -34,7 +34,7 @@ namespace YunJian.Riichi {
         public void ValidationHandBusy(bool busy,bool poll=false){Busy=busy;requestIsPoll=poll;}
         public void ValidationEndHandPointer(){validationHandInput=false;CancelHandDrag();}
 #endif
-        bool CanPointHand=>active&&State!=null&&(State.phase=="play"||State.phase=="reaction")&&!AutoPlaying&&!showRoom&&page!="settings"&&!lobby.OverlayActive&&!tableEmotes.BlocksTableInput&&!introduction.Active&&!allLast.Active&&!table.ArrangingHand;
+        bool CanPointHand=>active&&!ProfilesBlockTable&&State!=null&&(State.phase=="play"||State.phase=="reaction")&&!AutoPlaying&&!showRoom&&page!="settings"&&!lobby.OverlayActive&&!tableEmotes.BlocksTableInput&&!introduction.Active&&!allLast.Active&&!table.ArrangingHand;
         string HandDecisionKey()=>State==null?null:State.audioRoom+":"+State.matchSeq+":"+State.handSeq+":"+State.phase+":"+State.turn+":"+State.you+":"+RiichiMode+":"+string.Join(",",State.hand)+":"+State.drawn+":"+string.Join(",",State.options.Where(o=>o.kind=="discard"||o.kind=="riichi").Select(o=>o.id));
         int PressedHandIndex(){OrderedHand(State);return localHand.IndexOf(handPressId);}
         string PressedHandAction(int index){var hand=OrderedHand(State);return index<0||index>=hand.Count?null:TableRenderer.HandChoice(State,hand[index].Face,hand[index].Drawn,RiichiMode)?.id;}

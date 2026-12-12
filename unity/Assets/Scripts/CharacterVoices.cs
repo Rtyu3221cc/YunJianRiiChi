@@ -30,6 +30,7 @@ namespace YunJian.Riichi {
                 if(c==null&&character=="yiji")c=Resources.Load<AudioClip>("Majsoul/Voice/yiji-"+action);
                 clips[key]=c;
             }
+            CharacterPackService.TouchAudio(c);
             return c;
         }
         public void Stop(){

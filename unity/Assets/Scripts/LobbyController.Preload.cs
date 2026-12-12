@@ -20,7 +20,13 @@ namespace YunJian.Riichi {
         public bool StartupPreloadDone{get;private set;}
         public bool StartupCovered=>startupCover||startupCoverEnd>=0&&Now-startupCoverEnd<StartupCoverFade;
         // Editor recordings run in batch mode and start from their own lobby state.
-        void BeginStartupPreload(){startupCover=!(Application.isEditor&&Application.isBatchMode);StartCoroutine(StartupPreload());}
+        void BeginStartupPreload(){
+            startupCover=!(Application.isEditor&&Application.isBatchMode);
+#if UNITY_EDITOR
+            startupCover|=ReviewForceStartupCover;
+#endif
+            StartCoroutine(StartupPreload());
+        }
         IEnumerator StartupPreload(){
             float began=Time.realtimeSinceStartup;
             var active=CharacterRoster.Active;var home=CharacterRoster.Skin(active.character,active.skin);
@@ -29,9 +35,16 @@ namespace YunJian.Riichi {
             string background=WardrobeSelection.Get("lobbyBackground")?.texture;
             // Pack assets arrive asynchronously; keep asking until the art is drawable.
             while(Time.realtimeSinceStartup-began<StartupCoverLimit){
-                WardrobeCatalog.Texture(background);characterArt.Art(home,Now);
-                bool cardsReady=true;foreach(int skin in roomSkins)if(CharacterRoster.DisplayTexture(CharacterFraming.CardPath(skin),true)==null)cardsReady=false;
-                if(characterArt.Ready(home)&&cardsReady&&roomInterfaceWarm)break;yield return null;
+                WardrobeCatalog.Texture(background);
+                bool entranceReady=true;
+                if(EligibleGreeting(home)){
+                    characterArt.PrepareGreeting(home);
+                    entranceReady=WarmEntranceAttachment(active.character,home);
+                }else characterArt.Art(home,Now);
+                bool cardsReady=true;foreach(int skin in roomSkins)if(CharacterFraming.CardTexture(skin)==null)cardsReady=false;
+                if(characterArt.Ready(home)&&cardsReady&&roomInterfaceWarm&&
+                    (entranceReady||Time.realtimeSinceStartup-began>=GreetingWait))break;
+                yield return null;
             }
             var dorm=CurrentOutfit;CharacterFraming.FrameRect(dorm.id,"B0",new Rect(0,0,100,100),out _);
             if(startupCover){
@@ -40,7 +53,7 @@ namespace YunJian.Riichi {
                 startupCover=false;startupCoverEnd=Now;
                 if(Page==ScreenPage.Home&&!dormOpen&&!DressTableOpen&&!client.LobbyActive&&Modal=="")EnterHome(true);
             }
-            if(dorm.id!=home.id){characterArt.Art(dorm,Now);yield return null;}
+            if(dorm.id!=home.id){CharacterPackService.WarmTexture("Skins/"+dorm.id+"/full");yield return null;}
             yield return WarmWardrobe();
             StartupPreloadDone=true;
         }
@@ -55,28 +68,31 @@ namespace YunJian.Riichi {
             }
             GUI.color=color;GUI.matrix=matrix;
         }
-        int warmedActiveSkin,warmedDormSkin,illustrationWarmSerial;
+        int warmedActiveSkin;
         void WarmSelectedIllustrations(){
-            var active=CharacterRoster.Active;var skin=CharacterRoster.Skin(active.character,active.skin);
-            int dorm=dormOpen?(dormView==DormView.Skins?BrowsingSkin.id:CurrentOutfit.id):0;
-            if(warmedActiveSkin==skin.id&&warmedDormSkin==dorm)return;
-            warmedActiveSkin=skin.id;warmedDormSkin=dorm;StartCoroutine(WarmIllustration(skin,++illustrationWarmSerial));
+            var active=CharacterRoster.Active;
+            if(warmedActiveSkin==active.skin)return;
+            warmedActiveSkin=active.skin;
+            CharacterFraming.WarmCard(active.skin);
         }
-        IEnumerator WarmIllustration(CharacterSkin skin,int serial){
-            float limit=Time.realtimeSinceStartup+8;
-            while(serial==illustrationWarmSerial&&Time.realtimeSinceStartup<limit){
-                CharacterRoster.DisplayTexture(CharacterFraming.CardPath(skin.id),true);characterArt.Art(skin,Now);if(dormOpen)characterArt.Art(dormView==DormView.Skins?BrowsingSkin:CurrentOutfit,Now);
-                if(characterArt.Ready(skin)&&(!dormOpen||characterArt.Ready(dormView==DormView.Skins?BrowsingSkin:CurrentOutfit)))yield break;
-                yield return null;
-            }
+        void WarmDormCards(){
+            var role=CurrentCharacter;
+            CharacterPackService.SupersedeCardWarmup(role.key);
+            int selected=CurrentOutfit.id;
+            foreach(var skin in role.skins.OrderBy(s=>s.id==selected?0:s.id==role.defaultSkin?1:2))
+                CharacterFraming.WarmCard(skin.id);
         }
         IEnumerator WarmRoomInterface(){
             if(roomInterfaceWarming||roomInterfaceWarm)yield break;roomInterfaceWarming=true;
             roomDressLayout??=new RoomCustomizationLayout();yield return roomDressLayout.Preload();
             Resources.Load<Font>("Majsoul/Characters/Fonts/character-name-brush");
-            foreach(var role in CharacterRoster.Ordered(installedOnly:true).Take(9)){CharacterRoster.ListPortrait(role,CharacterRoster.BattleSkin(role.key));yield return null;}
+            foreach(var role in CharacterRoster.Ordered(installedOnly:true).Take(9)){
+                int skin=CharacterRoster.BattleSkin(role.key);
+                if(skin!=role.defaultSkin)CharacterPackService.WarmTexture("Skins/"+skin+"/bighead");
+                yield return null;
+            }
             var active=CharacterRoster.Active;var selected=CharacterRoster.Find(active.character);
-            foreach(var skin in selected.skins.OrderBy(s=>s.id==active.skin?0:1).Take(6)){CharacterRoster.DisplayTexture("Skins/"+skin.id+"/bighead",true);yield return null;}
+            foreach(var skin in selected.skins.OrderBy(s=>s.id==active.skin?0:1).Take(6)){CharacterPackService.WarmTexture("Skins/"+skin.id+"/bighead");yield return null;}
             roomInterfaceWarm=roomDressLayout.Warm;roomInterfaceWarming=false;
         }
         IEnumerator WarmWardrobe(){

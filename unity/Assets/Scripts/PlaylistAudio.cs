@@ -102,7 +102,7 @@ namespace YunJian.Riichi
         }
         void Update() {
             if (client == null || suspended) return;
-            roundEnvelope.Observe(client.State,client.LobbyPlaying,RoundNow);
+            roundEnvelope.Observe(client.TableView,client.LobbyPlaying,RoundNow);
             bool pause=roundEnvelope.Held&&RoundMusicGain<=.0001f;
             if(pause!=roundPaused){roundPaused=pause;foreach(var channel in channels){if(pause)channel.Pause();else channel.UnPause();}}
             string nextGroup = client.LobbyPlaying ? "mj" : "lobby";
@@ -116,7 +116,7 @@ namespace YunJian.Riichi
             if (!loading && !fading && source.clip != null && source.isPlaying && source.clip.length - source.time <= FadeSeconds) SwitchTo(Next(Group));
         }
         void UpdateRiichi(){
-            var view=client.State;int seat=LatestRiichi(view);
+            var view=client.TableView;int seat=LatestRiichi(view);
             bool play=client.LobbyPlaying&&view!=null&&(view.phase=="play"||view.phase=="reaction")&&seat>=0;
             string next=play?view.audioRoom+":"+view.handSeq+":"+seat+":"+view.players[seat].riichiOrder:null;
             if(roundEnvelope.Held&&RoundMusicGain>0)next=riichiRequested;

@@ -12,7 +12,7 @@ namespace YunJian.Riichi {
         int skinPressedCard=-1;
         string sortPressed;
         readonly NativeScroll sortScroller=new NativeScroll();bool sortRailDragging;float sortRailGrab;
-        CharacterSkin previousIllustration;
+        CharacterSkin previousIllustration,dormDisplayedSkin;
         float previousSkinBegan=-10;
         Vector2 skinDescriptionScroll;
         Vector2 dormRoleScroll;readonly CharacterPaneDrag dormRoleDrag=new CharacterPaneDrag();
@@ -37,6 +37,14 @@ namespace YunJian.Riichi {
 #if UNITY_EDITOR
         public sealed class VerticalNameReview {public Rect rect;public int size;public float step;}
         public readonly Dictionary<string,VerticalNameReview> ReviewVerticalNames=new Dictionary<string,VerticalNameReview>();
+        public int ReviewWardrobeSkin {get;private set;}
+        public Texture ReviewWardrobePortrait {get;private set;}
+        public bool ReviewWardrobePortraitReady {get;private set;}
+        public int ReviewWardrobeCards {get;private set;}
+        public int ReviewWardrobeLoadedCards {get;private set;}
+        public readonly Dictionary<string,Texture> ReviewDormHeads=new Dictionary<string,Texture>();
+        public Texture ReviewDormPortrait {get;private set;}
+        public int ReviewDormDisplayedSkin=>dormDisplayedSkin?.id??0;
 #endif
         void VerticalCharacterLabel(Rect r,string value,int size,float pitch,Color color){
             // Fit both glyph size and pitch; longer names keep a gap between glyphs.
@@ -52,6 +60,7 @@ namespace YunJian.Riichi {
         void CharacterHeader(string title){ReturnHeader(title);}
         void TickCharacterPages(){
             WarmSelectedIllustrations();
+            characterArt.PruneEvicted();
             if(dormLeaving&&Now-dormCloseBegan>=.25f){dormOpen=false;dormLeaving=false;}
             if(pageMoving&&Now-pageBegan>=PageDuration)pageMoving=false;
             if(sortClosing&&Now-sortCloseBegan>=.18f){sortOpen=false;sortClosing=false;}
@@ -69,12 +78,15 @@ namespace YunJian.Riichi {
             if(lobbyBackground!=null)GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),lobbyBackground,ScaleMode.ScaleAndCrop);else Image(new Rect(0,0,Screen.width,Screen.height),"yard",ScaleMode.ScaleAndCrop);var color=GUI.color;GUI.color=new Color(color.r,color.g,color.b,color.a*DormOpacity);Image(new Rect(0,0,Screen.width,Screen.height),"indoor",ScaleMode.ScaleAndCrop);GUI.color=color;
         }
         public void OpenDorm(){
+            CharacterRoster.Dorm=CharacterRoster.Find(CharacterRoster.Active.character);
             StopCharacterVoicePreview();characterVoiceTab=false;StopDressPreview();StartCoroutine(WarmWardrobe());
             dormOpen=true;dormLeaving=false;homeIllustrationEditing=false;roleOpen=roleClosing=false;dormView=outgoingDorm=DormView.Select;sortOpen=sortClosing=false;infoScroll=Vector2.zero;dormOpened=pageBegan=Now;pageMoving=true;characterTransition=Now-.2f;expression=0;Cue("normalflyin");
+            dormDisplayedSkin=homeDisplayedSkin;previousIllustration=null;
+            WarmDormCards();
         }
         public void OpenRoleSelection(){StopCharacterVoicePreview();dormOpen=false;roleOpen=true;roleClosing=false;rolePreview=CharacterRoster.Active.character;skinExpanded=false;randomTab=false;ResetRolePanes();roleStarted=Now;Cue("btn_appear");}
         void CloseRoleSelection(){roleClosing=true;roleOpen=false;roleClosed=Now;Cue("btn_cancel");}
-        void SetDormPage(DormView page){if(page==dormView)return;if(page!=DormView.Info)StopCharacterVoicePreview();if(dormView==DormView.Skins&&page!=DormView.Skins&&BrowsingSkin.id!=CurrentOutfit.id){previousIllustration=BrowsingSkin;previousSkinBegan=Now;}outgoingDorm=dormView;dormView=page;pageBegan=Now;pageMoving=true;appreciationDragging=zoomDragging=skinDragging=false;infoPointerPending=infoPointerDragging=infoRailDragging=false;skinWasDragged=false;skinPressedCard=-1;Cue("btn_appear");}
+        void SetDormPage(DormView page){if(page==dormView)return;if(page!=DormView.Info)StopCharacterVoicePreview();outgoingDorm=dormView;dormView=page;pageBegan=Now;pageMoving=true;appreciationDragging=zoomDragging=skinDragging=false;infoPointerPending=infoPointerDragging=infoRailDragging=false;skinWasDragged=false;skinPressedCard=-1;Cue("btn_appear");}
         bool CharacterBack(){
             if(roomCustomizationOpen){CloseRoomCustomization();return true;}
             if(dormOpen&&dormView==DormView.Wardrobe&&dressEye){dressEye=false;StopDressPreview();return true;}
@@ -88,20 +100,59 @@ namespace YunJian.Riichi {
             Cue("btn_cancel");return true;
         }
         void OpenSkins(DormView from){skinReturn=from;skinIndex=Array.FindIndex(CurrentCharacter.skins,s=>s.id==CurrentOutfit.id);skinPosition=skinFrom=skinIndex;skinMotionBegan=Now-1;skinDescriptionScroll=Vector2.zero;SetDormPage(DormView.Skins);}
-        void SelectDorm(CharacterDefinition role){StopCharacterVoicePreview();characterVoiceTab=false;previousIllustration=CurrentOutfit;previousSkinBegan=Now;CharacterRoster.Dorm=role;expression=0;characterTransition=Now;infoScroll=Vector2.zero;PlayCharacterGreeting(role.key);}
+        void SelectDorm(CharacterDefinition role){
+            StopCharacterVoicePreview();characterVoiceTab=false;
+            bool changed=CurrentCharacter.key!=role.key;
+            CharacterRoster.Dorm=role;expression=0;characterTransition=Now;infoScroll=Vector2.zero;
+            if(changed)WarmDormCards();
+            PlayCharacterGreeting(role.key);
+        }
         void PlayCharacterGreeting(string key){GetComponent<CharacterVoicePlayback>()?.Interact(key);}
         Rect DormPortrait(CharacterSkin skin){float w=1400*IllustrationAspect(CharacterRoster.Find("yiji").skins[0]);return CharacterFraming.FrameRect(skin.id,"B0",new Rect(width*.315f-w/2,130,w,1400),out _);}
         Rect AppreciatePortrait(CharacterSkin skin){var r=DormPortrait(skin);r.width*=appreciationZoom;r.height*=appreciationZoom;r.x=width*.45f-r.width/2+appreciationPan.x;r.y=100+(1080-r.height)*.35f+appreciationPan.y;return r;}
         static Rect InterpolateRect(Rect a,Rect b,float p)=>new Rect(Mathf.Lerp(a.x,b.x,p),Mathf.Lerp(a.y,b.y,p),Mathf.Lerp(a.width,b.width,p),Mathf.Lerp(a.height,b.height,p));
         CharacterSkin homeDisplayedSkin;
         void DrawHomeCharacter(Rect original){
+            if(Event.current.type!=EventType.Repaint)return;
             var active=CharacterRoster.Active;var skin=CharacterRoster.Skin(active.character,active.skin);
-            // Keep the last drawable illustration until the new still arrives.
-            // Selection and network state change immediately; the visual never blanks.
-            if(characterArt.Art(skin,Now)!=null)homeDisplayedSkin=skin;else if(homeDisplayedSkin!=null)skin=homeDisplayedSkin;
+            var art=HomeEntranceArt(active.character,skin);
+            if(art!=null)homeDisplayedSkin=skin;
+            else if(homeDisplayedSkin!=null){skin=homeDisplayedSkin;art=characterArt.Art(skin,Now);}
             var pose=homeIllustrationEditing?homeDraft:LobbyIllustrationSettings.Get(skin.id);
             float w=1400*IllustrationAspect(CharacterRoster.Find("yiji").skins[0]);
-            var r=CharacterFraming.FrameRect(skin.id,"A0",new Rect(original.center.x-w/2,130,w,1400),out bool flip);var anchor=new Vector2(original.center.x,130);r.position=anchor+(r.position-anchor)*pose.scale+new Vector2(pose.x,pose.y);r.size*=pose.scale;characterArt.Draw(r,skin,Now,flip);
+            var r=CharacterFraming.FrameRect(skin.id,"A0",new Rect(original.center.x-w/2,130,w,1400),out bool flip);var anchor=new Vector2(original.center.x,130);r.position=anchor+(r.position-anchor)*pose.scale+new Vector2(pose.x,pose.y);r.size*=pose.scale;
+            if(skin.id!=active.skin||!DrawHomeEntranceEffect(r,skin,flip,art))CharacterIllustration.DrawTexture(r,art,flip);
+        }
+        Texture DrawDormPortrait(CharacterSkin skin,Rect rect){
+            if(Event.current.type!=EventType.Repaint)return null;
+            var art=characterArt.Art(skin,Now);
+            if(art!=null&&dormDisplayedSkin?.id!=skin.id){
+                previousIllustration=dormDisplayedSkin;
+                dormDisplayedSkin=skin;
+                previousSkinBegan=Now;
+            }
+            if(art==null)return DrawPreviousDormPortrait(dormDisplayedSkin);
+
+            var color=GUI.color;
+            float fade=Mathf.Clamp01((Now-previousSkinBegan)/.18f);
+            if(previousIllustration!=null&&fade<1){
+                GUI.color=new Color(color.r,color.g,color.b,color.a*(1-fade));
+                if(DrawPreviousDormPortrait(previousIllustration)!=null)
+                    GUI.color=new Color(color.r,color.g,color.b,color.a*fade);
+                else GUI.color=color;
+            }else previousIllustration=null;
+            CharacterFraming.NativeLocal(skin.id,"B0",0,rect,out bool flip);
+            CharacterIllustration.DrawTexture(rect,art,flip);
+            GUI.color=color;
+            return art;
+        }
+        Texture DrawPreviousDormPortrait(CharacterSkin skin){
+            if(skin==null)return null;
+            var art=characterArt.Art(skin,Now);
+            var rect=DormPortrait(skin);
+            CharacterFraming.NativeLocal(skin.id,"B0",0,rect,out bool flip);
+            CharacterIllustration.DrawTexture(rect,art,flip);
+            return art;
         }
         void DrawDorm(){
             var saved=GUI.color;GUI.color=new Color(saved.r,saved.g,saved.b,saved.a*DormOpacity);
@@ -110,9 +161,18 @@ namespace YunJian.Riichi {
             var skin=dormView==DormView.Skins?BrowsingSkin:CurrentOutfit;Rect r=DormPortrait(skin);float pageProgress=Mathf.SmoothStep(0,1,(Now-pageBegan)/PageDuration);
             if(dormView==DormView.Appreciate)r=InterpolateRect(r,AppreciatePortrait(skin),pageMoving?pageProgress:1);
             else if(pageMoving&&outgoingDorm==DormView.Appreciate)r=InterpolateRect(AppreciatePortrait(skin),r,pageProgress);
-            float change=Mathf.Clamp01((Now-previousSkinBegan)/.18f);var c=GUI.color;
-            if(previousIllustration!=null&&change<1&&previousIllustration.id!=skin.id){GUI.color=new Color(c.r,c.g,c.b,c.a*(1-change));characterArt.Draw(DormPortrait(previousIllustration),previousIllustration,Now);GUI.color=c;}
-            GUI.color=new Color(c.r,c.g,c.b,c.a*(previousIllustration!=null&&change<1?change:1));CharacterFraming.NativeLocal(skin.id,"B0",0,r,out bool flip);characterArt.Draw(r,skin,Now,flip);GUI.color=c;
+#if UNITY_EDITOR
+            var portrait=DrawDormPortrait(skin,r);
+            if(Event.current.type==EventType.Repaint)ReviewDormPortrait=portrait;
+            if(dormView==DormView.Skins&&Event.current.type==EventType.Repaint){
+                ReviewWardrobeSkin=skin.id;
+                bool visible=previousIllustration==null||Now-previousSkinBegan>.002f;
+                ReviewWardrobePortrait=dormDisplayedSkin?.id==skin.id&&visible?portrait:null;
+                ReviewWardrobePortraitReady=ReviewWardrobePortrait!=null&&characterArt.Ready(skin);
+            }
+#else
+            DrawDormPortrait(skin,r);
+#endif
             bool enabled=GUI.enabled;GUI.enabled&=!dormLeaving;
             if(pageMoving&&outgoingDorm!=dormView)DrawDormPageLayer(outgoingDorm,true);
             DrawDormPageLayer(dormView,false);
@@ -152,13 +212,25 @@ namespace YunJian.Riichi {
             if(Hit(new Rect(x+150,180,Mathf.Max(250,width-x-1200),650),"character-touch")){characterArt.Play(CurrentOutfit,"click");GetComponent<CharacterVoicePlayback>()?.Interact(CurrentCharacter.key);}
         }
         float IllustrationAspect(CharacterSkin skin){if(skin.artWidth>0&&skin.artHeight>0)return (float)skin.artWidth/skin.artHeight;var t=CharacterRoster.Texture("Skins/"+skin.id+"/full");return t==null?.7f:(float)t.width/t.height;}
+        // using_1.png's fully opaque bounds (25,24)-(80,139) fit a 90-unit height,
+        // centered on x=198.5 with the opaque top at y=13 on a 204×192 card.
+        const float DormLanternScale=90f/115f;
+        const float DormLanternX=198.5f-52.5f*DormLanternScale,DormLanternY=13f-24f*DormLanternScale;
+        const float DormLanternWidth=104f*DormLanternScale,DormLanternHeight=163f*DormLanternScale;
         void DrawDormCards(bool shell=true){
+#if UNITY_EDITOR
+            if(Event.current.type==EventType.Repaint)ReviewDormHeads.Clear();
+#endif
             float x=width-1016;var panel=new Rect(x,DormPanelTop,766,DormPanelHeight);
 #if UNITY_EDITOR
             ReviewDormFrame=panel;
 #endif
             if(shell){Tint(new Rect(x+17.5f,164.3f,731,857),new Color(.008f,.006f,.02f,.72f));CSlice(panel,"bg_bound");DressTabs(panel.xMax,false);}
-            var roles=CharacterRoster.Ordered(dormStars);var cardView=new Rect(x+30,190,700,720);DragCharacterPane(dormRoleDrag,cardView,new Vector2(700,Mathf.CeilToInt(roles.Length/3f)*198+30),ref dormRoleScroll,false);GUI.BeginGroup(cardView);var previousOffset=targetOffset;targetOffset+=cardView.position;for(int i=0;i<roles.Length;i++){
+            var roles=CharacterRoster.Ordered(dormStars);var cardView=new Rect(x+30,190,700,720);DragCharacterPane(dormRoleDrag,cardView,new Vector2(700,Mathf.CeilToInt(roles.Length/3f)*198+30),ref dormRoleScroll,false);
+            string activeRole=CharacterRoster.Active.character;
+            Rect activeLantern=default;
+            GUI.BeginGroup(cardView);var previousOffset=targetOffset;targetOffset+=cardView.position;
+            for(int i=0;i<roles.Length;i++){
                 // The opaque sorting panel covers these portraits after its
                 // transition. Avoid keeping hidden cards alive in the cache.
                 if(sortOpen&&!sortClosing&&Now-sortBegan>=.18f)continue;
@@ -173,14 +245,23 @@ namespace YunJian.Riichi {
                     if(Hit(r,"dorm-character-"+role.key))CharacterResourceUi.Current.Ask(role.key,false,id=>SelectDorm(CharacterRoster.Find(id)));
                     continue;
                 }
+                if(role.key==activeRole){
+                    float u=r.width/204f;
+                    activeLantern=new Rect(r.x+DormLanternX*u,r.y+DormLanternY*u,DormLanternWidth*u,DormLanternHeight*u);
+                }
                 var star=new Rect(r.x+.15f,r.y+147,40,40);if((selected||CharacterRoster.Favorite(role.key))&&Hit(star,"dorm-star-"+role.key)){CharacterRoster.Star(role.key);continue;}if(Hit(r,"dorm-character-"+role.key))SelectDorm(role);
             }
+            if(activeLantern.width>0)CImage(activeLantern,"using_1");
             targetOffset=previousOffset;GUI.EndGroup();
             if(roles.Length==0)Label(new Rect(x+40,450,670,120),"还没有星标雀士",CText(32),CharacterGold);
             CImage(new Rect(x+472,934.3f,74,74),"btn_sort");if(Hit(new Rect(x+465,928,88,88),"character-sort"))OpenCharacterSort();DrawStarFilter(new Rect(x+551,943.8f,150,60),dormStars,"dorm-favorites",()=>dormStars=!dormStars);
         }
         void DrawCharacterCard(Rect r,CharacterDefinition role,int skin,bool selected,bool contract,bool star=true){
-            if(contract){float u=r.width/204;CImage(new Rect(r.x+19.45f*u,r.y+8.5f*u,174*u,174*u),"sushe_favor_bg");var head=CharacterRoster.ListPortrait(role,skin);if(head!=null)GUI.DrawTexture(new Rect(r.x+19.45f*u,r.y+8.5f*u,174*u,174*u),head,ScaleMode.ScaleToFit,true);CImage(r,"sushe_card_favor_outline");VerticalCharacterLabel(new Rect(r.x+2.45f*u,r.y+19.5f*u,35*u,128*u),role.name,Mathf.RoundToInt((role.name.Length>5?21:22)*u),24*u,CharacterGold);
+            if(contract){float u=r.width/204;CImage(new Rect(r.x+19.45f*u,r.y+8.5f*u,174*u,174*u),"sushe_favor_bg");var head=CharacterRoster.ListPortrait(role,skin);
+#if UNITY_EDITOR
+                if(Event.current.type==EventType.Repaint)ReviewDormHeads[role.key]=head;
+#endif
+                if(head!=null)GUI.DrawTexture(new Rect(r.x+19.45f*u,r.y+8.5f*u,174*u,174*u),head,ScaleMode.ScaleToFit,true);CImage(r,"sushe_card_favor_outline");VerticalCharacterLabel(new Rect(r.x+2.45f*u,r.y+19.5f*u,35*u,128*u),role.name,Mathf.RoundToInt((role.name.Length>5?21:22)*u),24*u,CharacterGold);
                 if(selected){var color=GUI.color;GUI.color=new Color(color.r,color.g,color.b,color.a*(.88f+.12f*Mathf.Sin(Now*4)));CImage(new Rect(r.x-16*u,r.y-10*u,228*u,214*u),"dorm-contour-glow");GUI.color=color;}
                 if(star&&(selected||CharacterRoster.Favorite(role.key)))CImage(new Rect(r.x+.15f*u,r.y+147*u,40*u,40*u),CharacterRoster.Favorite(role.key)?"sushe_card_favor_star_light":"sushe_card_favor_star_dark");return;
             }
@@ -200,10 +281,10 @@ namespace YunJian.Riichi {
             CImage(new Rect(0,0,294,51),"bf_title_bg");Label(new Rect(19.1f,-.4f,240,48),"人物介绍",NText("profile-heading",34,TextAnchor.MiddleLeft),CharacterGold);
             string[] keys={"身高：","生日：","年龄：","血型：","声优：","爱好："},values={c.height,c.birth,c.age,c.blood,c.cv,c.hobby};
             for(int i=0;i<6;i++){Label(new Rect(4,70.5f+i*36,86,32),keys[i],NText("profile-label",26,TextAnchor.MiddleLeft),CharacterGold);Label(new Rect(96,74.8f+i*36,300,32),values[i],NText("profile-body",26,TextAnchor.MiddleLeft),new Color(.85f,.85f,.9f));}
-            var portrait=new Rect(405.3f,76,204,204);CImage(portrait,"kuangbg");var head=CharacterRoster.Texture("Skins/"+CurrentOutfit.id+"/bighead");if(head!=null)GUI.DrawTexture(new Rect(portrait.x+3,portrait.y+3,198,198),head,ScaleMode.ScaleToFit);CImage(portrait,"kuangbound");CImage(new Rect(portrait.x+140,portrait.y+139,75,75),"bf_skin");if(Hit(portrait,"info-skins"))OpenSkins(DormView.Info);
+            var portrait=new Rect(405.3f,76,204,204);CImage(portrait,"kuangbg");var head=CharacterRoster.DisplayTexture("Skins/"+CurrentOutfit.id+"/bighead",true);if(head!=null)GUI.DrawTexture(new Rect(portrait.x+3,portrait.y+3,198,198),head,ScaleMode.ScaleToFit);CImage(portrait,"kuangbound");CImage(new Rect(portrait.x+140,portrait.y+139,75,75),"bf_skin");if(Hit(portrait,"info-skins"))OpenSkins(DormView.Info);
             Label(new Rect(4,286,100,32),"简介：",NText("profile-label",26,TextAnchor.MiddleLeft),CharacterGold);Label(new Rect(35,325,578,introHeight),c.description,NText("profile-body",26,TextAnchor.UpperLeft,true),new Color(.85f,.85f,.9f));
             CImage(new Rect(0,emojiTop,294,51),"bf_title_bg");Label(new Rect(19.8f,emojiTop-1.5f,240,48),"聊天表情",NText("profile-heading",34,TextAnchor.MiddleLeft),CharacterGold);
-            for(int i=0;i<c.emojis.Length;i++){var r=new Rect(i%4*155,emojiTop+84+i/4*170,150,150);var t=CharacterRoster.Texture(c.emojis[i]);if(t!=null)GUI.DrawTexture(r,t,ScaleMode.ScaleToFit);CSlice(r,"bound_emo");if(Hit(r,"character-expression-"+i))expression=i;}
+            for(int i=0;i<c.emojis.Length;i++){var r=new Rect(i%4*155,emojiTop+84+i/4*170,150,150);if(r.yMax<infoScroll.y||r.y>infoScroll.y+viewport.height)continue;var t=CharacterRoster.DisplayTexture(c.emojis[i],true);if(t!=null)GUI.DrawTexture(r,t,ScaleMode.ScaleToFit);CSlice(r,"bound_emo");if(Hit(r,"character-expression-"+i))expression=i;}
             GUI.EndScrollView();DrawInfoScrollbar(viewport,contentHeight);
         }
         void DrawInfoScrollbar(Rect r,float total){var rail=new Rect(r.xMax+19,383.5f,6.4f,622);CImage(rail,"ss_slidebar");float p=total<=r.height?0:Mathf.Clamp01(infoScroll.y/(total-r.height));CImage(new Rect(rail.center.x-17,rail.y+p*(rail.height-34),34,34),"ss_slidebtn");}
@@ -231,7 +312,7 @@ namespace YunJian.Riichi {
             if(type==EventType.ScrollWheel&&view.Contains(point)){infoScroll.y=Mathf.Clamp(infoScroll.y+delta.y*32,0,max);consumed=true;}
             infoScroll.y=Mathf.Clamp(infoScroll.y,0,max);return consumed;
         }
-        void SetSkinIndex(int next){next=Mathf.Clamp(next,0,CurrentCharacter.skins.Length-1);if(next==skinIndex)return;previousIllustration=BrowsingSkin;previousSkinBegan=Now;skinFrom=SkinPosition();skinIndex=next;skinMotionBegan=Now;skinDescriptionScroll=Vector2.zero;Cue("btn_click");}
+        void SetSkinIndex(int next){next=Mathf.Clamp(next,0,CurrentCharacter.skins.Length-1);if(next==skinIndex)return;skinFrom=SkinPosition();skinIndex=next;skinMotionBegan=Now;skinDescriptionScroll=Vector2.zero;Cue("btn_click");}
         float SkinPosition(){if(skinDragging)return skinPosition;return Mathf.Lerp(skinFrom,skinIndex,Mathf.SmoothStep(0,1,(Now-skinMotionBegan)/.25f));}
         Rect SkinCardRect(int index,float position){float d=index-position,f=Mathf.Max(.60f,1-Mathf.Abs(d)*.12f);return new Rect(width-780+d*130,128+(1-f)*160,228*f,476*f);}
         bool SkinCarouselPointer(EventType type,Vector2 point){
@@ -243,15 +324,28 @@ namespace YunJian.Riichi {
         void DrawSkinSelection(){
             DrawSkinPageMask();var ev=Event.current;if(SkinCarouselPointer(ev.type,ev.mousePosition))ev.Use();float position=SkinPosition();var c=CurrentCharacter;
             var clip=new Rect(width-1050,100,850,530);GUI.BeginGroup(clip);var targetBefore=targetOffset;targetOffset+=clip.position;
+#if UNITY_EDITOR
+            int visibleCards=0,loadedCards=0;
+#endif
             foreach(int i in Enumerable.Range(0,c.skins.Length).OrderByDescending(i=>Mathf.Abs(i-position))){
                 float d=i-position,f=Mathf.Max(.60f,1-Mathf.Abs(d)*.12f);var s=c.skins[i];var r=new Rect(width-780+d*130-clip.x,128+(1-f)*160-clip.y,228*f,476*f);if(r.xMax<0||r.x>clip.width)continue;
                 var color=GUI.color;GUI.color=new Color(color.r,color.g,color.b,color.a*Mathf.Lerp(1,.50f,Mathf.Clamp01(Mathf.Abs(d)/3)));Tint(r,new Color(.035f,.05f,.13f,.96f));
-                CharacterFraming.DrawSkinCard(r,s.id,true);CSlice(r,"skin_bound");
+                int distance=Mathf.Abs(i-skinIndex),priority=distance==0?4:distance==1?3:1;
+#if UNITY_EDITOR
+                visibleCards++;
+                if(CharacterFraming.DrawSkinCard(r,s.id,true,priority))loadedCards++;
+#else
+                CharacterFraming.DrawSkinCard(r,s.id,true,priority);
+#endif
+                CSlice(r,"skin_bound");
                 bool front=Mathf.Abs(d)<.05f;if(front)CharacterCorners(r);
                 if(s.id==CurrentOutfit.id)CImage(front?new Rect(r.x+88,r.yMax-100,156,119):new Rect(r.x+r.width*.60f,r.yMax-69*f,67*f,69*f),front?"using":"skin_using");
                 if(s.dynamic)CImage(new Rect(r.x+10*f,r.y+10*f,74*f,36*f),"spine_tip");GUI.color=color;
                 Hit(r,"skin-card-"+i,false);
             }
+#if UNITY_EDITOR
+            if(ev.type==EventType.Repaint){ReviewWardrobeCards=visibleCards;ReviewWardrobeLoadedCards=loadedCards;}
+#endif
             targetOffset=targetBefore;GUI.EndGroup();
             float x=width-920;Label(new Rect(x,640,329,60),BrowsingSkin.name,NText("skin-title",46,TextAnchor.MiddleLeft),CharacterGold);Label(new Rect(x+329.5f,655.5f,245,45),c.name,CharacterNameText(30,TextAnchor.MiddleRight),new Color(.84f,.78f,.64f));CImage(new Rect(x+6,702,566,22),"dividing_line");
             var style=NText("skin-body",30,TextAnchor.UpperLeft,true);float h=style.CalcHeight(new GUIContent(BrowsingSkin.description),575);var descriptionView=new Rect(x,735.5f,600,181);DragCharacterPane(skinDescriptionDrag,descriptionView,new Vector2(575,Mathf.Max(181,h)),ref skinDescriptionScroll,false);skinDescriptionScroll=GUI.BeginScrollView(descriptionView,skinDescriptionScroll,new Rect(0,0,575,Mathf.Max(181,h)),false,false,GUIStyle.none,GUIStyle.none);Label(new Rect(0,0,575,h),BrowsingSkin.description,style,new Color(.88f,.87f,.89f));GUI.EndScrollView();
@@ -259,10 +353,17 @@ namespace YunJian.Riichi {
                 // The lobby shows the battle character: an outfit chosen for it here applies there at once.
                 if(c.key==CharacterRoster.Active.character){CharacterRoster.Use(c.key,BrowsingSkin.id);client.PublishCharacterSelection();}
                 Cue("btn_click");}
+            DrawSkinPreviewButton(button,c.key,BrowsingSkin);
         }
         void DrawSkinPageMask(){var r=new Rect(width-1080,0,864,1080);CImage(r,"skin_page_black_bg");var t=CharacterRoster.Texture("UI/skin_page_black_bg");if(t!=null)GUI.DrawTextureWithTexCoords(new Rect(r.xMax,0,Mathf.Max(0,width+bleedLeft-r.xMax+30),1080),t,new Rect(863f/864,0,1f/864,1));}
         void FlipImage(Rect r,string key,bool x,bool y){var t=CharacterRoster.Texture("UI/"+key);if(t!=null)GUI.DrawTextureWithTexCoords(r,t,new Rect(x?1:0,y?1:0,x?-1:1,y?-1:1));}
-        void CharacterCorners(Rect r){CImage(new Rect(r.x-15,r.y-15,44,44),"select_corner");FlipImage(new Rect(r.xMax-29,r.y-15,44,44),"select_corner",true,false);FlipImage(new Rect(r.x-15,r.yMax-29,44,44),"select_corner",false,true);FlipImage(new Rect(r.xMax-29,r.yMax-29,44,44),"select_corner",true,true);}
+        void CharacterCorners(Rect r,float scale=1){
+            float outer=15*scale,inner=29*scale,size=44*scale;
+            CImage(new Rect(r.x-outer,r.y-outer,size,size),"select_corner");
+            FlipImage(new Rect(r.xMax-inner,r.y-outer,size,size),"select_corner",true,false);
+            FlipImage(new Rect(r.x-outer,r.yMax-inner,size,size),"select_corner",false,true);
+            FlipImage(new Rect(r.xMax-inner,r.yMax-inner,size,size),"select_corner",true,true);
+        }
         bool ZoomPointer(EventType type,Vector2 point,ref float value){var rail=new Rect(width-344,199.99f,88,581.643f);if(type==EventType.MouseDown&&rail.Contains(point))zoomDragging=true;if(zoomDragging&&(type==EventType.MouseDown||type==EventType.MouseDrag)){value=Mathf.Lerp(2.3f,.35f,Mathf.Clamp01((point.y-rail.y)/rail.height));return true;}if(type==EventType.MouseUp&&zoomDragging){zoomDragging=false;return true;}return false;}
         void DrawNativeZoomControls(ref float zoom,bool photo=false){
             var ev=Event.current;if(ZoomPointer(ev.type,ev.mousePosition,ref zoom))ev.Use();float x=width-341.23f;CSlice(new Rect(x,199.99f,64,581.643f),photo?"Photo/slide_scale_bottom":"bg");CImage(new Rect(x-12,158.49f,88,50),photo?"Photo/MAX":"MAX");CImage(new Rect(x-12,773.134f,88,50),photo?"Photo/MIN":"MIN");float y=Mathf.Lerp(199.99f,781.633f,Mathf.InverseLerp(2.3f,.35f,zoom));CImage(new Rect(x, y-32,64,64),photo?"Photo/slide_scale_handle":"handle");
@@ -348,7 +449,7 @@ namespace YunJian.Riichi {
         sealed class ReviewPointer {public EventType type;public Vector2 point,delta;}
         readonly Queue<ReviewPointer> reviewGuiPointer=new Queue<ReviewPointer>();
         public void ReviewQueueGuiPointer(EventType type,Vector2 point,Vector2 delta){reviewGuiPointer.Enqueue(new ReviewPointer{type=type,point=point,delta=delta});}
-        public void ReviewSettleDorm(){dormOpened=pageBegan=Now-1;pageMoving=false;dormLeaving=false;sortBegan=Now-1;previousIllustration=null;previousSkinBegan=Now-1;}
+        public void ReviewSettleDorm(){dormOpened=pageBegan=Now-1;pageMoving=false;dormLeaving=false;sortBegan=Now-1;previousIllustration=dormDisplayedSkin=null;previousSkinBegan=Now-1;}
         public void ReviewSkinIndex(int index,bool animate=true){if(animate)SetSkinIndex(index);else{skinIndex=index;skinPosition=skinFrom=index;skinMotionBegan=Now-1;}}
         public void ReviewCarouselPointer(EventType type,Vector2 p){SkinCarouselPointer(type,p);}
         public void ReviewEditHome(){OpenLobbyIllustrationEditor();}

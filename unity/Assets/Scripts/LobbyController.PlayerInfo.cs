@@ -110,32 +110,68 @@ namespace YunJian.Riichi {
             return profilePortraitClips;
         }
         void DrawProfilePortrait(Rect area,int skin) {
+            var image=CharacterFraming.CardTexture(skin);
+            if(image==null)return;
+            var matrix=GUI.matrix;
+            float PixelX(float x)=>NativePanel.Pixel(x,matrix.m00,matrix.m03);
+            float PixelY(float y)=>NativePanel.Pixel(y,matrix.m11,matrix.m13);
             foreach(var clip in ProfilePortraitClips()) {
-                GUI.BeginGroup(new Rect(area.x+clip.x,area.y+clip.y,clip.width,clip.height));
-                CharacterFraming.DrawSkinCard(new Rect(-clip.x,-clip.y,area.width,area.height),skin,true);
+                // Align shared boundaries at the current screen and popup scale.
+                float left=PixelX(area.x+clip.xMin),right=PixelX(area.x+clip.xMax);
+                float top=PixelY(area.y+clip.yMin),bottom=PixelY(area.y+clip.yMax);
+                if(right<=left||bottom<=top)continue;
+                GUI.BeginGroup(Rect.MinMaxRect(left,top,right,bottom));
+                // Keep the portrait in the same place while its clip origin moves.
+                CharacterFraming.DrawSkinCard(new Rect(area.x-left,area.y-top,area.width,area.height),skin,image);
                 GUI.EndGroup();
             }
         }
         Rect ProfileRect(float x,float y,float w,float h)=>new Rect(width/2-960+x,y,w,h);
-        public void OpenPlayerInfo(){infoDialog="";infoTab=0;trendKey="";playerInfoScroll.Offset=0;OpenModal(PlayerInfoModal);}
+        RecentOpponent infoOpponent;
+        bool tablePlayerInfo;
+        float tableCardReceivedAt;
+        const float TableCardOpenDuration = .095f, TableCardPortraitDelay = .03f, TableCardCloseDuration = .10f;
+        float ModalCloseDuration => Modal == PlayerInfoModal && tablePlayerInfo ? TableCardCloseDuration : .15f;
+        float TableCardBodyAt => Mathf.Max(modalStarted + TableCardOpenDuration, tableCardReceivedAt);
+        internal bool TableProfileWaiting => Modal == PlayerInfoModal && tablePlayerInfo && !modalClosing && infoOpponent == null;
+        int ownInfoPlayers=4, ownTrendCount=50;
+        public void OpenPlayerInfo()=>OpenPlayerInfo(null);
+        internal void OpenTablePlayerInfo(int players) => OpenPlayerInfo(null, players);
+        internal void FinishTablePlayerInfo(PublicOpponentCard card)
+        {
+            if(!TableProfileWaiting)return;
+            infoOpponent=new RecentOpponent { card = card };
+            tableCardReceivedAt=Now;
+        }
+        void OpenPlayerInfo(RecentOpponent subject,int tablePlayers=0){
+            if(infoOpponent==null&&!tablePlayerInfo){ownInfoPlayers=infoPlayers;ownTrendCount=trendCount;}
+            tablePlayerInfo=tablePlayers==3||tablePlayers==4;
+            infoOpponent=subject;infoDialog="";infoTab=0;trendKey="";playerInfoScroll.Offset=0;
+            infoPlayers=tablePlayerInfo?tablePlayers:subject==null?ownInfoPlayers:4;trendCount=subject==null?ownTrendCount:50;
+            OpenModal(PlayerInfoModal);
+        }
         Rect PlayerInfoFrame=>ProfileRect(40,14,1836,1052);
-        Rect InfoDialogRect=>infoDialog=="rank"?new Rect(width/2-560,52,1120,976):infoDialog=="titles"?ProfileRect(259.35f,179.4f,1314.94f,841.55f):infoDialog=="rename"?ProfileRect(534.02f,267.73f,835.48f,550.12f):new Rect(width/2-520,250,1040,560);
+        Rect InfoDialogRect=>infoDialog=="rank"?new Rect(width/2-560,52,1120,976):infoDialog=="titles"?ProfileRect(259.35f,179.4f,1314.94f,841.55f):infoDialog=="rename"?ProfileRect(534.02f,267.73f,835.48f,550.12f):infoDialog=="remark"?ProfileRect(387.82f,181.34f,1139.66f,717.36f):new Rect(width/2-520,250,1040,560);
         Rect PlayerInfoBounds=>infoDialog==""?PlayerInfoFrame:InfoDialogRect;
         void PlayerInfoDismiss(){if(infoDialog!=""){infoDialog="";Cue("btn_cancel");}else CloseModal();}
         bool PlayerInfoBack(){if(Modal!=PlayerInfoModal||infoDialog=="")return false;infoDialog="";Cue("btn_cancel");return true;}
         void OpenInfoDialog(string name){infoDialog=name;infoDialogStarted=Now;titleScroll.Offset=0;renameError="";if(name=="rename")renameText="";Cue("btn_appear");}
 
-        bool InfoButton(Rect r,string value,string id,bool selected=false) {
+        bool InfoButton(Rect r,string value,string id,GUIStyle style=null) {
             var visual=ControlRect(r,id,advancedStyle.buttonClickScale);
             ProfileSlice(visual,"smallButtonBg");
-            ControlLabel(new Rect(visual.x+9,visual.y+7,visual.width-18,visual.height-14),r,value,NText("profile-heading",40),selected?CharacterGold:ProfileRgb(0x5e83af));
+            ControlLabel(new Rect(visual.x+9,visual.y+7,visual.width-18,visual.height-14),r,value,style??NText("profile-heading",40),ProfileRgb(0x5e83af));
             if(!Hit(r,id))return false;
             Pulse(id);return true;
         }
         void InfoHeading(Rect r,string value) {
             ProfileImage(new Rect(r.x,r.y+27,242,28),"Native/ClassTitleBg",ScaleMode.StretchToFill);
-            Label(new Rect(r.x+11,r.y,r.width-11,50),value,NText("profile-heading",40,TextAnchor.MiddleLeft),CharacterGold);
+            Label(new Rect(r.x+11,r.y,r.width-11,50),value,InfoHeadingStyle(),CharacterGold);
         }
+        GUIStyle InfoHeadingStyle() => infoOpponent == null
+            ? NText("profile-heading",40,TextAnchor.MiddleLeft) : FriendBrush(40,TextAnchor.MiddleLeft);
+        GUIStyle InfoNumber(int size,TextAnchor align=TextAnchor.MiddleCenter) =>
+            infoOpponent==null?ProfileNumber(size,align):FriendDetail(size,align);
         // Draws a rank badge with stars (tiers) or the 魂天 level digits.
         void RankBadge(Rect r,int level,int players){
             ProfileImage(r,"Rank/"+(players==3?"sanma_":"sima_")+RankArt[RankRules.Tier(level)]);
@@ -152,29 +188,44 @@ namespace YunJian.Riichi {
         static void Outline(Rect r,Color c,float width,float radius){GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,c,width,radius);}
 
         // Coordinates are transcribed from UI_PlayerInfo.prefab on its 1920x1080 canvas.
-        void DrawPlayerInfo() {
-            NativePanel.ScreenShade(new Color(0,0,0,.35f));
+        void DrawPlayerInfo(RecentOpponent subject) {
             var savedMatrix=GUI.matrix;var savedColor=GUI.color;bool wasEnabled=GUI.enabled;
             if(infoDialog!="")GUI.enabled=false;
             var frame=PlayerInfoFrame;
             float age=Now-(modalClosing?closeStarted:modalStarted);string clip=modalClosing?"ui_popout":"ui_pop";
             float pop=Mathf.Max(.001f,Sample(clip,3,0,age,1)),alpha=Mathf.Clamp01(Sample(clip,1574349066,0,age,1));
+            if(tablePlayerInfo){
+                if(modalClosing){
+                    float t=Mathf.Clamp01(age/TableCardCloseDuration);
+                    pop=1-.33f*(1-Mathf.Pow(1-t,3));alpha=1-t;
+                }else{
+                    float t=Mathf.Clamp01(age/TableCardOpenDuration);
+                    pop=.70f+.30f*NativePanel.BackOut(t);alpha=Mathf.Clamp01(age/.035f);
+                }
+            }
+            NativePanel.ScreenShade(new Color(0,0,0,tablePlayerInfo ? .10f*alpha : .35f));
             GUI.matrix*=Matrix4x4.TRS(new Vector3(frame.center.x*(1-pop),frame.center.y*(1-pop)),Quaternion.identity,new Vector3(pop,pop,1));
             GUI.color*=new Color(1,1,1,alpha);
             DrawProfileFrame(frame,ProfileRect(62,32,1796,1016));
             ProfileImage(ProfileRect(1788,58.5f,44,43),"Native/pop2_close",ScaleMode.StretchToFill);
             if(Hit(ProfileRect(1760,30,100,100),"closeModal"))CloseModal();
+            if(tablePlayerInfo&&(subject==null||(modalClosing?closeStarted:Now)<TableCardBodyAt)){GUI.matrix=savedMatrix;GUI.color=savedColor;GUI.enabled=wasEnabled;return;}
             ProfileTint(ProfileRect(600,51.525f,4,976.95f),"Native/seperateLine1",new Color(1,1,1,.298f));
             var portrait=ProfileRect(85.5f,61.5f,448,957);
             ProfileImage(ProfileRect(84.5f,59,450,962),"Native/illustBg",ScaleMode.StretchToFill);
-            var active=CharacterRoster.Active;var skin=CharacterRoster.Skin(active.character,active.skin);
-            DrawProfilePortrait(portrait,skin.id);
+            var opponent=subject?.card;var active=CharacterRoster.Active;
+            var skin=CharacterRoster.Skin(opponent?.character??active.character,opponent?.skin??active.skin);
+            if(!tablePlayerInfo||!modalClosing&&Now>=TableCardBodyAt+TableCardPortraitDelay)DrawProfilePortrait(portrait,skin.id);
             ProfileSlice(ProfileRect(77.5f,51.5f,464,976),"illustFrame");
-            DrawProfileIdentity();
+            DrawProfileIdentity(opponent);
+            if(tablePlayerInfo)DrawTableAchievements(opponent?.achievements);
             DrawProfileTabs();
-            var mode=PlayerRecord.Mode(InfoTabs[infoTab],infoPlayers);
-            var view=ProfileRect(675,299.5f,1128,707);
-            ProfileSlice(ProfileRect(665,284.5f,1180,730),"PageBg");
+            var category=InfoTabs[infoTab];
+            var local=opponent==null?PlayerRecord.Mode(category,infoPlayers):null;
+            var remote=opponent?.Mode(category,infoPlayers);
+            float offsetY=tablePlayerInfo?80:0;
+            var view=ProfileRect(675,299.5f+offsetY,1128,707-offsetY);
+            ProfileSlice(ProfileRect(665,284.5f+offsetY,1180,730-offsetY),"PageBg");
             const float contentHeight=655;
             playerInfoScroll.Input(view,contentHeight);
             var offset=targetOffset;
@@ -182,10 +233,10 @@ namespace YunJian.Riichi {
             GUI.BeginGroup(new Rect(0,-playerInfoScroll.Offset,1128,contentHeight));
             targetOffset=offset+view.position-new Vector2(0,playerInfoScroll.Offset);
             profileSliceClip=new Rect(0,playerInfoScroll.Offset,view.width,view.height);
-            DrawFeaturedHand(new Rect(0,0,1128,210),mode);
-            DrawStyle(new Rect(25,210,480,220),mode);
-            DrawHighlights(new Rect(524.1f,210,580,220),mode);
-            DrawTrend(new Rect(25,430,1075,225),mode);
+            DrawFeaturedHand(remote?.best??local?.best,opponent==null);
+            DrawStyle(new Rect(25,210,480,220),remote?.totals??local?.totals);
+            DrawHighlights(new Rect(524.1f,210,580,220),remote?.highlights??local?.highlights);
+            DrawTrend(new Rect(25,430,1075,225),local?.games,remote?.places);
             profileSliceClip=default;GUI.EndGroup();GUI.EndGroup();targetOffset=offset;
             NativePanel.Scrollbar(view.xMax+18,view.y,view.height,playerInfoScroll.Offset,contentHeight);
             GUI.matrix=savedMatrix;GUI.color=savedColor;GUI.enabled=wasEnabled;
@@ -199,18 +250,23 @@ namespace YunJian.Riichi {
             Image(new Rect(background.xMax-396,background.yMax-104,396,104),"Sprites/Necessary/decorate_right");
             Slice(frame,"Sprites/Necessary/frame",90,false);
         }
-        void DrawProfileIdentity() {
-            PlayerTitles.DrawTitle(ProfileRect(670,60,339,65),PlayerRecord.Title,text);
+        void DrawProfileIdentity(PublicOpponentCard opponent) {
+            PlayerTitles.DrawTitle(ProfileRect(670,60,339,65),opponent?.titleId??PlayerRecord.Title,opponent==null?text:FriendBody(30));
             ProfileSlice(ProfileRect(671.5f,131,336,76),"nameBg");
-            Label(ProfileRect(679,149.5f,321,39),client.LobbyNickname,NText("profile-body",30),Color.white);
-            if(InfoButton(ProfileRect(1032,56,210,76),"查看称号","infoTitles"))OpenInfoDialog("titles");
-            if(InfoButton(ProfileRect(1032,132,210,76),"更改昵称","infoRename"))OpenInfoDialog("rename");
-            var rank=PlayerRecord.Rank(infoPlayers);
+            Label(ProfileRect(679,149.5f,321,39),opponent?.name??client.LobbyNickname,opponent==null?NText("profile-body",30):FriendBody(30),Color.white);
+            if(opponent==null){
+                if(InfoButton(ProfileRect(1032,56,210,76),"查看称号","infoTitles"))OpenInfoDialog("titles");
+                if(InfoButton(ProfileRect(1032,132,210,76),"更改昵称","infoRename"))OpenInfoDialog("rename");
+            }else if(!tablePlayerInfo){
+                // The original "!" beside it reports a player; there is no report service offline.
+                if(InfoButton(ProfileRect(1032.2f,132,210,76),RemarkTitle,"infoRemark",FriendBrush(40)))OpenRemark();
+            }
+            var rank=opponent?.Rank(infoPlayers)??PlayerRecord.Rank(infoPlayers);
             RankBadge(ProfileRect(1610.9f,58,153.6f,153.6f),rank.level,infoPlayers);
             var target=ProfileRect(1410,50,360,180);
             if(Hit(target,"infoRank"))OpenInfoDialog("rank");
             RankStars(ProfileRect(1445.8f,77.65f,49.5f,47.7f),rank.level);
-            Label(ProfileRect(1431,128.8f,174.5f,32.76f),RankRules.Progress(rank),ProfileNumber(30),ProfileRgb(0x62a9da));
+            Label(ProfileRect(1431,128.8f,174.5f,32.76f),RankRules.Progress(rank),InfoNumber(30),ProfileRgb(0x62a9da));
             ProfileImage(ProfileRect(1446.7f,159.8f,143.2f,21),"Native/bg-exp",ScaleMode.StretchToFill);
             float fraction=Mathf.Clamp01(rank.points/(float)RankRules.Promote(rank.level));
             if(fraction>0)GUI.DrawTextureWithTexCoords(ProfileRect(1446.7f,159.8f,143.2f*fraction,21),ProfileArt("Native/rankexp"),new Rect(0,0,fraction,1));
@@ -226,22 +282,45 @@ namespace YunJian.Riichi {
                 if(Hit(r,"infoPlayers"+players)&&infoPlayers!=players){infoPlayers=players;trendKey="";playerInfoScroll.Offset=0;}
             }
             for(int i=0;i<3;i++) {
-                var r=ProfileRect(i==0?694.8f:i==1?902.8f:1109.8f,i==1?215.4f:214.2f,225,76);
+                var r=ProfileRect(i==0?694.8f:i==1?902.8f:1109.8f,(i==1?215.4f:214.2f)+(tablePlayerInfo?70:0),225,76);
                 ProfileSlice(r,i==infoTab?"tabInsideSelected":"tabInsideNormal");
                 Label(new Rect(r.x+21,r.y+15,174,46),InfoModeNames[i],ProfileSourceLabel(40),i==infoTab?ProfileRgb(0xedb26f):ProfileRgb(0x9ba1b2));
                 if(Hit(r,"infoTab"+i)&&infoTab!=i){infoTab=i;trendKey="";playerInfoScroll.Offset=0;}
             }
         }
-        void DrawFeaturedHand(Rect r,ModeRecord mode) {
-            InfoHeading(new Rect(23.7f,3.3f,300,50),"精选和牌");
-            float editX=35.5f+NText("profile-heading",40).CalcSize(new GUIContent("精选和牌")).x;
-            ProfileImage(new Rect(editX,3.3f,50,50),"Native/IconEdit");
-            if(Hit(new Rect(editX-10,-6.7f,70,70),"infoFeaturedHelp"))OpenInfoDialog("featured");
-            var best=mode?.best;
+        void DrawTableAchievements(PublicAchievementCounts counts)
+        {
+            // UI_PlayerInfo/Root/PageMJStatistics/Achievement, centered at y=255.
+            ProfileSlice(ProfileRect(665,220,1180,70),"PageBg");
+            Label(ProfileRect(675.6f,228.15f,150,53.7f),"成就",FriendBrush(38),InfoMuted);
+            ProfileTint(ProfileRect(835,235,5,40),"Native/seperateLine1",new Color(1,1,1,.30f));
+            float[] x={986.7f,1251.3f,1516.4f};
+            string[] icons={"trophy_gold","trophy_sliver","trophy_copper"};
+            int[] values={counts?.gold??-1,counts?.silver??-1,counts?.bronze??-1};
+            for(int i=0;i<3;i++){
+                ProfileImage(ProfileRect(x[i]-26.25f,230,52.5f,50),"Native/"+icons[i]);
+                Label(ProfileRect(x[i]+33,228,95,54),values[i]<0?"—":values[i].ToString(),ProfileAchievementNumber(),InfoText);
+            }
+        }
+
+#if UNITY_EDITOR
+        public bool ReviewTableCardOpen => Modal==PlayerInfoModal && tablePlayerInfo && !modalClosing;
+        public string ReviewTableCardName => Modal==PlayerInfoModal&&tablePlayerInfo?infoOpponent?.card?.name:null;
+        public bool ReviewTableCardBody => ReviewTableCardOpen && infoOpponent!=null && Now>=TableCardBodyAt;
+        public bool ReviewTableCardPortrait => ReviewTableCardBody && Now>=TableCardBodyAt+TableCardPortraitDelay;
+#endif
+
+        void DrawFeaturedHand(BestHand best,bool editable) {
+            InfoHeading(new Rect(23.7f,3.3f,300,50),editable?"精选和牌":"精選和牌");
+            if(editable){
+                float editX=35.5f+NText("profile-heading",40).CalcSize(new GUIContent("精选和牌")).x;
+                ProfileImage(new Rect(editX,3.3f,50,50),"Native/IconEdit");
+                if(Hit(new Rect(editX-10,-6.7f,70,70),"infoFeaturedHelp"))OpenInfoDialog("featured");
+            }
             if(best==null||!best.Exists) {
                 ProfileSlice(new Rect(35,70,1052,116.5f),"emptyBg");
                 ProfileImage(new Rect(972.5f,103.75f,101,75),"Native/emptyCat");
-                Label(new Rect(226,97.35f,670,61.8f),"暂无记录，请加油",ProfileNumber(30),ProfileRgb(0x73798c));return;
+                Label(new Rect(226,97.35f,670,61.8f),"暂无记录，请加油",InfoNumber(30),ProfileRgb(0x73798c));return;
             }
             string background=best.limit!=null&&best.limit.Contains("役满")?"bigHubg3":"bigHuBg2";
             ProfileImage(new Rect(24,20,1080,180),"Native/"+background,ScaleMode.StretchToFill);
@@ -265,42 +344,43 @@ namespace YunJian.Riichi {
             }
             x+=pitch*.5f;Tile(best.tile);
         }
-        void DrawStyle(Rect r,ModeRecord mode) {
-            InfoHeading(new Rect(r.x,r.y+3.6f,280,50),"风格属性");
-            float helpX=r.x+11.8f+NText("profile-heading",40).CalcSize(new GUIContent("风格属性")).x;
+        void DrawStyle(Rect r,ModeTotals totals) {
+            string heading=infoOpponent==null?"风格属性":"風格屬性";
+            InfoHeading(new Rect(r.x,r.y+3.6f,280,50),heading);
+            float helpX=r.x+11.8f+InfoHeadingStyle().CalcSize(new GUIContent(heading)).x;
             var help=new Rect(helpX,r.y+3.6f,50,50);ProfileImage(help,"Native/iconHelp");
             if(Hit(help,"infoStyleHelp"))OpenInfoDialog("style");
-            var style=PlayerRecord.Style(mode?.totals);int[] values={style.attack,style.defense,style.speed,style.luck};
-            string[] names={"攻","防","速","运"};Color[] colors={ProfileRgb(0xff637d),ProfileRgb(0x46d277),ProfileRgb(0x39b9be),ProfileRgb(0xbe7b39)};
+            var style=PlayerRecord.Style(totals);int[] values={style.attack,style.defense,style.speed,style.luck};
+            string[] names={"攻","防","速",infoOpponent==null?"运":"運"};Color[] colors={ProfileRgb(0xff637d),ProfileRgb(0x46d277),ProfileRgb(0x39b9be),ProfileRgb(0xbe7b39)};
             for(int i=0;i<4;i++) {
                 float row=i==2?65.9f:i==3?97.9f:i*32.7f;
-                Label(new Rect(r.x+24.5f,r.y+65.1f+row,28,35),names[i],ProfileNumber(28,TextAnchor.MiddleLeft),colors[i]);
-                Label(new Rect(r.x+68.5f,r.y+65.1f+row,70,35),values[i].ToString(),ProfileNumber(28,TextAnchor.MiddleLeft),ProfileRgb(0xd2f2f2));
+                Label(new Rect(r.x+24.5f,r.y+65.1f+row,28,35),names[i],InfoNumber(28,TextAnchor.MiddleLeft),colors[i]);
+                Label(new Rect(r.x+68.5f,r.y+65.1f+row,70,35),values[i].ToString(),InfoNumber(28,TextAnchor.MiddleLeft),ProfileRgb(0xd2f2f2));
             }
             var chart=new Rect(r.x+235,r.y+35.4f,160,160);
             ProfileImage(chart,"Native/radarBg");GUI.DrawTexture(chart,Radar(values),ScaleMode.ScaleToFit,true);
-            var axis=ProfileNumber(24);
+            var axis=InfoNumber(24);
             Label(new Rect(chart.center.x-40,chart.y-26.75f,80,38),"攻",axis,colors[0]);
             Label(new Rect(chart.center.x-40,chart.y+148.79f,80,38),"防",axis,colors[1]);
-            Label(new Rect(chart.x-75.8f,chart.center.y-19,80,38),"速",ProfileNumber(24,TextAnchor.MiddleRight),colors[2]);
-            Label(new Rect(chart.x+157.1f,chart.center.y-19,80,38),"运",ProfileNumber(24,TextAnchor.MiddleLeft),colors[3]);
+            Label(new Rect(chart.x-75.8f,chart.center.y-19,80,38),"速",InfoNumber(24,TextAnchor.MiddleRight),colors[2]);
+            Label(new Rect(chart.x+157.1f,chart.center.y-19,80,38),names[3],InfoNumber(24,TextAnchor.MiddleLeft),colors[3]);
         }
-        void DrawHighlights(Rect r,ModeRecord mode) {
-            var h=mode?.highlights??new HighlightCounts();
+        void DrawHighlights(Rect r,HighlightCounts highlights) {
+            var h=highlights??new HighlightCounts();
             var badges=new[]{(3,h.yakuman),(4,h.kazoe),(1,h.sanbaiman),(5,h.baiman),(6,h.nagashi),(2,h.doubleRiichi)}.Where(item=>item.Item2>0).ToArray();
-            InfoHeading(new Rect(r.x,r.y+2.5f,300,50),"高光时刻");
+            InfoHeading(new Rect(r.x,r.y+2.5f,300,50),infoOpponent==null?"高光时刻":"高光時刻");
             if(badges.Length==0)return;
             for(int i=0;i<badges.Length;i++) {
                 float pitch=badges.Length<=5?114:94;
                 var icon=new Rect(r.x+15.9f+i*pitch,r.y+66.4f,90,90);
                 ProfileImage(icon,"Native/"+badges[i].Item1);
-                Label(new Rect(icon.x-5,icon.y+87.5f,100,36),badges[i].Item2.ToString(),ProfileNumber(26),ProfileRgb(0xd2f2f2));
+                Label(new Rect(icon.x-5,icon.y+87.5f,100,36),badges[i].Item2.ToString(),InfoNumber(26),ProfileRgb(0xd2f2f2));
             }
         }
-        void DrawTrend(Rect r,ModeRecord mode) {
-            InfoHeading(new Rect(24,r.y,300,50),"最近走势");
+        void DrawTrend(Rect r,List<MatchEntry> localGames,int[] remotePlaces) {
+            InfoHeading(new Rect(24,r.y,300,50),infoOpponent==null?"最近走势":"最近走勢");
             int index=Array.IndexOf(TrendCounts,trendCount);if(index<0)index=2;
-            var counter=ProfileNumber(26);string caption="最近"+trendCount+"战";
+            var counter=InfoNumber(26);string caption="最近"+trendCount+(infoOpponent==null?"战":"戰");
             float captionWidth=counter.CalcSize(new GUIContent(caption)).x;
             var plusHit=new Rect(1059.25f,r.y-4,60,60);
             var minusHit=new Rect(plusHit.x-captionWidth-60,r.y-4,60,60);
@@ -312,11 +392,13 @@ namespace YunJian.Riichi {
             if(Hit(plusHit,"infoTrendMore",index<2))trendCount=TrendCounts[index+1];
             var plot=new Rect(100.1f,r.y+76,1000,infoPlayers==4?102:68);
             for(int i=0;i<infoPlayers;i++) {
-                Label(new Rect(35.5f,plot.y+i*34-20,50,40),(i+1)+"位",ProfileNumber(24),ProfileRgb(0xd2f2f2));
+                Label(new Rect(35.5f,plot.y+i*34-20,50,40),(i+1)+"位",InfoNumber(24),ProfileRgb(0xd2f2f2));
                 Fill(new Rect(plot.x,plot.y+i*34,plot.width,1),new Color(1,1,1,.06f));
             }
-            var games=(mode?.games??new List<MatchEntry>()).Where(game=>game!=null&&game.place>=1&&game.place<=infoPlayers).ToList();
-            games=games.Skip(Mathf.Max(0,games.Count-trendCount)).ToList();
+            var placements=remotePlaces!=null?remotePlaces.Select(place=>(place,score:0)):
+                (localGames??Enumerable.Empty<MatchEntry>()).Where(game=>game!=null).Select(game=>(game.place,game.score));
+            var games=placements.Where(game=>game.place>=1&&game.place<=infoPlayers).ToList();
+            if(games.Count>trendCount)games.RemoveRange(0,games.Count-trendCount);
             if(games.Count==0)return;
             string key=infoPlayers+":"+trendCount+":"+string.Join(",",games.Select(game=>game.place));
             if(trendTexture==null)trendTexture=new Texture2D(1040,142,TextureFormat.RGBA32,false){filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
@@ -372,6 +454,7 @@ namespace YunJian.Riichi {
             var r=InfoDialogRect;float age=Now-infoDialogStarted;float scale=Mathf.Max(.001f,Sample("ui_pop",3,0,age,1));
             var matrix=GUI.matrix;var color=GUI.color;GUI.matrix=GUI.matrix*Matrix4x4.TRS(new Vector3(r.center.x*(1-scale),r.center.y*(1-scale)),Quaternion.identity,new Vector3(scale,scale,1));
             GUI.color=new Color(color.r,color.g,color.b,color.a*Mathf.Clamp01(Sample("ui_pop",1574349066,0,age,1)));
+            if(infoDialog=="remark"){DrawRemark(r);GUI.matrix=matrix;GUI.color=color;return;}
             if(infoDialog=="titles")DrawProfileFrame(r,ProfileRect(282.4f,197.49f,1274.01f,805.82f));
             else if(infoDialog=="rename")DrawProfileFrame(r,ProfileRect(558.13f,286.19f,793.48f,513.14f));
             else NativePanel.Frame(r);
@@ -392,7 +475,7 @@ namespace YunJian.Riichi {
         void DrawRankTable(Rect r,GUIStyle heading){
             bool three=infoPlayers==3;Label(new Rect(r.x,r.y+30,r.width,70),(three?"三麻":"四麻")+"段位说明",heading,CharacterGold);
             string[] head={"段位级别","初始分","升级分",(three?"第三名":"第四名")+"减分"};float[] col={230,190,190,250};float tx=r.center.x-col.Sum()/2,ty=r.y+104,row=41;
-            var cell=NText("profile-body",24);var cur=PlayerRecord.Rank(infoPlayers);
+            var cell=NText("profile-body",24);var cur=infoOpponent?.card.Rank(infoPlayers)??PlayerRecord.Rank(infoPlayers);
             for(int i=-1;i<15;i++){
                 float rx=tx;var bg=new Rect(tx,ty+(i+1)*row,col.Sum(),row-2);Fill(bg,i==-1?new Color(.16f,.2f,.3f):i==cur.level?new Color(.35f,.28f,.12f):new Color(.1f,.13f,.2f));
                 string[] v=i<0?head:new[]{RankRules.Tiers[i/3]+(i%3+1)+"星",RankRules.Start(i).ToString(),RankRules.Promote(i).ToString(),RankRules.LastPenalty(i,infoPlayers,false)+" / "+RankRules.LastPenalty(i,infoPlayers,true)};

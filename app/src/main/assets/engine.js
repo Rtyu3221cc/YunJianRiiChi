@@ -40,17 +40,316 @@ function publicCharacter(p,phase,prepared=false){const lobby=phase==='lobby'&&!p
 // Each device keeps its own ranked record; rooms only relay the published level
 // (0-14: 初心1..雀圣3, 15+: 魂天 Lv) and the equipped title for display.
 function rankProfile(v){const level=x=>Number.isInteger(x)&&x>=0&&x<=64?x:0;return v&&typeof v==='object'&&v.set!==false?{set:true,rank4:level(v.rank4),rank3:level(v.rank3),title:String(v.title||'').slice(0,32),...(/^(traveler|queshi|quejie|quehao|quesheng|hunTian|firstYakuman|hundred|[0-9]{6})$/.test(v.titleId||'')?{titleId:v.titleId}:{})}:undefined}
+const CARD_LIMIT=6*1024, RECENT_LIMIT=120;
+const CARD_MODES=['ranked','friend','competition'];
+const CARD_TOTALS=['matches','hands','wins','tsumo','dealIns','riichi','calls','winTurns','winPoints','ura'];
+const CARD_HIGHLIGHTS=['yakuman','kazoe','sanbaiman','baiman','nagashi','doubleRiichi'];
+const CARD_LIMIT_NAMES=['满贯','跳满','倍满','三倍满','累计役满','役满','2倍役满','3倍役满','4倍役满','5倍役满','6倍役满'];
+const cardInt=(v,max=1000000000)=>Number.isInteger(v)&&v>=0?Math.min(v,max):0;
+const cardFields=(v,keys)=>Object.fromEntries(keys.filter(k=>Number.isInteger(v?.[k])&&v[k]>0).map(k=>[k,cardInt(v[k])]));
+const cardTile=v=>typeof v==='string'&&/^(?:[mps][0-9]|z[1-7])$/.test(v);
+const cardMeld=v=>typeof v==='string'&&v.length<=6&&M.Shoupai.valid_mianzi(v)===v;
+function cleanCardMode(m){
+ const b=m.best, totals=cardFields(m.totals,CARD_TOTALS);
+ totals.places=Array.from({length:4},(_,i)=>cardInt(m.totals?.places?.[i]));
+ const best=b&&cardTile(b.tile)&&Array.isArray(b.tiles)&&b.tiles.length<=14&&b.tiles.every(cardTile)&&
+  Array.isArray(b.melds)&&b.melds.length<=4&&b.melds.every(cardMeld)?
+  {tile:b.tile,tiles:b.tiles,melds:b.melds,ron:b.ron===true,limit:CARD_LIMIT_NAMES.includes(b.limit)?b.limit:'',
+   fanshu:cardInt(b.fanshu,128),fu:cardInt(b.fu,200),damanguan:cardInt(b.damanguan,16),defen:cardInt(b.defen)}:undefined;
+ const places=Array.isArray(m.places)?m.places.slice(-50).filter(x=>Number.isInteger(x)&&x>=1&&x<=m.n):[];
+ return {category:m.category,n:m.n,totals,highlights:cardFields(m.highlights,CARD_HIGHLIGHTS),places,...(best?{best}:{})};
+}
+function updatePublicCard(p,v){
+ if(v?.schema!==1||typeof v.playerId!=='string'||!(/^[1-9][0-9]{8}$/).test(v.playerId))return;
+ // A joined seat keeps the identity it advertised. A replacement gets a fresh token and card.
+ if(p.publicCard&&p.publicCard.playerId!==v.playerId)return;
+ const rank=r=>({level:cardInt(r?.level,64),points:cardInt(r?.points,1000000)});
+ const rank4=rank(v.rank4),rank3=rank(v.rank3);
+ const titleId=(typeof v.titleId==='string'&&rankProfile({titleId:v.titleId}).titleId)||'traveler';
+ const base={schema:1,playerId:v.playerId,titleId,rank4,rank3,peak4:Math.max(rank4.level,cardInt(v.peak4,64)),peak3:Math.max(rank3.level,cardInt(v.peak3,64))};
+ const medals=v.achievements;
+ if(medals&&['gold','silver','bronze'].every(k=>Number.isInteger(medals[k])&&medals[k]>=0))
+  base.achievements={gold:cardInt(medals.gold,999),silver:cardInt(medals.silver,999),bronze:cardInt(medals.bronze,999)};
+ const modes=[];
+ if(Array.isArray(v.modes))for(const m of v.modes.slice(0,6)){
+  if(m&&CARD_MODES.includes(m.category)&&(m.n===3||m.n===4)&&!modes.some(x=>x.category===m.category&&x.n===m.n))modes.push(cleanCardMode(m));
+ }
+ const card={...base,modes};
+ // Reserve space for the authoritative seat name, character, skin and frame.
+ const bytes=encodeURIComponent(JSON.stringify(card)).replace(/%[0-9A-F]{2}/g,'x').length;
+ p.publicCard=bytes<=CARD_LIMIT-256?card:base;
+}
+function seatCard(p){
+ const {character,skin,wardrobe}=publicCharacter(p,'play');
+ const headFrame=WARDROBE_CATALOG.headFrame.includes(wardrobe.headFrame)?wardrobe.headFrame:'';
+ return {...p.publicCard,name:p.name,character,skin,headFrame};
+}
+const SPECTATE_DELAYS=[0,120,300,-1], OBSERVER_LIMIT=8, OBSERVER_IDLE=30000;
+const HISTORY_MS=330000, HISTORY_FRAMES=2048, HISTORY_BYTES=8*1024*1024;
+const observerClock=()=>g.performance.now();
+const observerEncoder=typeof g.TextEncoder==='function'?new g.TextEncoder():null;
+const utf8Length=value=>observerEncoder?observerEncoder.encode(value).length:encodeURIComponent(value).replace(/%[0-9A-F]{2}/g,'x').length;
+const spectateSetting=s=>s.spectate??0;
+function failure(code,error,extra={}){return {ok:false,code,error,...extra};}
+function listingSeat(p,seat,s){
+ const {character,skin}=publicCharacter(p,s.phase,!!s.resourceSetup);
+ const ai=s.aiLevel===1?2:5;
+ return {seat,name:p.name,bot:!!p.bot,character,skin,titleId:p.profile?.titleId||p.publicCard?.titleId||'traveler',
+  rank3:p.bot?ai:p.profile?.rank3??p.publicCard?.rank3?.level??0,rank4:p.bot?ai:p.profile?.rank4??p.publicCard?.rank4?.level??0};
+}
+function tableCard(p){
+ if(p.bot)return null;
+ const rank=level=>({level,points:0});
+ return p.publicCard?seatCard(p):{...seatCard(p),schema:1,titleId:p.profile?.titleId||'traveler',
+  rank3:rank(p.profile?.rank3||0),rank4:rank(p.profile?.rank4||0),peak3:p.profile?.rank3||0,peak4:p.profile?.rank4||0};
+}
+function publicResult(result){
+ if(!result)return null;
+ const {title,delta,matchOver,repeat,details,draw,abort,abortHand,drawDetails,rules,standings}=result;
+ return {title,delta,matchOver,repeat,details,draw,abort,abortHand,drawDetails,rules,
+  standings:standings?.map(({seat,place,score,bot})=>({seat,place,score,bot}))};
+}
+
+function paipuSeat(p,s){
+ const {rank3,rank4,titleId}=listingSeat(p,0,s);
+ const rank=level=>({level,stars:level<15?level%3+1:0});
+ return {...publicCharacter(p,'play'),name:p.name,avatar:p.avatar||'',bot:!!p.bot,
+  ...paipuControl(p),titleId,title:p.profile?.title||'',rank3:rank(rank3),rank4:rank(rank4),hasProfile:!p.bot&&!!p.profile};
+}
+function paipuControl(p){
+ return {auto:!!p.auto,autoReason:p.autoReason||'',takeoverMask:!!p.departed||!!p.auto&&['offline','timeout'].includes(p.autoReason)};
+}
+function paipuResult(r){
+ const {title,delta,matchOver,repeat,draw,abort,abortHand,drawDetails,nagashi}=r;
+ const details=r.details.map(({seat,from,winSource,tiles,tile,melds,nuki,ura,yaku,limit,score})=>{
+  const {fu,fanshu,damanguan,defen,delta}=score;
+  return {seat,from,winSource,tiles,tile,melds,nuki,ura,yaku,limit,score:{fu:fu||0,fanshu:fanshu||0,damanguan:damanguan||0,defen,delta}};
+ });
+ return {title,delta,matchOver,repeat,draw,abort,abortHand,drawDetails,details,...(nagashi?.length?{nagashi}:{})};
+}
+
+class ObserverHistory{
+ constructor(){
+  this.frames=new Array(HISTORY_FRAMES);this.head=0;this.length=0;this.bytes=0;
+  this.cards=new Map();this.bySeq=new Map();this.seq=0;
+ }
+ at(i){return this.frames[(this.head+i)%HISTORY_FRAMES];}
+ remove(i){
+  const slot=(this.head+i)%HISTORY_FRAMES,frame=this.frames[slot];
+  this.frames[slot]=undefined;this.length--;if(i===0)this.head=(this.head+1)%HISTORY_FRAMES;
+  this.bySeq.delete(frame.seq);this.bytes-=frame.bytes;
+  for(const card of frame.cards)if(card&&!--card.refs){this.cards.delete(card.json);this.bytes-=card.bytes;}
+ }
+ expire(now){
+  // Keep the predecessor of the retention window, even on an idle table.
+  while(this.length>1&&this.at(1).t<=now-HISTORY_MS)this.remove(0);
+ }
+ add(stamp,table,hands,cards,wasViewed){
+  const json=JSON.stringify({table,hands});
+  const frame={...stamp,seq:++this.seq,json,bytes:utf8Length(json),waits:[]};
+  const last=this.at(this.length-1);
+  if(last&&!stamp.edge&&!last.edge&&last.matchSeq===stamp.matchSeq&&
+     Math.floor(last.t/250)===Math.floor(stamp.t/250)&&!wasViewed(last.seq))this.remove(this.length-1);
+  if(this.length===HISTORY_FRAMES)this.remove(0);
+  frame.cards=cards.map(card=>{
+   if(!card)return null;
+   const json=JSON.stringify(card);
+   let entry=this.cards.get(json);
+   if(!entry){entry={json,refs:0,bytes:utf8Length(json)};this.cards.set(json,entry);this.bytes+=entry.bytes;}
+   entry.refs++;return entry;
+  });
+  this.frames[(this.head+this.length++)%HISTORY_FRAMES]=frame;
+  this.bySeq.set(frame.seq,frame);this.bytes+=frame.bytes;
+  this.expire(stamp.t);
+  while(this.length&&this.bytes>HISTORY_BYTES)this.remove(0);
+ }
+ select(matchSeq,cutoff){
+  let lo=0,hi=this.length;
+  while(lo<hi){const mid=(lo+hi)>>>1;if(this.at(mid).t<=cutoff)lo=mid+1;else hi=mid;}
+  for(let i=lo-1;i>=0;i--){const frame=this.at(i);if(frame.matchSeq===matchSeq)return frame;if(frame.matchSeq<matchSeq)break;}
+  return null;
+ }
+ first(matchSeq){
+  for(let i=0;i<this.length;i++){const frame=this.at(i);if(frame.matchSeq===matchSeq)return frame;}
+  return null;
+ }
+}
 function emptyStats(){return {hands:0,wins:0,tsumo:0,dealIns:0,riichi:0,calls:0,winTurns:0,winPoints:0,ura:0,best:null,titleFacts:[],highlights:{yakuman:0,kazoe:0,sanbaiman:0,baiman:0,nagashi:0,doubleRiichi:0}}}
 function bestKey(d){return [d.damanguan||0,d.fanshu||0,d.fu||0,d.defen||0]}
 function better(a,b){const x=bestKey(a),y=bestKey(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]>y[i];return false}
 function player(name,token){return {name,avatar:"",token:token||randomHex(18),recovery:randomHex(6),score:0,hand:'',river:[],riichi:0,riichiOrder:0,ippatsu:false,nuki:0,temp:false,permanent:false,kans:0,ready:false,requests:[]}}
 class Room{
- constructor(host,save,snapshot){this.host=host;this.save=save||(()=>{});this.s=snapshot?JSON.parse(snapshot):null;if(this.s&&![1,2].includes(this.s.aiLevel))this.s.aiLevel=2;this.seen={};this._bootAt=Date.now();this._waiting={};this._aiNow=()=>Date.now();this._aiPlan=null;if(this.s?.resourceSetup){this.s.resourceSetup.revision=++this.s.resourceRevision;this.s.resourceSetup.confirmations={};}}
+ constructor(host,save,snapshot,observerNow=observerClock){this.host=host;this.save=save||(()=>{});this.s=snapshot?JSON.parse(snapshot):null;if(this.s&&![1,2].includes(this.s.aiLevel))this.s.aiLevel=2;this.seen={};this._bootAt=Date.now();this._waiting={};this._aiNow=()=>Date.now();this._aiPlan=null;if(this.s?.resourceSetup){this.s.resourceSetup.revision=++this.s.resourceRevision;this.s.resourceSetup.confirmations={};}
+  this.observerNow=observerNow;this.observers=new Map();this.history=new ObserverHistory();
+  if(this.s){
+   const s=this.s;s.audioRoom||=randomHex(8);s.createdAt||=s.matchStartedAt||this._bootAt;
+   // An already terminal pre-upgrade snapshot has no archived entry to retain on rematch.
+   if(s.result?.matchOver&&s.matchSeq>0&&!s.paipuArchive?.some(entry=>entry.matchSeq===s.matchSeq))this.sealPaipu(s.result);
+  }
+  this.captureObserverFrame();
+ }
+ listing(){
+  const s=this.s;
+  if(!s||s.phase!=='lobby'&&(spectateSetting(s)===-1||s.result?.matchOver))return null;
+  return {roomId:s.audioRoom,pin:s.pin,n:s.n,rounds:s.rounds,category:s.lobbyCategory||'friend',
+   phase:s.phase==='lobby'?'lobby':'playing',matchSeq:s.matchSeq||0,createdAt:s.createdAt,startedAt:s.matchStartedAt||0,
+   spectate:spectateSetting(s),players:s.players.map((p,i)=>listingSeat(p,i,s))};
+ }
+ listingJson(){
+  // The native discovery bridge only needs a fresh projection after a version change.
+  const s=this.s,key=s?s.audioRoom+':'+s.version:'';
+  if(this.listingCache?.key!==key)this.listingCache={key,json:JSON.stringify(this.listing())};
+  return this.listingCache.json;
+ }
+ captureObserverFrame(){
+  const s=this.s;
+  if(!s){
+   if(this.history.length||this.observers.size){this.history=new ObserverHistory();this.observers.clear();}
+   return;
+  }
+  if(s.phase==='lobby'||spectateSetting(s)===-1)return;
+  const t=this.observerNow(), matchSeq=s.matchSeq||0, handSeq=s.handSeq||0;
+  this.history.expire(t);
+  const latest=this.history.at(this.history.length-1), terminal=!!s.result?.matchOver;
+  const version=s.version, emoteSeq=s.emoteSeq||0;
+  if(latest&&latest.version===version&&latest.matchSeq===matchSeq&&latest.handSeq===handSeq&&
+     latest.emoteSeq===emoteSeq&&latest.phase===s.phase&&latest.terminal===terminal&&latest.audioSeq===(s.audioSeq||0))return;
+  const hands=s.players.map(p=>({hand:p.hand,dealt:p.dealt,temp:p.temp,permanent:p.permanent,kans:p.kans}));
+  const players=s.players.map((p,i)=>{
+   const h=this.h(i);
+   return {...publicCharacter(p,s.phase),name:p.name,profile:p.bot?null:p.profile,bot:!!p.bot,
+    aiLevel:p.bot?s.aiLevel:0,score:p.score,wind:this.wind(i),riichi:p.riichi,riichiOrder:p.riichiOrder||0,
+    nuki:p.nuki,river:p.river,melds:h._fulou,count:tiles(h).length};
+  });
+  const table={spectator:true,roomId:s.audioRoom,audioRoom:s.audioRoom,phase:s.phase,version,n:s.n,
+   round:s.round,rounds:s.rounds,dealer:s.dealer,honba:s.honba,sticks:s.sticks,turn:s.turn,
+   lobby:{category:s.lobbyCategory||'friend',red:s.red!==false,managed:!!s.lobbyFlow},
+   spectate:spectateSetting(s),remaining:this.remain(),indicators:s.indicators.slice(0,1+this.totalKans()),
+   players,handSeq,dealtAt:s.dealtAt||0,matchSeq,matchStartedAt:s.matchStartedAt||0,last:s.last,log:s.log,
+   audioSeq:s.audioSeq||0,audioEvents:s.audioEvents||[],emoteSeq,
+   emotes:(s.emotes||[]).filter(e=>Date.now()-e.at<5000).map(e=>({...e,ageMs:Math.max(0,Date.now()-e.at)})),
+   result:publicResult(s.result),pending:s.pending?{from:s.pending.from,tile:s.pending.tile,kind:s.pending.kind,riichi:!!s.pending.riichi}:null};
+  const edge=!latest||latest.matchSeq!==matchSeq||latest.handSeq!==handSeq||!latest.terminal&&terminal;
+  this.history.add({t,matchSeq,handSeq,version,emoteSeq,edge,terminal,phase:s.phase,audioSeq:table.audioSeq},
+   table,hands,s.players.map(tableCard),seq=>Array.from(this.observers.values()).some(observer=>observer.seq===seq));
+ }
+ expireObservers(now){
+  for(const [token,observer] of this.observers)if(now-observer.last>=OBSERVER_IDLE)this.observers.delete(token);
+ }
+ observerFrame(matchSeq,delay,now){
+  this.history.expire(now);
+  const frame=this.history.select(matchSeq,now-delay);
+  if(frame)return {frame};
+  const first=this.history.first(matchSeq);
+  if(!first&&matchSeq!==(this.s.matchSeq||0))return {reply:failure('SPECTATE_ENDED','观战对局已结束')};
+  return {reply:failure('SPECTATE_WAIT','尚未到观战时间',{retryAfterMs:Math.max(1,Math.ceil((first?.t??now)+delay-now))})};
+ }
+ spectatorView(frame,seat,wantWaits){
+  const {table,hands}=JSON.parse(frame.json);
+  const h=M.Shoupai.fromString(hands[seat].hand);
+  let hint={waits:[],waitDetails:[],furiten:false,yakumanIndicator:0};
+  if(wantWaits&&['play','reaction'].includes(table.phase)){
+   if(!frame.waits[seat]){
+    // Reuse the player calculation on the historical state with no live inputs.
+    const past=Object.create(Room.prototype);
+    past.s={...table,wall:new Array(table.remaining),players:table.players.map((p,i)=>({...p,...hands[i]}))};
+    frame.waits[seat]={...past.hints(seat,h,[]),waits:past.waits(h)};
+    // Cache only when there is room within the encoded history budget.
+    const bytes=utf8Length(JSON.stringify(frame.waits[seat]));
+    if(this.history.bytes+bytes<=HISTORY_BYTES){frame.bytes+=bytes;this.history.bytes+=bytes;}
+    else {hint=frame.waits[seat];delete frame.waits[seat];}
+   }
+   hint=frame.waits[seat]||hint;
+  }
+  return {...table,...hint,you:seat,hand:tiles(h),drawn:h._zimo?.length===2?h._zimo:null,openingHand:hands[seat].dealt,
+   options:[],discardHints:[]};
+ }
+ observerState(req,observer,now){
+  const seat=req.seat??0,wantWaits=req.wantWaits===true;
+  if(!Number.isInteger(seat)||seat<0||seat>=this.s.n)return failure('SPECTATE_SEAT','无效的观战视角');
+  const {frame,reply}=this.observerFrame(observer.matchSeq,observer.delay,now);
+  if(reply)return reply;
+  if(frame.seq===req.sinceSeq&&observer.seq===frame.seq&&observer.seat===seat&&observer.wantWaits===wantWaits)
+   return {ok:true,unchanged:true,seq:frame.seq};
+  const state=this.spectatorView(frame,seat,wantWaits);
+  Object.assign(observer,{seq:frame.seq,seat,wantWaits});
+  return {ok:true,state,seq:frame.seq};
+ }
+ observerRequest(req){
+  const s=this.s,now=this.observerNow();
+  this.expireObservers(now);
+  if(req.op==='spectatorLeave'){this.observers.delete(req.spectatorToken);return {ok:true};}
+  if(req.op==='spectate'){
+   if(!s||req.roomId!==s.audioRoom||String(req.pin)!==s.pin)return failure('ROOM_CHANGED','房间已关闭或变更');
+   if(spectateSetting(s)===-1)return failure('SPECTATE_DISABLED','房间禁止观战');
+   if(s.phase==='lobby'||s.result?.matchOver||req.matchSeq!==(s.matchSeq||0))return failure('SPECTATE_ENDED','观战对局已变更');
+   const observer={roomId:s.audioRoom,matchSeq:s.matchSeq||0,delay:spectateSetting(s)*1000,last:now};
+   const {reply}=this.observerFrame(observer.matchSeq,observer.delay,now);
+   if(reply)return reply;
+   if(this.observers.size>=OBSERVER_LIMIT)return failure('SPECTATE_FULL','观战人数已满');
+   const response=this.observerState(req,observer,now);
+   if(!response.ok)return response;
+   const spectatorToken='ob_'+randomHex(18);this.observers.set(spectatorToken,observer);
+   return {...response,spectatorToken};
+  }
+  const observer=this.observers.get(req.spectatorToken);
+  if(!s||!observer||observer.roomId!==s.audioRoom)return failure('SPECTATE_SESSION','观战会话已失效');
+  if(req.op==='spectatorState'){observer.last=now;return this.observerState(req,observer,now);}
+  const frame=this.history.bySeq.get(req.seq);
+  if(!frame||req.seq!==observer.seq||frame.matchSeq!==observer.matchSeq)return failure('CARD_FRAME','观战画面已更新');
+  const card=Number.isInteger(req.seat)&&frame.cards[req.seat];
+  return card?{ok:true,publicCard:JSON.parse(card.json)}:failure('CARD_UNAVAILABLE','该座位没有玩家资料');
+ }
  controlled(p){return !!(p.bot||p.auto)}
+ rememberTable(){
+  const s=this.s, history=s.recentTable;
+  // A pre-upgrade snapshot can begin tracking at its next dealt hand.
+  const table=history?.seq===s.matchSeq?history:s.recentTable={seq:s.matchSeq,players:{}};
+  const humans=s.players.filter(p=>!p.bot&&p.publicCard);
+  for(const p of humans){
+   const entry=table.players[p.token]??={peers:[]};
+   entry.card=seatCard(p);
+   for(const other of humans){
+    if(other.publicCard.playerId===p.publicCard.playerId)continue;
+    entry.peers=entry.peers.filter(token=>token!==other.token);
+    entry.peers.push(other.token);
+    if(entry.peers.length>RECENT_LIMIT)entry.peers.shift();
+   }
+  }
+  const retained=new Set(humans.map(p=>p.token));
+  for(const p of humans)for(const token of table.players[p.token].peers)retained.add(token);
+  for(const token of Object.keys(table.players))if(!retained.has(token))delete table.players[token];
+ }
+ refreshTableCard(p){
+  const table=this.s.recentTable, entry=table?.players[p.token];
+  if(entry&&p.publicCard)entry.card=seatCard(p);
+ }
+ resultFor(p){
+  const s=this.s,r=s.result,table=s.recentTable,entry=table?.players[p.token];
+  if(!r?.matchOver||!p.publicCard||!entry||table.seq!==s.matchSeq||p.recentAck===s.matchSeq)return r;
+  const cards=new Map();
+  for(const token of entry.peers){
+   const card=table.players[token]?.card;
+   if(card&&card.playerId!==p.publicCard.playerId){
+    cards.delete(card.playerId);
+    cards.set(card.playerId,card);
+   }
+  }
+  return cards.size?{...r,recentOpponents:[...cards.values()].reverse(),recentOpponentsAt:s.resultFinishedAt}:r;
+ }
+ acknowledgeRecent(p,key){
+  const s=this.s;
+  if(s.result?.matchOver&&p.publicCard&&p.recentAck!==s.matchSeq&&key===(s.audioRoom||s.pin)+':'+s.matchSeq){
+   p.recentAck=s.matchSeq;
+   this.save(JSON.stringify(s));
+   return true;
+  }
+  return false;
+ }
  resourcesReady(){const s=this.s;if(!s?.resourceSetup)return false;return s.players.every(p=>p.bot||p.resourceProtocol!==1||['ready','fallback'].includes(s.resourceSetup.confirmations[p.token]?.state));}
  resourceView(){const s=this.s;if(!s?.resourceSetup)return null;const x=s.resourceSetup;return {revision:x.revision,createdAt:x.createdAt,ready:this.resourcesReady(),choices:x.choices,wardrobes:x.wardrobes||s.players.map(p=>({...p.matchWardrobe||p.wardrobe||{}})),players:s.players.map((p,seat)=>({seat,state:p.bot||p.resourceProtocol!==1?'ready':x.confirmations[p.token]?.state||'pending',progress:p.bot||p.resourceProtocol!==1||['ready','fallback'].includes(x.confirmations[p.token]?.state)?100:x.confirmations[p.token]?.progress||0,fallbackCharacters:x.confirmations[p.token]?.fallback||[],fallbackWardrobes:x.confirmations[p.token]?.fallbackWardrobes||[]}))};}
 
- presence(now){
+ presence(now,beforeChange=()=>{}){
   const s=this.s;let changed=false;if(s.phase==='lobby'&&s.resourceSetup&&now-(s.resourceSetup.updatedAt||s.resourceSetup.createdAt)>180000){delete s.resourceSetup;changed=true;}
   for(let i=0;i<s.players.length;i++){
    const p=s.players[i];if(p.bot)continue;
@@ -58,23 +357,23 @@ class Room{
    if(unavailable){
     // Presence detection is immediate; AI control has its own full grace period.
     // Polls and repeated background notifications must not restart that clock.
-    if(p.away&&!Number.isFinite(p.awaySince)){p.awaySince=now;changed=true;}
+    if(p.away&&!Number.isFinite(p.awaySince)){beforeChange();p.awaySince=now;changed=true;}
     const absentSince=p.away?p.awaySince:lastSeen;
-    if(now-absentSince>=120000&&(!p.auto||p.autoReason!=='offline')){p.auto=true;p.autoReason='offline';changed=true;}
+    if(now-absentSince>=120000&&(!p.auto||p.autoReason!=='offline')){beforeChange();p.auto=true;p.autoReason='offline';this.paipuSeatChange(i);changed=true;}
     continue;
    }
    const activeSince=Math.max(p.lastInputAt||s.matchStartedAt||this._bootAt,s.matchOpeningUntil||0);
-   if(!p.auto&&s.idleSeconds!==0&&now-activeSince>=120000){p.auto=true;p.autoReason='timeout';changed=true;}
+   if(!p.auto&&s.idleSeconds!==0&&now-activeSince>=120000){beforeChange();p.auto=true;p.autoReason='timeout';this.paipuSeatChange(i);changed=true;}
   }
   return changed;
  }
  advanceResult(){
   const s=this.s;
-  if(s.result.matchOver){s.matchSeq=(s.matchSeq||0)+1;s.matchStartedAt=Date.now();s.matchOpeningUntil=s.matchStartedAt+6000;s.round=0;s.dealer=s.initialDealer;s.honba=0;s.sticks=0;s.players.forEach(p=>p.score=s.n===3?35000:25000);s.matchStats=s.players.map(emptyStats);}
+  if(s.result.matchOver){s.matchSeq=(s.matchSeq||0)+1;s.matchStartedAt=Date.now();s.matchOpeningUntil=s.matchStartedAt+6000;s.round=0;s.dealer=s.initialDealer;s.honba=0;s.sticks=0;s.players.forEach(p=>p.score=s.n===3?35000:25000);s.matchStats=s.players.map(emptyStats);this.beginPaipu();}
   else {s.honba=s.result.draw||s.result.repeat?s.honba+1:0;if(!s.result.repeat){s.dealer=(s.dealer+1)%s.n;s.round++;}}
   this.newHand();
  }
- advanceIfReady(){
+ advanceIfReady(beforeChange=()=>{}){
   const s=this.s;if(s?.phase!=='result')return false;
   if(!Number.isFinite(s.resultFinishedAt))s.resultFinishedAt=Date.now();
   // Let an unattended AI match finish, then retain its terminal result.
@@ -85,9 +384,78 @@ class Room{
   if(!s.players.some(online)){
    if(!s.players.every(p=>this.controlled(p))||now-(s.resultFinishedAt||now)<12000)return false;
   }else if(!s.players.every(p=>p.bot||p.ready||this.controlled(p)&&!online(p)))return false;
-  this.advanceResult();return true;
+  beforeChange();this.advanceResult();return true;
  }
  sound(kind,seat,tile,riichi,nuki,win,meld){const s=this.s;s.audioSeq=(s.audioSeq||0)+1;s.audioEvents=(s.audioEvents||[]).concat({id:s.audioSeq,kind,seat,tile:tile||null,riichi:!!riichi,...(kind==='discard'?{riverIndex:s.players[seat].river.length}:{}),...(nuki?{nuki}:{}),...(win?{from:win.from,winSource:win.kind}:{}),...(meld?{meld:meld.value,meldKind:meld.kind,meldIndex:meld.index,from:meld.from}:{}),at:Date.now()}).slice(-24);}
+ beginPaipu(){
+  const s=this.s;
+  const rules={n:s.n,rounds:s.rounds,category:s.lobbyCategory||'friend',start:s.n===3?35000:25000,
+   initialDealer:s.initialDealer,red:s.red!==false,aiLevel:s.aiLevel||2};
+  s.paipuActive={v:1,roomId:s.audioRoom,matchSeq:s.matchSeq,startedAt:s.matchStartedAt,rules,
+   seats:s.players.map(p=>paipuSeat(p,s)),replacements:[],hands:[]};
+  s.paipuIdentity=s.players.map((_,i)=>i);
+ }
+ paipuEvent(kind,...args){
+  const s=this.s,hands=s.paipuActive?.hands,hand=hands?.[hands.length-1];
+  if(!hand)return;
+  const capture=s.paipuCapture,changes=[];
+  for(let i=0;i<s.n;i++){
+   const h=this.h(i),waiting=this.waits(h);
+   const base=h._zimo?.length===2?h.clone().dapai(h._zimo+'_'):h;
+   const info=s.phase==='result'?{waits:[],furiten:false}:this.waitInfo(i,base);
+   const detail=info.waits.map(w=>[w.tile,w.remaining,(w.ron?1:0)|(w.tsumo?2:0),w.ronHan,w.tsumoHan,w.yakumanRon,w.yakumanTsumo]);
+   // "waits" is the live hand's wait set; "waitDetails" also includes the pre-draw shape.
+   const value=[+info.furiten,detail,s.phase==='result'?waiting:waiting.length>0];
+   const key=JSON.stringify(value);
+   if(capture.waits[i]!==key){changes.push([i,...value]);capture.waits[i]=key;}
+  }
+  const sounds=s.audioEvents.filter(e=>e.id>capture.audioSeq).map(e=>e.at);
+  capture.audioSeq=s.audioSeq;
+  hand.events.push([kind,args,changes,sounds,s.version]);
+ }
+ paipuHand(wall){
+  const s=this.s;if(!s.paipuActive)return;
+  s.paipuActive.hands.push({handSeq:s.handSeq,round:s.round,dealer:s.dealer,honba:s.honba,sticks:s.sticks,
+   scores:s.players.map(p=>p.score),dealtAt:s.dealtAt,layout:1,wall:wall.join(''),salt:randomHex(16),audioStart:s.audioSeq||0,events:[]});
+  s.paipuCapture={waits:[],audioSeq:s.audioSeq||0};
+ }
+ paipuSeatChange(i,replaced=false){
+  const s=this.s,p=s.players[i],record=s.paipuActive;
+  if(!record)return;
+  if(!replaced){this.paipuEvent('s',i,paipuControl(p));return;}
+  const index=s.n+record.replacements.length;
+  record.replacements.push(paipuSeat(p,s));
+  s.paipuIdentity[i]=index;
+  this.paipuEvent('s',i,index);
+ }
+ sealPaipu(result){
+  const s=this.s,record=s.paipuActive;
+  if(record){
+   record.hands[record.hands.length-1].result=paipuResult(result);
+   this.paipuEvent('f',s.sticks);
+  }
+  if(!result.matchOver)return;
+  const seats=s.players.map(p=>!p.bot&&!p.departed?p.token:null);
+  if(record){
+   record.endedAt=s.resultFinishedAt;
+   record.standings=result.standings.map(({seat,place,score,stats})=>({seat,place,score,identity:s.paipuIdentity[seat],
+    riichi:stats?.riichi||0,wins:stats?.wins||0,tsumo:stats?.tsumo||0,dealIns:stats?.dealIns||0,highest:stats?.best?.limit||''}));
+  }
+  s.paipuArchive=(s.paipuArchive||[]).concat({matchSeq:s.matchSeq,seats,record:record||null}).slice(-2);
+  delete s.paipuActive;delete s.paipuCapture;delete s.paipuIdentity;
+ }
+ paipuRequest(req){
+  const s=this.s;
+  if(req.spectatorToken||typeof req.token!=='string'||req.token.startsWith('ob_'))
+   return failure('PAIPU_DENIED','仅终局在座的玩家可领取牌谱');
+  if(!s||req.roomId!==s.audioRoom)return failure('PAIPU_GONE','牌谱所在房间已关闭或变更');
+  const seat=s.players.findIndex(p=>!p.bot&&!p.departed&&p.token===req.token);
+  const entry=s.paipuArchive?.find(p=>p.matchSeq===req.matchSeq);
+  if(seat<0||entry&&entry.seats[seat]!==req.token)return failure('PAIPU_DENIED','仅终局在座的玩家可领取牌谱');
+  if(entry?.record)return {ok:true,ownSeat:seat,paipuJson:JSON.stringify(entry.record)};
+  if(entry||req.matchSeq===s.matchSeq&&s.result?.matchOver)return failure('PAIPU_UNAVAILABLE','该场对局没有完整牌谱');
+  return failure('PAIPU_GONE','该场牌谱尚未封存或已过期');
+ }
  configureBots(req){
   const enabled=req.randomBotAppearance===true,pool=req.botCharacters||[];check(Array.isArray(pool)&&pool.length<=Object.keys(CHARACTER_SKINS).length,'电脑形象列表无效');
   const choices=pool.map(characterChoice);check(!enabled||choices.length>0,'没有可用的电脑形象');
@@ -133,14 +501,23 @@ class Room{
   });return changed;
  }
  tick(){
+  const reply=this.tickRoom();
+  this.captureObserverFrame();
+  return reply;
+ }
+ tickRoom(){
   if(this.s?.botEmoteReplies?.length){const before=JSON.stringify(this.s);try{if(this.tickEmotes(Date.now()))this.save(JSON.stringify(this.s));}catch(e){this.s=JSON.parse(before);return {ok:false,error:String(e.message||e)};}}
   const s=this.s;if(s?.phase==='lobby'){if(s.resourceSetup&&Date.now()-(s.resourceSetup.updatedAt||s.resourceSetup.createdAt)>180000){delete s.resourceSetup;s.version++;this.save(JSON.stringify(s));}return {ok:true,idle:true};}if(!s||!g.RiichiAI||!['play','reaction','result'].includes(s.phase))return {ok:true,idle:true};
-  const changed=this.presence(Date.now());
-  if(s.phase==='result'){
-   if(this.advanceIfReady()||changed){s.version++;this.save(JSON.stringify(s));}
-   return {ok:true,idle:true};
-  }
-  if(changed){s.version++;this.save(JSON.stringify(s));}
+  let previous;
+  const beforeChange=()=>{previous??=JSON.stringify(s);};
+  try{
+   const changed=this.presence(Date.now(),beforeChange);
+   if(s.phase==='result'){
+    if(this.advanceIfReady(beforeChange)||changed){s.version++;this.save(JSON.stringify(s));}
+    return {ok:true,idle:true};
+   }
+   if(changed){s.version++;this.save(JSON.stringify(s));}
+  }catch(e){if(previous)this.s=JSON.parse(previous);return {ok:false,error:String(e.message||e)};}
   if(Date.now()<Math.max(s.matchOpeningUntil||0,s.roundOpeningUntil||0))return {ok:true,idle:true};
   const i=s.phase==='play'?s.turn:s.players.findIndex((p,j)=>this.controlled(p)&&this.options(j).length);
   if(i<0||!this.controlled(s.players[i]))return {ok:true,idle:true};
@@ -257,21 +634,29 @@ class Room{
    if(s.n===3&&suit==='m'&&n>1&&n<9)continue;
    for(let k=0;k<4;k++)wall.push(suit+(s.red&&suit!=='z'&&n===5&&k===0?0:n));
   }
-  shuffle(wall);s.rinshan=wall.splice(0,4);s.indicators=wall.splice(0,5);s.ura=wall.splice(0,5);s.deadFill=[];s.wall=wall;
+  shuffle(wall);
   s.handSeq=(s.handSeq||0)+1;s.dealtAt=Date.now();s.roundOpeningUntil=s.dealtAt+1800;
+  this.paipuHand(wall);
+  s.rinshan=wall.splice(0,4);s.indicators=wall.splice(0,5);s.ura=wall.splice(0,5);s.deadFill=[];s.wall=wall;
+  this.rememberTable();
   s.interrupted=false;s.phase='play';s.pending=null;s.result=null;s.log=[];s.last=null;s.turn=s.dealer;s.drawKind='normal';
   // Keep the event cursor monotonic, but never replay the previous hand's calls.
   s.audioEvents=[];this._aiPlan=null;
   for(let i=0;i<s.n;i++){let p=s.players[i],dealt=wall.splice(0,13);Object.assign(p,{dealt,hand:new M.Shoupai(dealt).toString(),river:[],riichi:0,riichiOrder:0,ippatsu:false,nuki:0,temp:false,permanent:false,kans:0,ready:false});}
-  this.draw(s.dealer);s.players[s.dealer].dealt.push(this.h(s.dealer)._zimo);this.log('开局');
+  this.paipuEvent('i');
+  this.draw(s.dealer,'normal',true);
  }
  log(text){this.s.log.push(text);if(this.s.log.length>12)this.s.log.shift()}
  interrupt(){this.s.interrupted=true;this.s.players.forEach(p=>p.ippatsu=false)}
- draw(i,kind='normal'){
+ draw(i,kind='normal',opening=false){
   const s=this.s;if(!s.wall.length)return this.exhaust();
   s.turn=i;s.phase='play';s.pending=null;s.drawKind=kind;let tile;
+  const liveIndex=14+13*s.n+s.wall.length-1;
+  const index=kind==='kan'?4-s.rinshan.length:liveIndex;
   if(kind==='kan'){check(s.rinshan.length,'岭上牌不足');tile=s.rinshan.shift();s.deadFill.push(s.wall.pop());}else tile=s.wall.pop();
   this.put(i,this.h(i).zimo(tile));s.players[i].temp=false;
+  if(opening){s.players[i].dealt.push(tile);this.log('开局');}
+  this.paipuEvent('m',i,kind,index,kind==='kan'?liveIndex:null);
  }
  react(from,tile,kind='discard',meld=null,riichi=false){
   const s=this.s,options={},replies={};s.phase='reaction';s.pending={from,tile,kind,meld,riichi,options,replies};
@@ -287,6 +672,11 @@ class Room{
    if(a.length)options[i]=a.concat({id:'pass',kind:'pass'});
    else this.missed(i,tile,kind);
   }
+  const waiting=Object.keys(options).map(Number);
+  if(kind==='discard'){
+   const p=s.players[from],r=p.river[p.river.length-1];
+   this.paipuEvent('d',from,tile,!!r?.tsumogiri,riichi?p.riichi:0,p.river.length-1,waiting);
+  }else this.paipuEvent('k',kind,from,tile,meld,waiting);
   if(!Object.keys(options).length)this.resolve();
  }
  missed(i,tile,kind){
@@ -302,21 +692,34 @@ class Room{
   if(wins.length===3)return this.abort('三家和（同时三家荣和）');
   if(wins.length)return this.win(wins,from,tile,kind);
   if(kind!=='discard'){
-   this.interrupt();const h=this.h(from);
-   if(kind==='nuki'){h.decrease('z',4);h._zimo=null;this.put(from,h);s.players[from].nuki++;this.sound('nuki',from,'z4',false,s.players[from].nuki);this.log(s.players[from].name+' 拔北');this.draw(from,'nuki');}
-   else {h.gang(q.meld);this.put(from,h);s.players[from].kans++;this.sound('kan',from,q.meld.slice(0,2),false,0,null,{value:q.meld,kind,index:h._fulou.indexOf(q.meld),from});this.log(s.players[from].name+' 开杠');this.draw(from,'kan');}
+   this.interrupt();const h=this.h(from);s.phase='play';s.pending=null;
+   if(kind==='nuki'){
+    h.decrease('z',4);h._zimo=null;this.put(from,h);s.players[from].nuki++;
+    this.sound('nuki',from,'z4',false,s.players[from].nuki);this.log(s.players[from].name+' 拔北');
+    this.paipuEvent('n',from);this.draw(from,'nuki');
+   }else {
+    h.gang(q.meld);this.put(from,h);s.players[from].kans++;
+    const index=h._fulou.indexOf(q.meld);
+    this.sound('kan',from,q.meld.slice(0,2),false,0,null,{value:q.meld,kind,index,from});this.log(s.players[from].name+' 开杠');
+    this.paipuEvent('c',kind,from,q.meld,index,from,null,4+this.totalKans());this.draw(from,'kan');
+   }
    return;
   }
-  if(q.riichi){s.players[from].score-=1000;s.sticks++;this.sound(s.players[from].riichi===2?'double-riichi':'riichi',from);this.sound('riichi-stick',from);s.players[from].riichiOrder=s.audioSeq;if(s.n===4&&s.players.every(p=>p.riichi))return this.abort('四家立直');}
+  if(q.riichi){s.players[from].score-=1000;s.sticks++;this.sound(s.players[from].riichi===2?'double-riichi':'riichi',from);this.sound('riichi-stick',from);s.players[from].riichiOrder=s.audioSeq;this.paipuEvent('r',from);if(s.n===4&&s.players.every(p=>p.riichi))return this.abort('四家立直');}
   if(s.n===4&&!s.interrupted&&s.players.every(p=>p.river.length===1)&&s.players.every(p=>/^z[1-4]$/.test(p.river[0].tile)&&p.river[0].tile===tile))return this.abort('四风连打');
   if(this.totalKans()===4&&Math.max(...s.players.map(p=>p.kans))<4)return this.abort('四杠散了');
   if(!this.remain())return this.exhaust();
   const caller=order.find(i=>/^(pon|minkan):/.test(q.replies[i]||''))??order.find(i=>/^chi:/.test(q.replies[i]||''));
   if(caller!==undefined){
-   const action=q.replies[caller],m=action.slice(action.indexOf(':')+1);this.interrupt();this.put(caller,this.h(caller).fulou(m));this.sound(action.startsWith('minkan:')?'kan':action.split(':')[0],caller,tile,false,0,null,{value:m,kind:action.split(':')[0],index:this.h(caller)._fulou.length-1,from});
-   s.players[from].river[s.players[from].river.length-1].called=true;
-   s.turn=caller;s.pending=null;s.phase='play';s.drawKind='call';this.log(s.players[caller].name+' '+({pon:'碰',chi:'吃',minkan:'明杠'}[action.split(':')[0]]));
-   if(action.startsWith('minkan:')){s.players[caller].kans++;this.draw(caller,'kan');}
+   const action=q.replies[caller],[call,m]=action.split(':'),kan=call==='minkan';
+   this.interrupt();this.put(caller,this.h(caller).fulou(m));
+   const index=this.h(caller)._fulou.length-1,riverIndex=s.players[from].river.length-1;
+   this.sound(kan?'kan':call,caller,tile,false,0,null,{value:m,kind:call,index,from});
+   s.players[from].river[riverIndex].called=true;
+   s.turn=caller;s.pending=null;s.phase='play';s.drawKind='call';this.log(s.players[caller].name+' '+({pon:'碰',chi:'吃',minkan:'明杠'}[call]));
+   if(kan)s.players[caller].kans++;
+   this.paipuEvent('c',call,caller,m,index,from,riverIndex,kan?4+this.totalKans():null);
+   if(kan)this.draw(caller,'kan');
   }else this.draw((from+1)%s.n);
  }
  win(winners,from=null,tile=null,kind='discard'){
@@ -348,12 +751,14 @@ class Room{
   // At most one extra wind, with North as the final wind for a full match.
   if(s.round>=Math.min(s.rounds+1,4)*s.n-1&&!result.repeat)result.matchOver=true;
   this.recordHand(result);
-  if(!result.matchOver)return;
+  if(!result.matchOver){this.sealPaipu(result);return;}
+  for(const p of s.players)if(!p.bot)this.refreshTableCard(p);
   // Equal scores rank by seat order from the first dealer; leftover deposits go to first place.
   const order=s.players.map((p,seat)=>seat).sort((a,b)=>s.players[b].score-s.players[a].score||(a-s.initialDealer+s.n)%s.n-(b-s.initialDealer+s.n)%s.n);
   if(s.sticks){const leader=order[0];s.players[leader].score+=s.sticks*1000;result.delta[leader]+=s.sticks*1000;s.sticks=0;}
   result.rules={n:s.n,rounds:s.rounds,start:s.n===3?35000:25000,category:s.lobbyCategory||'friend',initialDealer:s.initialDealer};
   result.standings=s.players.map((p,seat)=>({seat,place:order.indexOf(seat)+1,score:p.score,bot:!!p.bot,stats:s.matchStats?.[seat]||null}));
+  this.sealPaipu(result);
  }
  titleFact(stats,name,value=1,max=false){stats.titleFacts??=[];let f=stats.titleFacts.find(x=>x.name===name);if(!f)stats.titleFacts.push(f={name,value:0});f.value=max?Math.max(f.value,value):f.value+value;}
  // Per-seat statistics for the finished match; profiles keep only their own seat.
@@ -379,6 +784,7 @@ class Room{
   const s=this.s;check(this.options(i).some(a=>a.id===id),'此操作当前不可用');
   if(s.phase==='reaction'){
    s.pending.replies[i]=id;if(id!=='ron')this.missed(i,s.pending.tile,s.pending.kind);
+   this.paipuEvent('p',i,id);
    if(Object.keys(s.pending.options).every(k=>s.pending.replies[k]))this.resolve();return;
   }
   const h=this.h(i),p=s.players[i];
@@ -397,20 +803,48 @@ class Room{
   if(i<0)return {phase:'join',n:s.n,count:s.players.length,started:s.phase!=='lobby'};
   const h=s.players[i].hand?this.h(i):null,options=this.options(i);
   const hints=['play','reaction'].includes(s.phase)?this.hints(i,h,options):{waitDetails:[],discardHints:[],furiten:false};
-  return {resourceProtocol:s.resourceProtocol||0,resourceSetup:this.resourceView(),resourcePeers:s.players.filter(p=>!p.bot&&p.resourceShare).map(p=>({...p.resourceShare,name:p.name,seat:s.players.indexOf(p)})),phase:s.phase,version:s.version,you:i,host:i===0,n:s.n,pin:s.pin,round:s.round,rounds:s.rounds,aiLevel:s.aiLevel||2,idleSeconds:s.idleSeconds===0?0:120,dealer:s.dealer,honba:s.honba,sticks:s.sticks,turn:s.turn,lobby:{category:s.lobbyCategory||'friend',red:s.red!==false,managed:!!s.lobbyFlow},
+  return {resourceProtocol:s.resourceProtocol||0,resourceSetup:this.resourceView(),resourcePeers:s.players.filter(p=>!p.bot&&p.resourceShare).map(p=>({...p.resourceShare,name:p.name,seat:s.players.indexOf(p)})),phase:s.phase,version:s.version,you:i,host:i===0,n:s.n,pin:s.pin,round:s.round,rounds:s.rounds,aiLevel:s.aiLevel||2,idleSeconds:s.idleSeconds===0?0:120,dealer:s.dealer,honba:s.honba,sticks:s.sticks,turn:s.turn,lobby:{category:s.lobbyCategory||'friend',red:s.red!==false,managed:!!s.lobbyFlow},spectate:spectateSetting(s),createdAt:s.createdAt,
    audioRoom:s.audioRoom||s.pin,audioSeq:s.audioSeq||0,audioEvents:s.audioEvents||[],emoteSeq:s.emoteSeq||0,emotes:(s.emotes||[]).filter(e=>Date.now()-e.at<5000).map(e=>({...e,ageMs:Math.max(0,Date.now()-e.at)})),emoteCooldownMs:Math.max(0,5000-(Date.now()-(s.players[i].lastEmoteAt||0))),remaining:s.wall?s.wall.length:0,indicators:s.indicators?s.indicators.slice(0,1+this.totalKans()):[],last:s.last,
    players:s.players.map((p,j)=>({...publicCharacter(p,s.phase,!!s.resourceSetup),name:p.name,avatar:p.avatar||"",profile:!p.bot&&p.profile||null,bot:!!p.bot,aiLevel:p.bot?(s.aiLevel||2):0,auto:!!p.auto,autoReason:p.autoReason||'',takeoverMask:!!p.departed||!!p.auto&&['offline','timeout'].includes(p.autoReason),score:p.score,wind:this.wind(j),riichi:p.riichi,riichiOrder:p.riichiOrder||0,nuki:p.nuki,river:p.river,melds:p.hand?this.h(j)._fulou:[],count:p.hand?tiles(this.h(j)).length:0,ready:p.ready,online:p.bot||!p.away&&Date.now()-(this.seen[p.token]||0)<12000})),
    handSeq:s.handSeq||0,dealtAt:s.dealtAt||0,matchSeq:s.matchSeq||0,matchStartedAt:s.matchStartedAt||0,openingHand:(s.players[i].dealt||[]).slice(),
    hand:h?tiles(h):[],drawn:h&&h._zimo&&h._zimo.length===2?h._zimo:null,options,furiten:hints.furiten,waits:h?this.waits(h):[],waitDetails:hints.waitDetails,discardHints:hints.discardHints,yakumanIndicator:hints.yakumanIndicator||0,
-   recovery:s.players[i].recovery,log:s.log||[],result:s.result,pending:s.pending?{from:s.pending.from,tile:s.pending.tile,kind:s.pending.kind,riichi:!!s.pending.riichi,waiting:Object.keys(s.pending.options).filter(k=>!s.pending.replies[k]).map(Number)}:null,
+   recovery:s.players[i].recovery,log:s.log||[],result:this.resultFor(s.players[i]),pending:s.pending?{from:s.pending.from,tile:s.pending.tile,kind:s.pending.kind,riichi:!!s.pending.riichi,waiting:Object.keys(s.pending.options).filter(k=>!s.pending.replies[k]).map(Number)}:null,
+   paipuMatches:(s.paipuArchive||[]).filter(x=>x.record&&x.seats[i]===s.players[i].token&&!s.players[i].bot&&!s.players[i].departed).map(x=>x.matchSeq),
    ...(s.phase==='lobby'?{lobby:{category:s.lobbyCategory||'friend',red:s.red!==false,managed:!!s.lobbyFlow},players:s.players.map((p,j)=>({...publicCharacter(p,s.phase,!!s.resourceSetup),name:p.name,avatar:p.avatar||'',profile:!p.bot&&p.profile||null,bot:!!p.bot,aiLevel:p.bot?(s.aiLevel||2):0,score:p.score,wind:this.wind(j),riichi:p.riichi,riichiOrder:p.riichiOrder||0,nuki:p.nuki,river:p.river,melds:[],count:0,ready:p.bot||j===0||!!p.lobbyReady,online:p.bot||Date.now()-(this.seen[p.token]||0)<12000}))}:{})};
  }
  dispatch(req){
-  const before=this.s?JSON.stringify(this.s):null,waitingBefore={...this._waiting};
+  if(req?.op==='paipu')return this.paipuRequest(req);
+  if(['spectate','spectatorState','spectatorLeave'].includes(req?.op)||req?.op==='playerCard'&&req.spectatorToken){
+   return this.observerRequest(req);
+  }
+  if(req?.spectatorToken||typeof req?.token==='string'&&req.token.startsWith('ob_'))
+   return failure('SPECTATE_READ_ONLY','观战会话仅可查看牌桌');
+  if(req?.op==='join'&&(req.requireLobby===true||req.roomId)){
+   const s=this.s;
+   if(!s||req.roomId!==s.audioRoom||String(req.pin)!==s.pin)return failure('ROOM_CHANGED','房间已关闭或变更');
+   if(req.requireLobby===true){
+    if(s.phase!=='lobby')return failure('ROOM_STARTED','房间已经开局');
+    if(s.players.length>=s.n)return failure('ROOM_FULL','房间已满');
+   }
+  }
+  if(req?.op==='playerCard'){
+   const players=this.s?.players;
+   const viewer=players?.findIndex(p=>!p.bot&&p.token===req.token)??-1;
+   if(viewer<0||this.s.phase==='lobby')return failure('CARD_FORBIDDEN','仅同桌玩家可查询');
+   const card=Number.isInteger(req.seat)&&req.seat!==viewer&&players[req.seat]&&tableCard(players[req.seat]);
+   return card?{ok:true,publicCard:card}:failure('CARD_UNAVAILABLE','该座位没有可查看的玩家资料');
+  }
+  const reply=this.dispatchRoom(req);
+  this.captureObserverFrame();
+  return reply;
+ }
+ dispatchRoom(req){
+  let before=this.s?JSON.stringify(this.s):null;const waitingBefore={...this._waiting};
   try{
    check(req&&typeof req.op==='string','请求格式错误');let s=this.s;
    let i=s?s.players.findIndex(p=>!p.bot&&p.token===req.token):-1;
-   if(i>=0&&req.userActive===true){const p=s.players[i];p.lastInputAt=Date.now();if(p.autoReason==='timeout'){p.auto=false;p.autoReason='';s.version++;}this.save(JSON.stringify(s));}
+   if(i>=0&&this.acknowledgeRecent(s.players[i],req.recentOpponentsAck))before=JSON.stringify(s);
+   if(i>=0&&req.userActive===true){const p=s.players[i];p.lastInputAt=Date.now();if(p.autoReason==='timeout'){p.auto=false;p.autoReason='';s.version++;this.paipuSeatChange(i);}const active=JSON.stringify(s);this.save(active);before=active;}
    if(req.op==='discover')return {ok:!!s&&String(req.pin)===s.pin};
    if(req.op==='hostSession'){check(req.host===this.host,'仅本机可查询');return s?{ok:true,token:s.players[0].token,state:this.view(0)}:{ok:true,state:{phase:'empty'}};}
    if(req.op==='peek')return {ok:true,state:this.view(i)};
@@ -419,8 +853,11 @@ class Room{
    if(req.op==='create'){
     check(req.host===this.host,'请在房主手机 App 内创建房间');if(s)return {ok:false,code:'ROOM_ACTIVE',error:'当前有未结束的房间',token:s.players[0].token,state:this.view(0)};check(req.n===3||req.n===4,'仅支持三人或四人');
     const aiLevel=req.aiLevel===undefined?1:req.aiLevel;check(aiLevel===1||aiLevel===2,'电脑强度仅支持简单或普通');
+    const spectate=req.spectate===undefined?0:req.spectate;
+    if(!SPECTATE_DELAYS.includes(spectate))return failure('SPECTATE_SETTING','无效的观战设置');
     const p=player(String(req.name||'房主').slice(0,12));p.resourceProtocol=req.resourceProtocol===1?1:0;p.avatar=avatar(req.avatar===undefined?'':req.avatar);Object.assign(p,characterSelection(req));rollCharacter(p);
-    this.s={schema:1,audioRoom:randomHex(8),audioSeq:0,audioEvents:[],n:req.n,rounds:req.rounds===1?1:req.rounds===4?4:2,aiLevel,idleSeconds:req.idleSeconds===0?0:120,red:req.red!==false,pin:String(parseInt(randomHex(4),16)%900000+100000),players:[p],phase:'lobby',version:1,dealer:0,round:0,honba:0,sticks:0,
+    updatePublicCard(p,req.publicCard);
+    this.s={schema:1,audioRoom:randomHex(8),audioSeq:0,audioEvents:[],createdAt:Date.now(),spectate,n:req.n,rounds:req.rounds===1?1:req.rounds===4?4:2,aiLevel,idleSeconds:req.idleSeconds===0?0:120,red:req.red!==false,pin:String(parseInt(randomHex(4),16)%900000+100000),players:[p],phase:'lobby',version:1,dealer:0,round:0,honba:0,sticks:0,
      resourceProtocol:req.resourceProtocol===1?1:0,resourceRevision:0,lobbyFlow:req.lobbyFlow===true,lobbyCategory:['friend','ranked','competition'].includes(req.category)?req.category:'friend'};
     this.configureBots(req);if(req.bots===true)while(this.s.players.length<this.s.n)this.addBot();
     this.save(JSON.stringify(this.s));this.seen[p.token]=Date.now();return {ok:true,token:p.token,state:this.view(0)};
@@ -428,6 +865,7 @@ class Room{
    check(s,'房主尚未创建房间');
    if(req.op==='join'){
     let characterNewSeat=false;
+    const oldControl=i>=0?JSON.stringify(paipuControl(s.players[i])):null;
     check(String(req.pin)===s.pin,'房间码不正确');
     if(i>=0){s.players[i].auto=false;s.players[i].autoReason='';s.players[i].away=false;s.players[i].departed=false;delete this._waiting[req.token];s.version++;}
     else if(req.recovery){i=s.players.findIndex(p=>!p.bot&&p.recovery===String(req.recovery).trim().toLowerCase());check(i>=0,'座位凭据失效');}
@@ -435,11 +873,13 @@ class Room{
      characterNewSeat=true;
      const name=String(req.name||'牌友').trim().slice(0,12);check(name,'请填写昵称');check(!s.players.some(p=>!p.bot&&p.name===name),'昵称已有人使用');
      if(s.phase==='lobby'){check(s.players.length<s.n,'房间已满');s.players.push(player(name));i=s.players.length-1;}
-     else {i=s.players.findIndex((p,j)=>j>0&&p.bot);check(i>=0,'当前没有可接替的电脑座位');Object.assign(s.players[i],{name,token:randomHex(18),recovery:randomHex(6),requests:[],avatar:'',bot:false,auto:false,autoReason:'',away:false,departed:false,ready:false});}
+     else {i=s.players.findIndex((p,j)=>j>0&&p.bot);check(i>=0,'当前没有可接替的电脑座位');const p=s.players[i];delete p.publicCard;delete p.profile;delete p.recentAck;Object.assign(p,{name,token:randomHex(18),recovery:randomHex(6),requests:[],avatar:'',bot:false,auto:false,autoReason:'',away:false,departed:false,ready:false});}
      s.version++;
     }
     Object.assign(s.players[i],{auto:false,autoReason:'',away:false,departed:false,lastInputAt:Date.now()});if(req.avatar!==undefined)s.players[i].avatar=avatar(req.avatar);
     if(req.character&&(s.phase==='lobby'||characterNewSeat)){Object.assign(s.players[i],characterSelection(req));rollCharacter(s.players[i]);if(s.phase!=='lobby')freezeCharacter(s.players[i]);}
+    updatePublicCard(s.players[i],req.publicCard);
+    if(characterNewSeat||oldControl!==JSON.stringify(paipuControl(s.players[i])))this.paipuSeatChange(i,characterNewSeat);
     s.players[i].resourceProtocol=req.resourceProtocol===1?1:0;if(characterNewSeat)delete s.resourceSetup;this.save(JSON.stringify(s));this.seen[s.players[i].token]=Date.now();return {ok:true,token:s.players[i].token,state:this.view(i)};
    }
    check(i>=0,'座位凭据失效');
@@ -449,16 +889,18 @@ class Room{
    // returning or leaving the table fail due to an unrelated version change.
    if(['resume','presence','autoPlay','leaveMatch','activity'].includes(req.op)){
     const p=s.players[i];
+    const oldControl=JSON.stringify(paipuControl(p));
     if(req.op==='leaveMatch'){
      if(i===0){this.s=null;this.save('');return {ok:true,state:{phase:'empty'}};}
      if(s.phase==='lobby'){s.players.splice(i,1);delete s.resourceSetup;}
-     else Object.assign(p,{bot:true,auto:false,autoReason:'',away:false,departed:true,token:randomHex(18),recovery:'',ready:true});
+     else {if(!s.result?.matchOver)this.refreshTableCard(p);delete p.publicCard;delete p.recentAck;Object.assign(p,{bot:true,auto:false,autoReason:'',away:false,departed:true,token:randomHex(18),recovery:'',ready:true});this.paipuSeatChange(i,true);}
      s.version++;this.save(JSON.stringify(s));return {ok:true,state:{phase:'empty'}};
     }
     if(req.op==='resume'){check(!req.room||req.room===s.audioRoom,'牌局已取消');p.auto=false;p.autoReason='';p.away=false;delete p.awaySince;p.departed=false;p.lastInputAt=Date.now();if(s.phase==='result')p.ready=false;delete this._waiting[req.token];}
     else if(req.op==='presence'){const away=req.present===false;if(away){if(!p.away||!Number.isFinite(p.awaySince))p.awaySince=Date.now();}else{delete p.awaySince;if(!p.auto)p.lastInputAt=Date.now();}p.away=away;}
     else if(req.op==='activity'){p.lastInputAt=Date.now();if(p.autoReason==='timeout'){p.auto=false;p.autoReason='';}}
     else {check(['play','reaction'].includes(s.phase),'当前不能切换接管');p.auto=req.enabled===true;p.autoReason=p.auto?'manual':'';p.away=false;p.lastInputAt=Date.now();delete this._waiting[req.token];}
+    if(oldControl!==JSON.stringify(paipuControl(p)))this.paipuSeatChange(i);
     s.version++;this.save(JSON.stringify(s));return {ok:true,state:this.view(i)};
    }
    if(!['emote','resourceAck','resourceOffer','cancelResourceSetup','profile','ready','character'].includes(req.op))check(Number.isInteger(req.version)&&req.version===s.version,'牌桌已更新，请重新选择');
@@ -495,15 +937,15 @@ class Room{
    }
    if(req.op==='start'&&s.lobbyFlow)check(s.players.every((p,j)=>p.bot||j===0||p.lobbyReady),'请等待所有玩家准备');
    if(req.op==='character'){check(!s.resourceSetup,'请先取消开局准备再切换雀士');check(s.phase==='lobby','出战雀士在本局结束前固定');Object.assign(s.players[i],characterSelection(req));rollCharacter(s.players[i]);}
-   else if(req.op==='profile'){if(req.avatar!==undefined)s.players[i].avatar=avatar(req.avatar);const profile=rankProfile(req.profile);if(profile)s.players[i].profile=profile;}
+   else if(req.op==='profile'){if(req.avatar!==undefined)s.players[i].avatar=avatar(req.avatar);const profile=rankProfile(req.profile);if(profile)s.players[i].profile=profile;updatePublicCard(s.players[i],req.publicCard);}
    else if(req.op==='addBot'||req.op==='fillBots'){delete s.resourceSetup;check(i===0&&s.phase==='lobby','仅房主可在开局前添加 AI');this.configureBots(req);this.addBot();if(req.op==='fillBots')while(s.players.length<s.n)this.addBot();}
    else if(req.op==='removeBot'){delete s.resourceSetup;check(i===0&&s.phase==='lobby','仅房主可在开局前移除 AI');check(Number.isInteger(req.seat)&&s.players[req.seat]?.bot,'该座位不是 AI');s.players.splice(req.seat,1);}
    else if(req.op==='start'){check(i===0&&s.phase==='lobby','仅房主可开局');const prepared=s.resourceSetup;if(s.resourceProtocol===1){check(prepared&&req.setupRevision===prepared.revision,'请先完成资源准备');check(this.resourcesReady(),'请等待资源下载或选择一姬替代');}if(req.fillBots===true){this.configureBots(req);while(s.players.length<s.n)this.addBot();}check(s.players.length===s.n,'还有空位，可添加 AI 后开局');s.players=shuffle(s.players); // Keep host identity separate from seat ordering.
     // Host remains player 0; randomize dealer instead, so management rights never move.
     const hostIndex=s.players.findIndex(p=>p.token===req.token);[s.players[0],s.players[hostIndex]]=[s.players[hostIndex],s.players[0]];
     s.matchSeq=(s.matchSeq||0)+1;s.matchStartedAt=Date.now();s.matchOpeningUntil=s.matchStartedAt+6000;s.players.forEach(p=>{p.lastInputAt=s.matchOpeningUntil;if(!prepared)freezeCharacter(p);});
-    delete s.resourceSetup;s.dealer=parseInt(randomHex(2),16)%s.n;s.initialDealer=s.dealer;s.players.forEach(p=>p.score=s.n===3?35000:25000);s.matchStats=s.players.map(emptyStats);this.newHand();
-   }else if(req.op==='action'){this.act(i,req.action);s.players[i].auto=false;s.players[i].autoReason='';s.players[i].lastInputAt=Date.now();s.players[i].away=false;delete this._waiting[req.token];}
+    delete s.resourceSetup;s.dealer=parseInt(randomHex(2),16)%s.n;s.initialDealer=s.dealer;s.players.forEach(p=>p.score=s.n===3?35000:25000);s.matchStats=s.players.map(emptyStats);this.beginPaipu();this.newHand();
+   }else if(req.op==='action'){this.act(i,req.action);const p=s.players[i],auto=p.auto;p.auto=false;p.autoReason='';p.lastInputAt=Date.now();p.away=false;delete this._waiting[req.token];if(auto)this.paipuSeatChange(i);}
    else if(req.op==='ready'){check(s.phase==='result','当前不在结算阶段');check(!req.handSeq||req.handSeq===s.handSeq,'结算已更新');s.players[i].ready=true;this.advanceIfReady();}
    else if(req.op==='next'){
     check(i===0&&s.phase==='result'&&s.players.every(p=>p.ready),'请等待所有玩家确认结算');

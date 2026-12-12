@@ -20,7 +20,12 @@ namespace YunJian.Riichi
         static string Character(WinDetail detail)=>characters.TryGetValue(detail,out var c)?c:"yiji";
         AudioSource output;
         bool enabledVoice=true,suspended;
-        string key;float previous=-1;int winner=-1,skipSerial;bool wasScores,wasFinal,drawSpoken;
+        string key;float previous=-1;int winner=-1,skipSerial;bool wasScores,wasFinal,drawSpoken,topSpoken;
+#if UNITY_EDITOR
+        public float ReviewTopVoiceAt {get;private set;}=-1;
+        public string ReviewTopVoiceKey {get;private set;}
+        public bool ReviewTopVoicePlayed {get;private set;}
+#endif
         public int VoicesPlayed {get;private set;}
         public readonly List<string> PlayedKeys=new List<string>();
         public bool HasResources=>Data.clips.All(c=>Clip(c.key)!=null);
@@ -55,7 +60,12 @@ namespace YunJian.Riichi
         void Awake(){output=gameObject.AddComponent<AudioSource>();output.playOnAwake=false;output.spatialBlend=0;}
         public void Configure(bool enabled,float volume){enabledVoice=enabled;output.volume=Mathf.Clamp01(volume);if(!enabled)output.Stop();}
         public void Suspend(bool flag){suspended=flag;if(flag)output.Stop();}
-        public void Reset(){output.Stop();key=null;previous=-1;winner=-1;wasScores=false;wasFinal=false;drawSpoken=false;}
+        public void Reset(){
+            output.Stop();key=null;previous=-1;winner=-1;wasScores=false;wasFinal=false;drawSpoken=false;topSpoken=false;
+#if UNITY_EDITOR
+            ReviewTopVoiceAt=-1;ReviewTopVoiceKey=null;ReviewTopVoicePlayed=false;
+#endif
+        }
         public static string DrawVoice(RoomView view){
             if(view.result.abort)return view.result.title=="九种九牌"?"gameend_jiuzhongjiupai":view.result.title=="四风连打"?"gameend_sifenglianda":view.result.title=="四家立直"?"gameend_sijializhi":view.result.title=="四杠散了"?"gameend_sigangliuju":null;
             if(view.result.title=="流局满贯"&&(view.result.delta?[view.you]??0)>0)return "fan_liujumanguan";
@@ -69,18 +79,36 @@ namespace YunJian.Riichi
             string next=view.audioRoom+":"+view.matchSeq+":"+view.handSeq+":"+view.round+":"+view.honba+":"+view.result.title+":"+string.Join(",",view.result.delta??new int[0]);
             if(key!=next){Reset();key=next;}
             if(!visible || suspended)return;
+            if(display.ShowingFinal){
+                if(!wasFinal){output.Stop();audio.ClearHandEffects();wasFinal=true;}
+                float finalAge=display.FinalElapsedAge;
+                if(!topSpoken&&!view.spectator&&(!display.Freeze||validation)&&finalAge>=ResultCelebration.Delay(view.n)){
+                    topSpoken=true;
+                    int top=ResultCelebration.FirstSeat(view);
+                    var player=view.players[top];
+                    if(!player.bot){
+                        string voice=CharacterVoiceTriggers.TopKey(view,top,name=>CharacterVoices.Clip(player.character,name)!=null);
+#if UNITY_EDITOR
+                        int before=VoicesPlayed;
+#endif
+                        Voice(voice,player.character);
+#if UNITY_EDITOR
+                        ReviewTopVoiceAt=finalAge;ReviewTopVoiceKey=voice;ReviewTopVoicePlayed=VoicesPlayed>before;
+#endif
+                    }
+                }
+                return;
+            }
             float age=display.ElapsedAge;
-            if(display.ShowingRank){output.Stop();previous=age;return;}
-            if(winner!=display.WinnerIndex || wasScores!=display.ShowingScores || wasFinal!=display.ShowingFinal){output.Stop();if(display.ShowingFinal)audio.ClearHandEffects();previous=-1;winner=display.WinnerIndex;wasScores=display.ShowingScores;wasFinal=display.ShowingFinal;}
+            if(winner!=display.WinnerIndex || wasScores!=display.ShowingScores){output.Stop();previous=-1;winner=display.WinnerIndex;wasScores=display.ShowingScores;}
             if(display.Freeze && !validation){previous=age;return;}
             bool crossed(float at)=>previous<at && age>=at;
             // A skipped/frozen page jumps to the final display without bursting every old sound.
             bool jump=display.SkipSerial!=skipSerial || previous<0 && age>.35f;skipSerial=display.SkipSerial;
             if(jump)output.Stop();
             if(!jump){
-                if(view.result.draw&&!drawSpoken&&crossed(.15f)&&!display.ShowingFinal){drawSpoken=true;Voice(DrawVoice(view),view.players[view.result.abortHand?.seat??view.you].character);}
+                if(view.result.draw&&!drawSpoken&&crossed(.15f)){drawSpoken=true;Voice(DrawVoice(view),view.players[view.result.abortHand?.seat??view.you].character);}
                 if(display.ShowingDraw){}
-                else if(display.ShowingFinal){}
                 else if(display.ShowingScores){
                     const float step=.15f;
                     int beat=Mathf.FloorToInt((age-ResultPresentation.ScoreCountStart)/step),priorBeat=Mathf.FloorToInt((previous-ResultPresentation.ScoreCountStart)/step);
@@ -92,9 +120,8 @@ namespace YunJian.Riichi
                     if(plan.titleVoice!=null){if(crossed(plan.titleAt+(plan.drum=="yakuman"?.15f:.3f)))audio.Cue(plan.drum);if(crossed(plan.titleAt+.5f))Voice(plan.titleVoice,character);}
                 }
             }
-            if(display.ShowingFinal&&crossed(.4f)){int top=Enumerable.Range(0,view.n).First(i=>ResultPresentation.Rank(view,i,false)==1);Voice(CharacterVoiceTriggers.TopKey(view,top),view.players[top].character);}
             // Rank arrival is still audible when the player skips its entrance.
-            if(display.ShowingScores&&!display.ShowingFinal&&crossed(ResultPresentation.RankAt(view.n,1)))audio.Cue("rank1");
+            if(display.ShowingScores&&crossed(ResultPresentation.RankAt(view.n,1)))audio.Cue("rank1");
             previous=age;
         }
     }

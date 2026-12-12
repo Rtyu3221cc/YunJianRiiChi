@@ -16,7 +16,9 @@ namespace YunJian.Riichi
         RoomView view;Config config;GUIStyle nameStyle,titleStyle;string key;float began;bool running,sound;
         public int Started {get;private set;}
         public bool Freeze;public float FrozenAge;
-        public float Age=>Freeze?FrozenAge:Time.unscaledTime-began;
+        // Replays drive the intro from the table UI clock so reviews can step it deterministically.
+        Func<float> clock;float Now=>clock?.Invoke()??Time.unscaledTime;
+        public float Age=>Freeze?FrozenAge:Now-began;
         public bool Active=>running && Age<Duration;
         public float Remaining=>Active?Duration-Mathf.Max(0,Age):0;
         public int VisiblePlayers=>view?.players?.Length??0;
@@ -33,18 +35,25 @@ namespace YunJian.Riichi
             seen.Add(id);
             if(next.phase!="play" || !fresh && (elapsed<0 || elapsed>6000) || next.players==null || Array.Exists(next.players,p=>p.river.Length>0))return;
             if(!validation){PlayerPrefs.SetInt(pref,1);PlayerPrefs.Save();}
-            began=Time.unscaledTime;running=true;sound=false;Started++;
+            began=Now;running=true;sound=false;Started++;
         }
         public void Tick(GameAudio audio){if(!Active){if(running){running=false;effect.Dispose();ReleaseCards();}return;}if(!sound && Age>=1.2f && audio!=null)sound=audio.Cue("winlose");}
-        public void Reenter(RoomView next)
+        public void Reenter(RoomView next,Func<float> timeSource=null)
         {
             if(next==null||next.players==null||next.phase=="lobby")return;
             // Reuse the existing table-entry art and timing for a resumed hand.
-            Reset();view=next;key=next.audioRoom+":"+next.matchSeq;observedRoom=next.audioRoom;observedMatch=next.matchSeq;
-            began=Time.unscaledTime;running=true;sound=false;Started++;
+            Reset();clock=timeSource;view=next;key=next.audioRoom+":"+next.matchSeq;observedRoom=next.audioRoom;observedMatch=next.matchSeq;
+            began=Now;running=true;sound=false;Started++;
+        }
+        // Keeps the cards and 勝負 on screen at `age` while the caller is still loading.
+        public void HoldAt(float age,bool hold)
+        {
+            if(!running)return;
+            if(hold){if(!Freeze&&Age>=age){Freeze=true;FrozenAge=age;}}
+            else if(Freeze){began=Now-FrozenAge;Freeze=false;}
         }
         void ReleaseCards(){foreach(var t in characterCards.Values){t.Release();UnityEngine.Object.Destroy(t);}characterCards.Clear();}
-        public void Reset(){running=false;key=null;observedRoom=null;observedMatch=0;observedLobby=false;Freeze=false;effect.Dispose();ReleaseCards();}
+        public void Reset(){running=false;clock=null;key=null;observedRoom=null;observedMatch=0;observedLobby=false;Freeze=false;effect.Dispose();ReleaseCards();}
         Texture2D Art(string name){if(!art.TryGetValue(name,out var t))art[name]=t=Resources.Load<Texture2D>("Majsoul/MatchIntro/"+name)??Resources.Load<Texture2D>("Majsoul/Presentation0535/"+name)??Resources.Load<Texture2D>("Majsoul/Review1012c/"+name)??Resources.Load<Texture2D>("Majsoul/TableLook/Sprites/"+name);return t;}
         void BadgeImage(string name,Vector2 center,Vector2 offset,Vector2 size,float unit,float px=.5f,float py=.5f){
             var t=Art(name);var at=center+new Vector2(offset.x,-offset.y)*unit;

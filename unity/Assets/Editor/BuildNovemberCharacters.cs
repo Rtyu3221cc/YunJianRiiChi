@@ -15,7 +15,7 @@ namespace YunJian.Riichi.Editor {
     foreach(string platform in new[]{"windows","android"}){
      var definitions=plan.packs.Where(p=>p.build).Select(p=>{
       string root="Assets/CharacterPacks/Source/"+p.key+"/";
-      var files=Directory.GetFiles(root,"*",SearchOption.AllDirectories).Where(f=>new[]{".png",".mp3",".bytes",".txt",".json"}.Contains(Path.GetExtension(f))).Select(f=>f.Replace('\\','/')).OrderBy(f=>f,StringComparer.Ordinal).ToArray();
+      var files=Directory.GetFiles(root,"*",SearchOption.AllDirectories).Where(f=>new[]{".png",".mp3",".bytes",".txt",".json"}.Contains(Path.GetExtension(f))).Select(f=>f.Replace('\\','/')).Where(path=>!path.StartsWith(root+"Entrance/",StringComparison.Ordinal)).OrderBy(f=>f,StringComparer.Ordinal).ToArray();
       var addresses=files.Select(f=>f.Substring(root.Length, f.Length-root.Length-Path.GetExtension(f).Length).ToLowerInvariant()).ToArray();
       if(files.Length==0||addresses.Distinct().Count()!=addresses.Length)throw new Exception("Missing or ambiguous character addresses: "+p.key);
       return new AssetBundleBuild{assetBundleName=p.key+"-v"+p.version+"-"+platform+".bundle",assetNames=files,addressableNames=addresses};

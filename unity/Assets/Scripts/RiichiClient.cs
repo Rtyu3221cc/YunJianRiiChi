@@ -15,8 +15,13 @@ namespace YunJian.Riichi
         public string SelectedAction { get; private set; }
         public int SelectedIndex { get; private set; } = -1;
         public bool RiichiMode { get; private set; }
-        public bool Busy { get; private set; }
-        public bool CommandBusy=>Busy&&!requestIsPoll;
+        bool busy;
+        public bool Busy { get => busy || pendingAutoPlay.HasValue || autoPlaySending; private set => busy = value; }
+        public bool CommandBusy=>pendingAutoPlay.HasValue||autoPlaySending||busy&&!requestIsPoll;
+        string requestOperation;
+        // Membership and appearance updates do not change the local player's preparation state.
+        // Appearance edits made while a request is pending are already coalesced by FlushCharacterSelection.
+        public bool RoomCustomizationBlocked=>CommandBusy&&requestOperation!="addBot"&&requestOperation!="fillBots"&&requestOperation!="kick"&&requestOperation!="character"&&requestOperation!="profile";
         string endpoint = "http://127.0.0.1:8765", token = "", secret = "", nickname = "旅人", pin = "", recovery = "";
         string message = "", page = "home", addresses = "", hostError = "";
         int players = 3, rounds = 1, generation;
@@ -64,7 +69,7 @@ namespace YunJian.Riichi
 #if UNITY_EDITOR
         bool validationWaitInput;
 #endif
-        public bool OptionsReady => State!=null && !AutoPlaying && !lobby.OverlayActive && !introduction.Active && !allLast.Active && !table.ArrangingHand && !table.RevealingDraw && !effects.HasPendingActions;
+        public bool OptionsReady => State!=null && !ProfilesBlockTable && !AutoPlaying && !pendingAutoPlay.HasValue && !lobby.OverlayActive && !introduction.Active && !allLast.Active && !table.ArrangingHand && !table.RevealingDraw && !effects.HasPendingActions;
         bool CanInspectWaits => active && !AutoPlaying && State!=null && (State.phase=="play" || State.phase=="reaction") && !showRoom && page!="settings" && !lobby.OverlayActive;
         public bool WaitIndicatorVisible => CanInspectWaits && ((State.waitDetails?.Length??0)>0 || State.phase=="play"&&State.turn==State.you&&(State.discardHints??new DiscardHint[0]).Any(h=>(h.waits?.Length??0)>0));
         DiscardHint ActiveWaitHint => State?.discardHints?.FirstOrDefault(h=>h.id==SelectedAction);
@@ -110,7 +115,7 @@ namespace YunJian.Riichi
         public void ShowValidationFixture(RoomView fixture)
         {
             CancelHandDrag(false);
-            StopAllCoroutines(); Busy = false;fixture.Normalize(); State = fixture; active = true; page = "home";
+            StopAllCoroutines(); Busy = false;requestIsPoll=false;requestOperation=null;ResetAutoPlay();fixture.Normalize(); State = fixture; active = true; page = "home";
             introduction.Reset();allLast.Reset();ResetWaitPress();validationWaitInput=false;
             nextPoll = float.PositiveInfinity; ClearSelection();localHand.Reset();
             table.Render(fixture);gameAudio.SetScene(fixture);
@@ -207,39 +212,43 @@ namespace YunJian.Riichi
 #endif
             StartCoroutine(Send(new RequestBody { op = "action", action = id })); }
         public bool TrySendEmote(int emoji){if(!active||Busy||State==null||State.phase!="play"&&State.phase!="reaction"||tableEmotes.Cooldown>0)return false;var role=CharacterRoster.Find(State.players[State.you].character);if(role?.emojis.Contains("Emoji/"+role.key+"/"+emoji)!=true)return false;StartCoroutine(Send(new RequestBody{op="emote",emoji=emoji}));return true;}
-        IEnumerator Send(RequestBody req, Action success = null, bool poll = false)
+        IEnumerator Send(RequestBody req, Action success = null, bool poll = false, Action<string> failure=null)
         {
-            if (Busy) yield break;
+            if (Busy || IsReplaying) yield break;
             if(req.op=="start"&&State?.resourceProtocol==1&&State.resourceSetup==null)req.op="prepareResources";
             if(req.op=="create"||req.op=="join"||req.op=="character"){CharacterRoster.FillRequest(req);req.wardrobe=WardrobeLoadout.Local();req.profile=PlayerRecord.Profile;}
             else if(req.op=="profile")req.profile=PlayerRecord.Profile;
+            if(req.op=="create"||req.op=="join"||req.op=="profile")req.publicCard=PublicOpponentCard.FromLocal();
+            if(req.op!="create"&&req.op!="join")req.recentOpponentsAck=RecentOpponents.Acknowledgement(State);
             if(req.op=="create"||req.op=="addBot"||req.op=="fillBots"||req.fillBots)CharacterRoster.FillBotRequest(req);
 #if UNITY_EDITOR
             if(ValidationCaptureRequests){ValidationRequests.Add(req);success?.Invoke();yield break;}
 #endif
             if (!ValidEndpoint(endpoint)) {if(req.op=="action")RestoreSubmittedHand(); message = "请输入局域网 IPv4 地址，端口固定为 8765"; yield break; }
             if(active&&pendingUserActivity){req.userActive=true;pendingUserActivity=false;}
-            Busy = true;requestIsPoll=poll;
-            int gen = generation;
+            requestOperation=req.op;Busy = true;requestIsPoll=poll;
+            int gen = generation, pollRevision = statePollRevision;
+            bool statePoll = poll && req.op == "state";
             req.token = token; req.version = State != null ? State.version : -1;
             req.id = Guid.NewGuid().ToString("N");
             using (var web = new UnityWebRequest(endpoint + "/api", "POST"))
             {
-                web.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonUtility.ToJson(req)));
+                web.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(req.ToWireJson()));
                 web.downloadHandler = new DownloadHandlerBuffer();
                 web.SetRequestHeader("Content-Type", "application/json");
                 web.timeout = 16; web.redirectLimit = 0;
+                ReviewCountReplayNetwork();
                 yield return web.SendWebRequest();
-                Busy = false;requestIsPoll=false;
-                if (gen != generation) yield break;
-                if (web.result != UnityWebRequest.Result.Success) {if(req.op=="action")RestoreSubmittedHand(); if(poll)resumingConnection=true;message = "连接中断，正在重连：" + web.error; yield break; }
+                Busy = false;requestIsPoll=false;requestOperation=null;
+                if (IsReplaying || gen != generation || statePoll && !StatePollCurrent(pollRevision)) yield break;
+                if (web.result != UnityWebRequest.Result.Success) {if(req.op=="action")RestoreSubmittedHand(); if(poll)resumingConnection=true;if(failure!=null)failure("连接中断："+web.error);else message = "连接中断，正在重连：" + web.error; yield break; }
                 RoomReply reply;
                 try { reply = RoomReply.Parse(web.downloadHandler.text); }
-                catch (Exception e) {if(req.op=="action")RestoreSubmittedHand(); message = "房主响应无法解析：" + e.Message; yield break; }
+                catch (Exception e) {if(req.op=="action")RestoreSubmittedHand(); if(failure!=null)failure("房主响应无法解析");else message = "房主响应无法解析：" + e.Message; yield break; }
                 if (reply == null || !reply.ok) {
                     if(req.op=="action")RestoreSubmittedHand();
                     if(reply?.code=="ROOM_ACTIVE"&&reply.state!=null){CacheSession(reply.state,endpoint,reply.token);message="";lobby.ShowPendingSession();}
-                    else {message="";lobby.ShowMediumNotice("连接提示",reply?.error??"无效响应");}
+                    else {message="";if(failure!=null)failure(reply?.error??"无效响应");else lobby.ShowMediumNotice("连接提示",reply?.error??"无效响应");}
                     yield break;
                 }
                 message = "";
@@ -314,6 +323,10 @@ namespace YunJian.Riichi
         void OnDisable(){CancelHandDrag(false);ResetWaitPress();}
         void Update()
         {
+            if(IsReplaying){TickReplay();return;}
+            if(IsSpectating){TickSpectator();return;}
+            FlushAutoPlay();
+            UpdateTableProfile();
             FlushCharacterSelection();
             tableEmotes.TickPointer();
             tableEmotes.Observe(State);
@@ -353,7 +366,7 @@ namespace YunJian.Riichi
                 if(!SessionPreviewOnly)
 #endif
                 StartCoroutine(Send(new RequestBody { op = resumingConnection?"resume":"state",room=State?.audioRoom }, null, true)); }
-            if(active&&State?.phase!="lobby"&&Input.GetKeyDown(KeyCode.Escape)){if(tableEmotes.Back()){}else if(page=="settings")LobbyCloseSettings();else if(lobby.OverlayActive)lobby.CloseModal();else lobby.ShowMatchExit();}
+            if(active&&State?.phase!="lobby"&&Input.GetKeyDown(KeyCode.Escape)){if(CloseTableProfileMenu()||tableEmotes.Back()){}else if(page=="settings")LobbyCloseSettings();else if(lobby.OverlayActive)lobby.BackFromTableOverlay();else lobby.ShowMatchExit();}
             if(DressPreviewing)return;
 #if UNITY_EDITOR
             if(!validationHandInput)
@@ -363,12 +376,13 @@ namespace YunJian.Riichi
         bool InUI(Vector3 mouse)
         {
             float x = mouse.x, y = Screen.height - mouse.y;
-            return showRoom || page == "settings" || tableEmotes.BlocksTableInput || lobby.OverlayActive || uiButtons.Any(r => r.Contains(new Vector2(x, y)));
+            return ProfilesBlockTable || showRoom || page == "settings" || tableEmotes.BlocksTableInput || lobby.OverlayActive || uiButtons.Any(r => r.Contains(new Vector2(x, y)));
         }
         void EnterHome()
         {
             CancelHandDrag(false);
-            generation++; active = false; State = null;tableEmotes.Observe(null); ClearSelection();localHand.Reset(); RiichiMode = false;showRoom=false;
+            CloseTableProfileMenu();
+            generation++; ResetAutoPlay(); active = false; State = null;tableEmotes.Observe(null); ClearSelection();localHand.Reset(); RiichiMode = false;showRoom=false;
             page = "home";introduction.Reset();allLast.Reset();ResetWaitPress();waitDecisionKey=null;table.Clear(); voice.Reset();gameAudio.Reset();settlementAudio.Reset();effects.Reset();resultDisplay.Reset();choosingKind=null;
             GetComponent<CharacterVoicePlayback>()?.ResetRoom();
         }
@@ -390,20 +404,21 @@ namespace YunJian.Riichi
             yield return Send(new RequestBody { op = "create", host = secret, name = nickname, n = players, rounds = rounds, red = red, bots = practice },
                 () => { if (practice) StartCoroutine(Send(new RequestBody { op = "start", fillBots = true })); });
         }
-        void JoinRoom()
+        void JoinRoom(string roomId=null, bool requireLobby=false, Action<string> failure=null)
         {
             string address = endpoint.Trim().TrimEnd('/');
             if (!address.StartsWith("http://")) address = "http://" + address;
             if (Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.IsDefaultPort) address += ":8765";
-            if (!ValidEndpoint(address)) { lobby.ShowMediumNotice("加入房间","请输入同一局域网内的房主 IPv4 地址"); return; }
+            if (!ValidEndpoint(address)) { if(failure!=null)failure("请输入同一局域网内的房主 IPv4 地址");else lobby.ShowMediumNotice("加入房间","请输入同一局域网内的房主 IPv4 地址"); return; }
             endpoint = address; generation++; token = PlayerPrefs.GetString("riichi.token:" + endpoint, "");
-            StartCoroutine(Send(new RequestBody { op = "join", name = nickname, pin = pin },()=>{if(State!=null&&State.phase!="lobby")introduction.Reenter(State);}));
+            StartCoroutine(Send(new RequestBody { op = "join", name = nickname, pin = pin, roomId=roomId, requireLobby=requireLobby },
+                ()=>{if(State!=null&&State.phase!="lobby")introduction.Reenter(State);},failure:failure));
         }
         // Narrow lobby adapter. The existing action/selection/rendering path
         // remains owned by this client and is not called by the new screens.
         public LobbyController Lobby => lobby;
         public bool LobbyActive => active;
-        public bool LobbyPlaying => active && State!=null && State.phase!="lobby";
+        public bool LobbyPlaying => IsReplaying || IsSpectating || active && State!=null && State.phase!="lobby";
         public bool LobbyOverlayVisible => showRoom || page=="settings" || CharacterResourceUi.Current?.ModalOpen==true || WardrobeResourceUi.Current?.ModalOpen==true || State?.resourceSetup!=null;
         public bool LobbyCloseSettings(){if(page!="settings")return false;if(nativeSettings.Back())page="home";return true;}
         public string LobbyNickname { get=>nickname;set{nickname=value;PlayerPrefs.SetString("riichi.name",value);PlayerPrefs.Save();} }
@@ -416,7 +431,7 @@ namespace YunJian.Riichi
             }
         }
         public string LobbyInviteText => "房间号："+(State?.pin??"")+"\n房主地址：\n"+(string.IsNullOrEmpty(addresses)?endpoint:addresses)+"\n连接同一局域网后输入房间号加入，也可接替电脑座位。";
-        public void LobbyOpenSettings(){CancelHandDrag();tableEmotes.Close();nativeSettings.Open();page="settings";}
+        public void LobbyOpenSettings(){CancelHandDrag();CloseTableProfileMenu();tableEmotes.Close();nativeSettings.Open();page="settings";}
         void UseLocalHost()
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -424,17 +439,17 @@ namespace YunJian.Riichi
 #endif
             generation++;token=PlayerPrefs.GetString("riichi.token:"+endpoint,"");
         }
-        public void LobbyCreate(int count,int length,bool useRed,string category,int idleSeconds=120,int aiLevel=1)
+        public void LobbyCreate(int count,int length,bool useRed,string category,int idleSeconds=120,int aiLevel=1,int spectate=0)
         {
             if(Busy)return;
             if(string.IsNullOrWhiteSpace(nickname)){message="请先在个人设置中填写昵称";return;}
             UseLocalHost();players=count;rounds=length;red=useRed;
-            StartCoroutine(Send(new RequestBody{op="create",host=secret,name=nickname,n=count,rounds=length,idleSeconds=idleSeconds,aiLevel=aiLevel,red=useRed,category=category,lobbyFlow=true}));
+            StartCoroutine(Send(new RequestBody{op="create",host=secret,name=nickname,n=count,rounds=length,idleSeconds=idleSeconds,aiLevel=aiLevel,red=useRed,category=category,lobbyFlow=true,spectate=spectate}));
         }
         public void LobbyRecover(){if(Busy)return;UseLocalHost();StartCoroutine(Send(new RequestBody{op="recoverHost",host=secret}));}
-        public void LobbyJoin(string address,string code,string restore)
+        public void LobbyJoin(string address,string code,string restore,string roomId=null,bool requireLobby=false,Action<string> failure=null)
         {
-            if(Busy)return;endpoint=address;pin=code;recovery=restore;JoinRoom();
+            if(Busy)return;endpoint=address;pin=code;recovery=restore;JoinRoom(roomId,requireLobby,failure);
         }
         public void LobbyCommand(string operation,int seat=0)
         {
@@ -504,7 +519,7 @@ namespace YunJian.Riichi
         }
         void PortraitFrame(Rect r, bool current,int seat=-1)
         {
-            var chosen=WardrobeRuntime.Item(State,seat,"headFrame");
+            var chosen=WardrobeRuntime.Item(TableView,seat,"headFrame");
             if(chosen!=null&&chosen.id!="headframe_default"){
                 var frame=WardrobeCatalog.Texture(chosen.texture);if(frame!=null){GUI.DrawTexture(WardrobeCatalog.AvatarFrameRect(new Rect(r.x+3,r.y+3,r.width-6,r.height-6),chosen),frame,ScaleMode.ScaleToFit,true);return;}
             }
@@ -522,13 +537,19 @@ namespace YunJian.Riichi
         void OnGUI()
         {
             GUI.depth=0;
+#if UNITY_EDITOR
+            reviewTableControls.Clear();
+#endif
             OriginalTiles.InGui = true;
             try { DrawGui(); } finally { OriginalTiles.InGui = false; }
-            if(active&&State?.phase!="lobby"&&!introduction.Active)lobby.DrawTableOverlay();
+            if((IsReplaying||IsSpectating||active&&State?.phase!="lobby")&&!introduction.Active)lobby.DrawTableOverlay();
+            DrawSpectateFade();
             tap.Render();
         }
         void DrawGui()
         {
+            if(IsReplaying){DrawReplay();return;}
+            if(IsSpectating){DrawSpectatorTable();return;}
             if(introduction.Active){introduction.Draw();return;}
             Styles(); uiButtons.Clear(); var previous = GUI.matrix;
             CurrentWaitPanel=new Rect();CurrentWaitButton=new Rect();waitButtonScreenRect=new Rect();
@@ -550,7 +571,7 @@ namespace YunJian.Riichi
             GUI.enabled = beforeSettings;
             // Dialogs retain their own centered, uniformly scaled canvas.
             GUI.matrix = TableViewport.Fit(Screen.width, Screen.height, Screen.safeArea, false).Matrix;
-            if (!string.IsNullOrEmpty(message)) { Panel(new Rect(190, 658, 900, 52)); GUI.Label(new Rect(205, 670, 870, 32), message, small); }
+            if (!lobby.SkinPreviewOpen && !string.IsNullOrEmpty(message)) { Panel(new Rect(190, 658, 900, 52)); GUI.Label(new Rect(205, 670, 870, 32), message, small); }
             if (showRoom) DrawRoom();
             if (page == "settings") DrawSettings();
             GUI.matrix = previous;
@@ -575,38 +596,46 @@ namespace YunJian.Riichi
         void DrawTableUI(bool passive=false)
         {
             float w = viewport.Width, h = viewport.Height;
+            if(!passive)DismissTableProfileOutside(State);
             // The wardrobe preview table has only its own close button.
             if (!DressPreviewing) {
             if (SkinButton(new Rect(w - 175, 20, 40, 40), "replay_collect", "邀请好友")) lobby.OpenInvitation(true);
             if (SkinButton(new Rect(w - 117, 20, 40, 40), "btn_settings", "设置")) LobbyOpenSettings();
             if (SkinButton(new Rect(w - 59, 20, 40, 40), "btn_leave", "退出牌局")) { lobby.ShowMatchExit(); return; }
             }
+            DrawTableHud(State, !passive && !tableEmotes.BlocksTableInput);
+            if(passive)return;
+            DrawPlayerTableControls(w,h);
+        }
+        void DrawTableHud(RoomView view, bool clickable)
+        {
+            float w=viewport.Width, h=viewport.Height;
             // Original UI_DesktopInfo top-left node coordinates, uniformly scaled.
             const float k = .55f, ox = 34, oy = .6f;
             GUI.DrawTexture(new Rect(ox + 11*k, oy + 28*k, 313*k, 158*k), Skin("left_top"), ScaleMode.ScaleToFit);
             for (int i = 0; i < 5; i++)
             {
                 Rect tile = new Rect(ox + (28+i*56)*k, oy + 44*k, 54*k, 81*k);
-                string indicator=i<State.indicators.Length?State.indicators[i]:null;
+                string indicator=i<view.indicators.Length?view.indicators[i]:null;
                 var preview=table.DoraTexture(indicator,table.IsMatchingTile(indicator));if(preview!=null)GUI.DrawTexture(tile,preview,ScaleMode.ScaleToFit);
             }
-            HudNumber(State.sticks, ox + 117*k, oy + 139*k, k);
-            HudNumber(State.honba, ox + 256*k, oy + 139*k, k);
+            HudNumber(view.sticks, ox + 117*k, oy + 139*k, k);
+            HudNumber(view.honba, ox + 256*k, oy + 139*k, k);
             // The brush font's ascenders exceed its line box; never clip the caption.
             if(roomCaption==null){roomCaption=new GUIStyle(centered){font=Resources.Load<Font>("Majsoul/Settlement/round-font-chs"),fontSize=24,clipping=TextClipping.Overflow};namePlateText=new GUIStyle(centered){font=Resources.Load<Font>("Majsoul/TablePolish/name-font"),fontSize=11};}
             // container_lefttop/gamemode: bg_type band (23,186,290,51); lb_mode 309 wide, colour (.91,.686,.443).
             var band=new Rect(ox + 23*k, oy + 186*k, 290*k, 51*k);GUI.DrawTexture(band, Skin("bg_type"), ScaleMode.StretchToFill);
-            string mode=State.lobby?.category=="ranked"?"段位场":State.lobby?.category=="competition"?"比赛场":"友人场";
-            ShadowLabel(new Rect(band.center.x - 309*k/2, band.y, 309*k, band.height), mode+" · " + (State.n == 3 ? "三人" : "四人") + (State.rounds == 1 ? "东" : State.rounds==4?"整庄":"南"), roomCaption, new Color(.91f, .686f, .443f));
+            string mode=view.lobby?.category=="ranked"?"段位场":view.lobby?.category=="competition"?"比赛场":"友人场";
+            ShadowLabel(new Rect(band.center.x - 309*k/2, band.y, 309*k, band.height), mode+" · " + (view.n == 3 ? "三人" : "四人") + (view.rounds == 1 ? "东" : view.rounds==4?"整庄":"南"), roomCaption, new Color(.91f, .686f, .443f));
 #if UNITY_EDITOR
             ReviewHudRows.Clear();
 #endif
-            foreach (var p in State.players.Select((v, i) => new { v, i }))
+            foreach (var p in view.players.Select((v, i) => new { v, i }))
             {
-                int seat = table.RelativeSeat(p.i);
-                Vector2 anchor = TableEmotes.PortraitAnchor(seat,State.n,w,h);
-                bool turn = State.turn == p.i;
-                var equippedFrame=WardrobeRuntime.Item(State,p.i,"headFrame");bool customFrame=equippedFrame!=null&&equippedFrame.id!="headframe_default";
+                int physical = TableRenderer.PhysicalSeat(p.i, view.you);
+                Vector2 anchor = TablePortraitAnchor(view,physical);
+                bool turn = view.turn == p.i;
+                var equippedFrame=WardrobeRuntime.Item(view,p.i,"headFrame");bool customFrame=equippedFrame!=null&&equippedFrame.id!="headframe_default";
                 GUI.DrawTexture(customFrame?new Rect(anchor.x-1,anchor.y-1,64,64):new Rect(anchor.x,anchor.y,62,62),table.Portrait(p.v),ScaleMode.ScaleAndCrop);
                 PortraitFrame(new Rect(anchor.x - 3, anchor.y - 3, 68, 68), turn,p.i);
                 if(p.v.takeoverMask)NativeTakeoverBadge.Draw(new Rect(anchor.x,anchor.y,62,62));
@@ -614,15 +643,19 @@ namespace YunJian.Riichi
                 // title 208x40 x.9 directly below. Same .55 canvas factor as the dora panel.
                 float cx=anchor.x+31;var frameBounds=customFrame?WardrobeCatalog.AvatarFrameRect(new Rect(anchor.x,anchor.y,62,62),equippedFrame):new Rect(anchor.x-3,anchor.y-3,68,68);
                 float nameTop=Mathf.Max(anchor.y+66,frameBounds.yMax+2*k);var nameRect=new Rect(cx-162*k/2,nameTop,162*k,27*k);GUI.DrawTexture(nameRect,Skin("bg_name_1"),ScaleMode.StretchToFill);
-                namePlateText.fontSize=p.v.name.Length>11?9:p.v.name.Length>8?10:11;ShadowLabel(nameRect,p.v.name,namePlateText,Color.white);
+                string playerName=p.v.name??"";namePlateText.fontSize=playerName.Length>11?9:playerName.Length>8?10:11;ShadowLabel(nameRect,playerName,namePlateText,Color.white);
                 // Players without a title show the official extendRes/title/notitle image.
                 string titleName=RankRules.TitleOf(p.v);var titleRect=new Rect(cx-187*k/2,nameRect.yMax,187*k,36*k);
 #if UNITY_EDITOR
                 ReviewHudRows.Add(new HudReviewRow{seat=p.i,frame=frameBounds,name=nameRect,title=titleRect});
 #endif
                 if(string.IsNullOrEmpty(titleName))PlayerTitles.DrawTitle(titleRect,PlayerTitles.Default,namePlateText);else PlayerTitles.DrawPill(titleRect,titleName,namePlateText,p.v.profile?.titleId);
+                if(clickable)DrawTableProfileTarget(view,p.i,anchor);
             }
-            if(passive)return;
+            if(clickable)DrawTableProfileMenu(view);
+        }
+        void DrawPlayerTableControls(float w,float h)
+        {
             tableEmotes.Draw(State,w,h,TrySendEmote,Busy,r=>{var a=GUI.matrix.MultiplyPoint3x4(r.position);var b=GUI.matrix.MultiplyPoint3x4(new Vector3(r.xMax,r.yMax));uiButtons.Add(Rect.MinMaxRect(a.x,a.y,b.x,b.y));});
             DrawAutoPlay(w,h);
             string status = State.phase == "result" ? State.result.title : State.phase == "reaction" ? (State.options.Length > 0 ? "请选择操作" : "等待其他玩家响应") : State.turn == State.you ? "轮到你出牌" : State.players[State.turn].name + " 的回合";
@@ -647,7 +680,7 @@ namespace YunJian.Riichi
                 var a=GUI.matrix.MultiplyPoint3x4(CurrentWaitPanel.position);var b=GUI.matrix.MultiplyPoint3x4(new Vector3(CurrentWaitPanel.xMax,CurrentWaitPanel.yMax));waitPanelScreenRect=Rect.MinMaxRect(a.x,a.y,b.x,b.y);uiButtons.Add(waitPanelScreenRect);
             }
             if(!AutoPlaying)DrawActionButtons(w,h);
-            effects.DrawCall(w,h,State.n);
+            effects.DrawCall(w,h);
             allLast.Draw(w,h);
         }
         void DrawWaitButton(Rect r)
@@ -759,7 +792,7 @@ namespace YunJian.Riichi
         }
         void DrawSettings()
         {
-            bool enabled=GUI.enabled;GUI.enabled&=CharacterResourceUi.Current?.ModalOpen!=true&&WardrobeResourceUi.Current?.ModalOpen!=true&&State?.resourceSetup==null;nativeSettings.Draw(()=>page="home");GUI.enabled=enabled;
+            bool enabled=GUI.enabled;GUI.enabled&=CharacterResourceUi.Current?.ModalOpen!=true&&WardrobeResourceUi.Current?.ModalOpen!=true&&State?.resourceSetup==null;nativeSettings.Draw(()=>page="home",IsSpectating||IsReplaying);GUI.enabled=enabled;
         }
         void ApplyAudioSettings() {
             if(audioSettingsRevision==AppPreferences.Revision)return;audioSettingsRevision=AppPreferences.Revision;
@@ -778,7 +811,7 @@ namespace YunJian.Riichi
         {
             switch (kind) { case "ron": return "荣和"; case "tsumo": return "自摸"; case "pon": return "碰"; case "chi": return "吃"; case "kan": case "minkan": return "杠"; case "nuki": return "拔北"; case "abort9": return "九种九牌"; case "pass": return "过"; default: return kind; }
         }
-        void OnApplicationPause(bool pause) { if(pause){CancelHandDrag(false);introduction.Reset();resultDisplay.ClearEffects();ResetWaitPress();tap.Clear();}GetComponent<CharacterVoicePlayback>()?.Suspend(pause);voice.Suspend(pause);settlementAudio.Suspend(pause);gameAudio.Suspend(pause);if(pause)table.Opening.Cancel();effects.Reset();SessionPause(pause); }
-        void OnDestroy() { tableEmotes.Dispose();introduction.Reset();resultDisplay.Reset();yakuman.Reset();bridge?.Dispose(); }
+        void OnApplicationPause(bool pause) { if(pause){CancelHandDrag(false);introduction.Reset();resultDisplay.ClearEffects();ResetWaitPress();tap.Clear();}GetComponent<CharacterVoicePlayback>()?.Suspend(pause);voice.Suspend(pause);settlementAudio.Suspend(pause);gameAudio.Suspend(pause);if(pause)table.Opening.Cancel();effects.Reset();if(IsReplaying)ReplayApplicationPause(pause);else SessionPause(pause); }
+        void OnDestroy() { if(replay!=null)ReleaseReplayPins(replay);tableEmotes.Dispose();introduction.Reset();resultDisplay.Reset();yakuman.Reset();bridge?.Dispose(); }
     }
 }

@@ -38,9 +38,8 @@ namespace YunJian.Riichi {
             float scale=CharacterInkHeight/ink.height;
             return new Rect(center.x-ink.center.x*scale,center.y-ink.center.y*scale,lettering.width*scale,lettering.height*scale);
         }
-        public void Draw(string word,int relative,int n,float width,float height,float age,PlayerView player=null){
+        public void Draw(string word,int slot,float width,float height,float age,PlayerView player=null){
             if(age<0||age>=.8f||Event.current.type!=EventType.Repaint)return;
-            int slot=relative==0?0:relative==n-1?3:relative==1&&n==4?1:2;
             int pictureKey=slot*1000000+CharacterRoster.Skin(player?.character,player?.skin??0).id;
             if(!pictures.TryGetValue(pictureKey,out var picture))pictures[pictureKey]=picture=Compose(slot,CharacterFraming.SceneTexture(CharacterRoster.Skin(player?.character,player?.skin??0).id,"J0",slot),CharacterRoster.Skin(player?.character,player?.skin??0).id);
             if(!words.TryGetValue(word,out var lettering))words[word]=lettering=Resources.Load<Texture2D>("Majsoul/Callouts1018/"+word);
