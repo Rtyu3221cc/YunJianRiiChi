@@ -608,6 +608,22 @@ namespace YunJian.Riichi
             tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center; tm.color = color;
             go.GetComponent<Renderer>().sharedMaterial = font.material;
         }
+        // Cloth, tile faces and tile backs follow the viewer, not the seat being watched
+        // (project rule since 0.6.13, as in the original). A replay keeps the recorded
+        // outfit of the player's own seat; a spectator sees their own local choice.
+        public WardrobeItem ViewerLook(RoomView view,string category)
+        {
+            if(view.replay){
+                int own=Client!=null?Client.ReplayOwnSeat:-1;
+                return WardrobeRuntime.Item(view,own>=0&&own<view.players.Length?own:view.you,category);
+            }
+            if(view.spectator){
+                var item=WardrobeSelection.Get(category);
+                if(item==null||item.category!=category||!WardrobePackService.Installed(item.id)||WardrobePackService.RemoteFallbackIds.Contains(item.id))item=WardrobePackService.Fallback(category);
+                return item;
+            }
+            return WardrobeRuntime.Item(view,view.you,category);
+        }
         public void Render(RoomView view, bool snapshot = false)
         {
             var keepSeats=view.phase=="result" && view.result!=null && !view.result.draw && state?.you==view.you?(view.result.details??new WinDetail[0]).Select(d=>d.seat).ToArray():new int[0];
@@ -623,10 +639,10 @@ namespace YunJian.Riichi
                 string id=field.GetValue(player.wardrobe)as string;if(!string.IsNullOrEmpty(id)&&WardrobePackService.Installed(id)){var pack=WardrobePackService.ForItem(id);if(pack!=null)lease.Add(WardrobePackService.Closure(pack.key));}
             }
             if(!keepHand){
-                var faceChoice=WardrobeRuntime.Item(view,view.you,"tileFace");var backChoice=WardrobeRuntime.Item(view,view.you,"tileBack");
+                var faceChoice=ViewerLook(view,"tileFace");var backChoice=ViewerLook(view,"tileBack");
                 string key=faceChoice.id+"/"+backChoice.id;
                 if(key!=wardrobeTileKey){original.Dispose();original=new OriginalTiles(faceChoice,backChoice);original.HandTexture(null);foreach(var face in AllFaces)original.HandTexture(face);wardrobeTileKey=key;}
-                var cloth=WardrobeCatalog.Texture(WardrobeRuntime.Item(view,view.you,"cloth")?.texture);
+                var cloth=WardrobeCatalog.Texture(ViewerLook(view,"cloth")?.texture);
                 felt.mainTexture=cloth;if(cloth!=null&&clothSurface!=null)clothSurface.localScale=new Vector3(15.8f,.09f,15.8f*cloth.height/cloth.width);
             }
             bool exhausted=state.phase=="result" && state.result!=null && state.result.draw && !state.result.abort && (state.result.drawDetails?.Length??0)>0;

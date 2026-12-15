@@ -43,16 +43,43 @@ namespace YunJian.Riichi
         Rect ProfilePortrait(RoomView view, int seat) =>
             new Rect(TablePortraitAnchor(view, TableRenderer.PhysicalSeat(seat, view.you)) - new Vector2(3, 3), new Vector2(68, 68));
 
+        // HUD name plate under the avatar: UI_DesktopInfo container_name at the HUD's .55 canvas factor.
+        static void TableNamePlate(RoomView view, int seat, Vector2 anchor, out Rect frame, out Rect name, out Rect title)
+        {
+            const float k = .55f;
+            var equipped = WardrobeRuntime.Item(view, seat, "headFrame");
+            bool custom = equipped != null && equipped.id != "headframe_default";
+            frame = custom ? WardrobeCatalog.AvatarFrameRect(new Rect(anchor.x, anchor.y, 62, 62), equipped)
+                : new Rect(anchor.x - 3, anchor.y - 3, 68, 68);
+            float cx = anchor.x + 31, nameTop = Mathf.Max(anchor.y + 66, frame.yMax + 2 * k);
+            name = new Rect(cx - 162 * k / 2, nameTop, 162 * k, 27 * k);
+            title = new Rect(cx - 187 * k / 2, name.yMax, 187 * k, 36 * k);
+        }
+
         Rect PortraitAction(RoomView view, int seat, bool change)
         {
             int physical = TableRenderer.PhysicalSeat(seat, view.you);
-            Vector2 offset = (change ? ChangeOffsets : InfoOffsets)[physical];
-            // A lone info icon sits centred on the avatar, on the same row as the original pair.
-            if (!change && !CanSwitchSeat(view, seat)) offset.x = 0;
             float k = viewport.Height / 1080;
-            Vector2 position = ProfilePortrait(view, seat).center + offset * k;
             var size = new Vector2(84.7f, 84.7f) * k;
-            return new Rect(position - size / 2, size);
+            var avatar = ProfilePortrait(view, seat).center;
+            // User rule (spectate review): a lone action sits centred directly under the avatar.
+            // AI seats and replays offer only the camera; a normal game offers only info.
+            bool lone = change ? !CanViewCard(view, seat) : !CanSwitchSeat(view, seat);
+            Vector2 offset;
+            if (physical == 0)
+            {
+                // The bottom seat has the hand below it: the original row above the avatar.
+                offset = (change ? ChangeOffsets : InfoOffsets)[0];
+                if (lone) offset.x = 0;
+                return new Rect(avatar + offset * k - size / 2, size);
+            }
+            // Top and side seats share the top seat's original row (container_player_2), which
+            // clears our name plate. The side seats' own offsets put icons over the name/title.
+            offset = (change ? ChangeOffsets : InfoOffsets)[2];
+            if (lone) offset.x = 0;
+            TableNamePlate(view, seat, TablePortraitAnchor(view, physical), out _, out _, out var title);
+            float y = Mathf.Max(avatar.y + offset.y * k, title.yMax + 4 * k + size.y / 2);
+            return new Rect(new Vector2(avatar.x + offset.x * k, y) - size / 2, size);
         }
 
         bool CloseTableProfileMenu()
@@ -187,6 +214,19 @@ namespace YunJian.Riichi
             new System.Collections.Generic.Dictionary<string, Rect>();
         string reviewTablePress;
         public Rect ReviewTableTarget(string id) => reviewTableControls.TryGetValue(id, out var rect) ? rect : default;
+        // Screen-space avatar and title plate for a seat in the current table view.
+        public bool ReviewSeatPlate(int seat, out Rect avatar, out Rect title)
+        {
+            avatar = title = default;
+            var view = TableView;
+            if (view == null || seat < 0 || seat >= view.players.Length) return false;
+            var anchor = TablePortraitAnchor(view, TableRenderer.PhysicalSeat(seat, view.you));
+            TableNamePlate(view, seat, anchor, out _, out _, out var plate);
+            Rect Screen(Rect r) { var a = viewport.Matrix.MultiplyPoint3x4(r.min); var b = viewport.Matrix.MultiplyPoint3x4(r.max); return Rect.MinMaxRect(a.x, a.y, b.x, b.y); }
+            avatar = Screen(ProfilePortrait(view, seat));
+            title = Screen(plate);
+            return true;
+        }
         public void ReviewTablePress(string id) => reviewTablePress = id;
         public int ReviewProfileSeat => tableProfileSeat;
 #endif

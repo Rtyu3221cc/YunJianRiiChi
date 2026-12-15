@@ -16,7 +16,7 @@ namespace YunJian.Riichi
         public int LimitFireLayers=>limitFire.LayerCount;
         public void ClearEffects(){limitFire.Dispose();celebration.Release();}
         readonly Dictionary<string,Texture2D> art=new Dictionary<string,Texture2D>();
-        string key; int winner; bool scores,drawStage,finalPage,rankPage; Action rankExit=Action.Ready; float started, skipped;
+        string key; int winner; bool scores,drawStage,finalPage,rankPage; float started, skipped;
         public bool ShowingFinal=>finalPage;
         public bool ShowingRank=>rankPage;
         public float FinalElapsedAge=>finalPage?Age+(rankPage?rankFinalAge:0):-1;
@@ -96,7 +96,8 @@ namespace YunJian.Riichi
         public Action Tick(RoomView v,bool autoPlay)
         {
             Observe(v);
-            if(rankPage)return autoPlay&&Age>=RankAnimationEnd(v)+3?rankExit:Action.None;
+            // The rank page carries the 9 s 下一局 countdown (3 s under AI takeover).
+            if(rankPage)return !v.players[v.you].ready&&Age>=RankAnimationEnd(v)+(autoPlay?3:9)?Action.Ready:Action.None;
             if(v.players[v.you].ready)return Action.None;
             if(finalPage){if(Age>=9)return BeginRank(v,Action.Ready);return Action.None;}
             if(drawStage){if(autoPlay&&Age>=Mathf.Max(1.7f,SettlementAudio.DrawDuration(v)))Advance(v);return Action.None;}
@@ -470,7 +471,7 @@ namespace YunJian.Riichi
         Action BeginRank(RoomView v,Action exit){
             if(RankChangeFor(v)==null)return exit;
             if(rankPage)return Action.None;
-            rankFinalAge=Age;rankOwnIllustration=false;rankExit=exit;rankPage=true;started=Now;skipped=0;FrozenAge=0;SkipSerial++;
+            rankFinalAge=Age;rankOwnIllustration=false;rankPage=true;started=Now;skipped=0;FrozenAge=0;SkipSerial++;
             return Action.None;
         }
         public float RankAnimationEnd(RoomView v){
@@ -550,6 +551,18 @@ namespace YunJian.Riichi
             GUI.Label(r,value=="确认结算"?"确认":value,style);
             return button(r,value);
         }
+        // Another real seat that has neither confirmed nor been handed to the AI still has to choose.
+        static bool OthersChoosing(RoomView v)=>v.players.Where((p,i)=>i!=v.you).Any(p=>!p.bot&&!p.auto&&!p.ready);
+        Action MatchEndChoice(RoomView v,float shown,Func<Rect,string,bool> button)
+        {
+            if(FinalButton(FinalHomeRect,"返回大厅",false,button))return Action.Home;
+            bool ready=v.players[v.you].ready;
+            if(ready&&OthersChoosing(v)){FinalButton(FinalNextRect,"等待牌友",true,(r,caption)=>false);return Action.None;}
+            // After an automatic confirmation nobody else is waited on: a tap here is the player's own
+            // request, which also continues a match that ended under AI takeover.
+            string caption=ready?"下一局":"下一局("+Mathf.Max(0,9-Mathf.FloorToInt(shown))+")";
+            return FinalButton(FinalNextRect,caption,true,button)?Action.Ready:Action.None;
+        }
         public Rect WaitingRect=>new Rect(765,648,342,50);
         void Waiting(){Label(WaitingRect,"已确认，等待其他玩家",22,white,TextAnchor.MiddleRight);}
         public Action Draw(RoomView v,TableRenderer table,TableEffects effects,Font gameFont,Func<Rect,string,bool> button,bool readOnly=false)
@@ -566,16 +579,15 @@ namespace YunJian.Riichi
                 else Details(v,table,effects);
                 return Action.None;
             }
-            if(rankPage){DrawRank(v,table);if(Age>=RankAnimationEnd(v)&&FinalButton(FinalNextRect,"确认",true,button))return rankExit;}
+            // User 2026-12-15: the match's last page makes the choice. With a rank change the final
+            // standings only offer 确认(9) into the rank page, which then offers 返回大厅 / 下一局(9);
+            // without one, the final standings offer that choice themselves.
+            if(rankPage){DrawRank(v,table);if(Age>=RankAnimationEnd(v))return MatchEndChoice(v,Age-RankAnimationEnd(v),button);}
             else if(finalPage){
                 Final(v,table,effects);
+                if(RankChangeFor(v)==null)return MatchEndChoice(v,Age,button);
                 int remaining=Mathf.Max(0,9-Mathf.FloorToInt(Age));
-                if(!v.players[v.you].ready && FinalButton(FinalNextRect,"下一局("+remaining+")",true,button))return BeginRank(v,Action.Ready);
-                if(v.players[v.you].ready){
-                    bool restart=v.host&&v.players.All(p=>p.ready);
-                    if(FinalButton(FinalNextRect,restart?"再来一场":"等待牌友",true,restart?button:(r,caption)=>false)&&restart)return Action.Next;
-                }
-                if(FinalButton(FinalHomeRect,"返回大厅",false,button))return BeginRank(v,Action.Home);
+                if(FinalButton(FinalNextRect,"确认("+remaining+")",true,button))BeginRank(v,Action.Ready);
             }
             else if(drawStage){DrawRound(v,table);if(NativeButton(new Rect(1125,648,128,50),Age<.7f?"跳过":"确认",button))Advance(v);}
             else if(!scores){Details(v,table,effects);if(NativeButton(new Rect(1125,648,128,50),Age<RevealEnd(v.result.details[winner])?"跳过":"确认("+YakuConfirmRemaining(v)+")",button))Advance(v);}

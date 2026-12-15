@@ -373,11 +373,12 @@ class Room{
   else {s.honba=s.result.draw||s.result.repeat?s.honba+1:0;if(!s.result.repeat){s.dealer=(s.dealer+1)%s.n;s.round++;}}
   this.newHand();
  }
- advanceIfReady(beforeChange=()=>{}){
+ advanceIfReady(beforeChange=()=>{},attended=false){
   const s=this.s;if(s?.phase!=='result')return false;
   if(!Number.isFinite(s.resultFinishedAt))s.resultFinishedAt=Date.now();
   // Let an unattended AI match finish, then retain its terminal result.
-  if(s.result.matchOver&&(s.result.autoTerminal||s.players.every(p=>this.controlled(p)))){s.result.autoTerminal=true;return false;}
+  // A player's own tap on the result screen is attended and may continue it.
+  if(s.result.matchOver&&!attended&&(s.result.autoTerminal||s.players.every(p=>this.controlled(p)))){s.result.autoTerminal=true;return false;}
   const now=Date.now(),online=p=>!p.bot&&!p.away&&now-(this.seen[p.token]||0)<12000;
   // Online viewers, including auto-play seats, acknowledge only after their
   // local win/draw and score presentation. Offline seats cannot block them.
@@ -946,7 +947,7 @@ class Room{
     s.matchSeq=(s.matchSeq||0)+1;s.matchStartedAt=Date.now();s.matchOpeningUntil=s.matchStartedAt+6000;s.players.forEach(p=>{p.lastInputAt=s.matchOpeningUntil;if(!prepared)freezeCharacter(p);});
     delete s.resourceSetup;s.dealer=parseInt(randomHex(2),16)%s.n;s.initialDealer=s.dealer;s.players.forEach(p=>p.score=s.n===3?35000:25000);s.matchStats=s.players.map(emptyStats);this.beginPaipu();this.newHand();
    }else if(req.op==='action'){this.act(i,req.action);const p=s.players[i],auto=p.auto;p.auto=false;p.autoReason='';p.lastInputAt=Date.now();p.away=false;delete this._waiting[req.token];if(auto)this.paipuSeatChange(i);}
-   else if(req.op==='ready'){check(s.phase==='result','当前不在结算阶段');check(!req.handSeq||req.handSeq===s.handSeq,'结算已更新');s.players[i].ready=true;this.advanceIfReady();}
+   else if(req.op==='ready'){check(s.phase==='result','当前不在结算阶段');check(!req.handSeq||req.handSeq===s.handSeq,'结算已更新');s.players[i].ready=true;this.advanceIfReady(undefined,req.userActive===true);}
    else if(req.op==='next'){
     check(i===0&&s.phase==='result'&&s.players.every(p=>p.ready),'请等待所有玩家确认结算');
     this.advanceResult();

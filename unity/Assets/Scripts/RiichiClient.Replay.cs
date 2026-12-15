@@ -317,6 +317,9 @@ namespace YunJian.Riichi
                 resultDisplay.ElapsedAge < ResultPresentation.ScoreEnd(view.n) + .8f);
         }
 
+        // The recorded seat of the player who owns this paipu; -1 outside a replay.
+        public int ReplayOwnSeat => replay?.summary?.ownSeat ?? -1;
+
         void ToggleReplayFavorite()
         {
             var summary = replay.summary;

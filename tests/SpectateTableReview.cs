@@ -100,6 +100,17 @@ namespace YunJian.Riichi.Editor
 
         void At(float time) => lobby.DesignPreviewClock = clock = time;
         bool TableControl(string id) => client.ReviewTableTarget(id).width > 0;
+        // Head actions must not cover the seat's name or title plate: a lone action is centred
+        // under the avatar, a pair straddles it, both below the plate.
+        bool ActionsClearPlate(int seat, bool lone)
+        {
+            if (!client.ReviewSeatPlate(seat, out var avatar, out var title)) return false;
+            var camera = client.ReviewTableTarget(Camera(seat));
+            if (camera.width <= 0 || camera.yMin < title.yMax - .5f) return false;
+            if (lone) return Mathf.Abs(camera.center.x - avatar.center.x) < 1;
+            var info = client.ReviewTableTarget(Info(seat));
+            return info.width > 0 && info.yMin >= title.yMax - .5f && info.center.x < avatar.center.x && avatar.center.x < camera.center.x;
+        }
         static string Head(int seat) => "table-head-" + seat;
         static string Info(int seat) => "table-info-" + seat;
         static string Camera(int seat) => "table-view-" + seat;
@@ -329,6 +340,7 @@ namespace YunJian.Riichi.Editor
             Check(client.ReviewProfileSeat < 0, "Tapping the same head dismisses");
             yield return PressTable(Head(human));
             Check(TableControl(Info(human)) && TableControl(Camera(human)), "Other human offers both actions");
+            Check(ActionsClearPlate(human, false), "Human pair straddles the avatar below its name and title");
             yield return Capture("04-other-human");
             yield return Card(human, true, "05-observer");
             yield return PressTable(Head(human));
@@ -351,10 +363,17 @@ namespace YunJian.Riichi.Editor
             yield return Capture("06-perspective-human");
             yield return PressTable(Head(bot));
             Check(!TableControl(Info(bot)) && TableControl(Camera(bot)), "AI offers camera only");
+            Check(ActionsClearPlate(bot, true), "Lone AI camera sits centred directly under the avatar, below its title");
             yield return Capture("07-ai-menu");
+            var tableLook = client.GetComponent<TableRenderer>();
+            string tilesBefore = tableLook.ValidationTileWardrobeKey;
+            var clothBefore = tableLook.ValidationCloth;
             yield return PressTable(Camera(bot));
             yield return Until(() => client.TableView.you == bot && client.TableView.hand.Length > 0, "AI perspective switch");
             Check(!TableControl(Head(bot)), "Current AI seat has no menu");
+            Check(tableLook.ValidationTileWardrobeKey == tilesBefore && tableLook.ValidationCloth == clothBefore &&
+                tilesBefore == tableLook.ViewerLook(client.TableView, "tileFace").id + "/" + tableLook.ViewerLook(client.TableView, "tileBack").id,
+                "Watching an AI keeps the observer's own cloth, tile faces and backs");
             yield return Capture("08-perspective-ai");
 
             int sounds = audio.LandingSounds;

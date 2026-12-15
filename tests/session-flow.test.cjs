@@ -265,3 +265,17 @@ for(const n of [3,4])for(const final of [false,true]){
   const snapshot=JSON.stringify(room.s);assert(!send(room,humans[0],'ready',{handSeq:hand}).ok);assert.equal(JSON.stringify(room.s),snapshot);
  }));
 }
+
+for(const n of [3,4]){
+ test(`${n} players: a match ended under AI takeover stays put for automatic readiness but continues on the player's own tap`,()=>{
+  const {room,host}=game(n,1);ok(send(room,host,'autoPlay',{enabled:true}));
+  terminalFixture(room);const hand=room.s.handSeq,match=room.s.matchSeq;
+  // The client's automatic rank-page acknowledgement is not attended.
+  ok(send(room,host,'ready',{handSeq:hand}));
+  assert.equal(room.s.phase,'result');assert(room.s.result.autoTerminal);
+  ok(room.dispatch({op:'state',token:host}));assert.equal(room.s.phase,'result');
+  // Pressing the result-screen confirm button is.
+  ok(send(room,host,'ready',{handSeq:hand,userActive:true}));
+  assert.equal(room.s.phase,'play');assert.equal(room.s.matchSeq,match+1);physicalTiles(room);
+ });
+}

@@ -158,6 +158,14 @@ namespace YunJian.Riichi.Editor
                 using var zip = new GZipStream(File.OpenRead(file), CompressionMode.Decompress);
                 using var reader = new StreamReader(zip);
                 string json = reader.ReadToEnd();
+                // Give the owner's seat built-in, non-default table items so a perspective switch
+                // to an AI (default items) would visibly change them if the table followed the seat.
+                if (name == "yonma-east-02")
+                {
+                    const string open = "\"wardrobe\":{";
+                    int at = json.IndexOf(open, json.IndexOf("\"seats\"", StringComparison.Ordinal), StringComparison.Ordinal) + open.Length;
+                    json = json.Insert(at, "\"cloth\":\"cloth-chigua\",\"tileBack\":\"mjp_2308event\",\"tileFace\":\"mjpface_2308event\",");
+                }
                 var timeline = new PaipuReplayer(json);
                 int seat = name == "yonma-pao" ? 1 : 0;
                 int? pt = name == "yonma-pao" ? -16 : name == "yonma-south" ? 0 : null;
@@ -390,10 +398,30 @@ namespace YunJian.Riichi.Editor
             Check(effects.ValidationKind == "discard", "First event plays after a real eight-second pause");
             int switchedFrame = client.ReviewReplayFrame;
             int other = (seat + 1) % client.TableView.n;
+            // User feedback 2026-12-15: the lone camera sat beside or over the name plate.
+            for (int s = 0; s < client.TableView.n; s++)
+            {
+                if (s == client.TableView.you) continue;
+                yield return Press("table-head-" + s);
+                var camera = client.ReviewTableTarget("table-view-" + s);
+                Check(client.ReviewSeatPlate(s, out var avatar, out var plate) && camera.width > 0 &&
+                    Mathf.Abs(camera.center.x - avatar.center.x) < 1 && camera.yMin >= plate.yMax - .5f,
+                    "Seat " + s + " camera sits centred directly under the avatar, below its name and title");
+                yield return Capture("14a-camera-seat-" + s);
+                yield return Press("table-head-" + s);
+            }
+            int own = client.ReplayOwnSeat;
+            string OwnTiles() => WardrobeRuntime.Item(client.TableView, own, "tileFace").id + "/" + WardrobeRuntime.Item(client.TableView, own, "tileBack").id;
+            var ownCloth = WardrobeCatalog.Texture(WardrobeRuntime.Item(client.TableView, own, "cloth")?.texture);
             yield return Press("table-head-" + other);
             Check(client.ReviewTableTarget("table-info-" + other).width == 0, "Replay portraits omit player info");
             yield return Press("table-view-" + other);
             Check(client.TableView.you == other && client.ReviewReplayFrame == switchedFrame && !effects.HasPendingActions, "Perspective switch keeps the exact frame and clears motion");
+            Check(OwnTiles() == "mjpface_2308event/mjp_2308event" && ownCloth != null &&
+                WardrobeRuntime.Item(client.TableView, other, "tileBack").id != "mjp_2308event",
+                "Fixture owner and AI seat resolve to different table items");
+            Check(own == seat && table.ValidationTileWardrobeKey == OwnTiles() && table.ValidationCloth == ownCloth,
+                "Another seat's perspective keeps the owner's recorded cloth, tile faces and backs");
             yield return Capture("14-other-perspective");
             client.ReviewReplayPause(true);
             client.ReviewReplayPause(false);

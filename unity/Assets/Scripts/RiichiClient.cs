@@ -361,6 +361,7 @@ namespace YunJian.Riichi
             if(!SessionPreviewOnly)
 #endif
             FlushRankProfile();
+            FlushResultRequest();
             if (active && !Busy && Time.unscaledTime >= nextPoll) { nextPoll = Time.unscaledTime + .65f;
 #if UNITY_EDITOR
                 if(!SessionPreviewOnly)
@@ -491,7 +492,8 @@ namespace YunJian.Riichi
         {
             var a=GUI.matrix.MultiplyPoint3x4(new Vector3(r.x,r.y,0));var b=GUI.matrix.MultiplyPoint3x4(new Vector3(r.xMax,r.yMax,0));
             uiButtons.Add(Rect.MinMaxRect(a.x,a.y,b.x,b.y));
-            bool enabled=GUI.enabled;GUI.enabled&=!Busy;
+            // A background state poll must not swallow the press; its request is queued below.
+            bool enabled=GUI.enabled;GUI.enabled&=!CommandBusy&&pendingResultRequest==null;
             bool pressed=GUI.Button(r,"",GUIStyle.none);GUI.enabled=enabled;return pressed;
         }
         void Panel(Rect r)
@@ -641,11 +643,10 @@ namespace YunJian.Riichi
                 if(p.v.takeoverMask)NativeTakeoverBadge.Draw(new Rect(anchor.x,anchor.y,62,62));
                 // UI_DesktopInfo container_name: bg_name_1 180x30 x.9, label 32pt x.7 x.9;
                 // title 208x40 x.9 directly below. Same .55 canvas factor as the dora panel.
-                float cx=anchor.x+31;var frameBounds=customFrame?WardrobeCatalog.AvatarFrameRect(new Rect(anchor.x,anchor.y,62,62),equippedFrame):new Rect(anchor.x-3,anchor.y-3,68,68);
-                float nameTop=Mathf.Max(anchor.y+66,frameBounds.yMax+2*k);var nameRect=new Rect(cx-162*k/2,nameTop,162*k,27*k);GUI.DrawTexture(nameRect,Skin("bg_name_1"),ScaleMode.StretchToFill);
+                TableNamePlate(view,p.i,anchor,out var frameBounds,out var nameRect,out var titleRect);GUI.DrawTexture(nameRect,Skin("bg_name_1"),ScaleMode.StretchToFill);
                 string playerName=p.v.name??"";namePlateText.fontSize=playerName.Length>11?9:playerName.Length>8?10:11;ShadowLabel(nameRect,playerName,namePlateText,Color.white);
                 // Players without a title show the official extendRes/title/notitle image.
-                string titleName=RankRules.TitleOf(p.v);var titleRect=new Rect(cx-187*k/2,nameRect.yMax,187*k,36*k);
+                string titleName=RankRules.TitleOf(p.v);
 #if UNITY_EDITOR
                 ReviewHudRows.Add(new HudReviewRow{seat=p.i,frame=frameBounds,name=nameRect,title=titleRect});
 #endif
@@ -777,9 +778,20 @@ namespace YunJian.Riichi
 #if UNITY_EDITOR
             if(SessionPreviewOnly)return;
 #endif
-            if(action==ResultPresentation.Action.Ready)StartCoroutine(Send(new RequestBody{op="ready",handSeq=State.handSeq}));
-            else if(action==ResultPresentation.Action.Next)StartCoroutine(Send(new RequestBody{op="next"}));
+            // A pressed confirm is the player's own acknowledgement, so the host may continue a match it ended under AI takeover.
+            if(action==ResultPresentation.Action.Ready)pendingResultRequest=new RequestBody{op="ready",handSeq=State.handSeq,userActive=true};
+            else if(action==ResultPresentation.Action.Next)pendingResultRequest=new RequestBody{op="next"};
             else if(action==ResultPresentation.Action.Home)EndCurrentMatch();
+        }
+        RequestBody pendingResultRequest;
+        // Result buttons stay live during state polls; send the press once that poll returns.
+        void FlushResultRequest()
+        {
+            var request=pendingResultRequest;
+            if(request==null||Busy)return;
+            pendingResultRequest=null;
+            if(!active||State?.phase!="result"||request.op=="ready"&&request.handSeq!=State.handSeq)return;
+            StartCoroutine(Send(request));
         }
         void DrawRoom()
         {

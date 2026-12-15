@@ -317,9 +317,8 @@ namespace YunJian.Riichi.Editor
             for (int i = 0; i < tabs.Length; i++)
             {
                 yield return Press("paipu-tab-" + (i + 1));
-                Check(Loading && !Target("paipu-view-" + first), "Tab switch shows loading " + tabs[i]);
-                if (i == 0) yield return Capture("06-tab-loading");
-                yield return Advance(.65f);
+                // User 2026-12-15: the imitation 0.6 s tab load is gone; the first frame shows the tab.
+                Check(!Loading, "Tab switch shows cards at once " + tabs[i]);
                 var category = tabs[i];
                 var shown = VisibleSummaries;
                 Check(shown.Length != 0 && shown.All(row => category == "favorites" ? row.favorite : row.rules.category == category),
@@ -357,6 +356,8 @@ namespace YunJian.Riichi.Editor
             yield return Press("paipu-option-Place-2");
             yield return Press("paipu-option-Hand-1");
             yield return Press("paipu-option-Size-1");
+            // User feedback 2026-12-15: chosen multi-select rows show the shared box and green tick.
+            yield return Capture("10b-filter-chosen");
             yield return Press("paipu-apply", .22f);
             Check(VisibleSummaries.Select(row => row.key).SequenceEqual(new[] { first }),
                 "Date, own place, baiman threshold and four-player filters intersect");

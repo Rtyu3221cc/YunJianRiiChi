@@ -12,7 +12,7 @@ namespace YunJian.Riichi
         const string PaipuLoadingText = "載入中...", PaipuEmptyText = "暫無牌譜", PaipuNoResultsText = "沒有符合條件的牌譜";
         const string PaipuFavoriteLimitText = "收藏已達上限", PaipuFavoriteErrorText = "無法更新收藏", PaipuReadErrorText = "牌譜已損壞或遺失";
         const float PaipuFoldedHeight = 214, PaipuCardGap = 20, PaipuExpandTime = .20f;
-        const float PaipuEnterLoad = .54f, PaipuTabLoad = .60f;
+        const float PaipuEnterLoad = .54f;
         static readonly string[] PaipuTabs = { "總覽", "段位", "友人", "活動", "收藏" };
         static readonly string[] PaipuCategories = { "", "ranked", "friend", "competition" };
         static readonly string[] PaipuDates = { "不限", "今天", "最近一週", "最近一月" };
@@ -147,7 +147,8 @@ namespace YunJian.Riichi
             if (tab == paipuTab) return;
             paipuTab = tab;
             paipuScroll.Offset = 0;
-            StartPaipuLoad(PaipuTabLoad);
+            // User 2026-12-15: no imitation network wait. The local index reads in milliseconds.
+            if (!paipuRefreshPending) RefreshPaipu();
         }
 
         void RefreshPaipu()
@@ -632,15 +633,16 @@ namespace YunJian.Riichi
                     bool selected = paipuDraft.Selected(group, i);
                     bool check = group == PaipuFilterGroup.Place || group == PaipuFilterGroup.Size;
                     NativeUiChrome.Button(box, selected);
+                    // Multi-select rows use the project's shared checkbox (settings, resource lists):
+                    // the dark box, with the green tick when chosen. pop_up_check_box and the 20 px
+                    // pop_up_calendar square are not this control and rendered as stray squares.
                     if (check)
                     {
                         var mark = new Rect(box.x + 24, box.center.y - 16, 32, 32);
-                        if (selected) PaipuImage(mark, "pop_up_check_box");
-                        else NativePanel.Image("checkbox2", mark);
+                        NativePanel.Image("checkbox2", mark);
+                        if (selected) NativePanel.Image("check_green", mark);
                     }
-                    else if (group == PaipuFilterGroup.Date && i == 0)
-                        PaipuImage(new Rect(box.x + 19, box.center.y - 18, 36, 36), "pop_up_calendar");
-                    PaipuLabel(new Rect(box.x + 30, box.y, box.width - 44, box.height), options[i], 31,
+                    PaipuLabel(check ? new Rect(box.x + 30, box.y, box.width - 44, box.height) : box, options[i], 31,
                         selected ? ProfileRgb(0x6d2e3a) : PaipuGold, PaipuBrush, TextAnchor.MiddleCenter);
                     if (Hit(box, "paipu-option-" + group + "-" + i)) paipuDraft.Choose(group, i);
                 }
